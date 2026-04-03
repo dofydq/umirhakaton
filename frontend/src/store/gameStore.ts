@@ -1,0 +1,350 @@
+import { create } from 'zustand';
+import { apiClient } from '@/lib/api';
+import { playSfx } from '@/lib/sounds';
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+export type AppView = 'desktop' | 'mail' | 'dashboard' | 'levels' | 'game' | 'messenger' | 'system';
+
+export interface HackerPayload {
+  terminal: string;
+}
+
+export interface Choice {
+  id: string;
+  text: string;
+  hp_delta: number;
+  rep_delta: number;
+  feedback_text: string;
+  hacker_view_payload?: HackerPayload | null;
+}
+
+export interface GameEvent {
+  id: string;
+  event_type: string;
+  order_index: number;
+  payload: Record<string, any>;
+  choices: Choice[];
+  cwe_owasp_tag?: string;
+}
+
+// ---------------------------------------------------------------------------
+// State shape
+// ---------------------------------------------------------------------------
+export interface GameState {
+  // Core stats
+  hp: number;
+  reputation: number;
+
+  // Navigation
+  activeApp: AppView;
+  activeEventId: string | null;
+  nextEvent: GameEvent | null;
+
+  // Level
+  levelId: string | null;
+  backgroundKey: string;
+  levelSelected: boolean;
+
+  // Loading states
+  isLoading: boolean;
+  hasError: boolean;
+  hasFetched: boolean;
+
+  // Game phases
+  isGameOver: boolean;
+  isHackerMode: boolean;           // Terminal "Hacker View" overlay
+  hackerPayload: HackerPayload | null;
+  lastFeedback: string | null;
+  isLastActionCorrect: boolean;
+  showFeedback: boolean;
+  isAuthRequired: boolean;
+
+  // WebSocket / real-time
+  isEnemyTyping: boolean;
+  isHackerTyping: boolean;         // alias kept for Monitor.tsx compatibility
+
+  // Visual FX
+  isShaking: boolean;
+  isGlowing: boolean;
+  hoveredUrl: string | null;
+  levelStatus: 'in_progress' | 'completed' | 'failed' | null;
+
+  // Actions — UI
+  setActiveApp: (app: AppView) => void;
+  startLevel: (levelId: string) => Promise<void>;
+  setActiveEventId: (id: string | null) => void;
+  setHoveredUrl: (url: string | null) => void;
+  setEnemyTyping: (v: boolean) => void;
+  setHackerTyping: (v: boolean) => void;    // alias for WebSocket hook
+  triggerEffect: (type: 'shake' | 'glow' | 'glitch') => void;
+  setHackerMode: (v: boolean) => void;
+  closeFeedback: () => void;
+
+  // Actions — game
+  fetchCurrentLevel: (force?: boolean) => Promise<void>;
+  performAction: (eventId: string, choiceId: string) => Promise<void>;
+  restartLevel: () => Promise<void>;
+  login: (credentials: FormData) => Promise<void>;
+  register: (details: any) => Promise<void>;
+  logout: () => void;
+  setAuthRequired: (v: boolean) => void;
+}
+
+// ---------------------------------------------------------------------------
+// Store
+// ---------------------------------------------------------------------------
+export const useGameStore = create<GameState>((set, get) => ({
+  hp: 100,
+  reputation: 0,
+  levelId: null,
+  backgroundKey: 'office',
+  levelSelected: false,
+  activeApp: 'desktop',
+  activeEventId: null,
+  nextEvent: null,
+  isLoading: false,
+  hasError: false,
+  hasFetched: false,
+  isGameOver: false,
+  isHackerMode: false,
+  hackerPayload: null,
+  lastFeedback: null,
+  isLastActionCorrect: true,
+  showFeedback: false,
+  isAuthRequired: false,
+  isEnemyTyping: false,
+  isHackerTyping: false,
+  isShaking: false,
+  isGlowing: false,
+  hoveredUrl: null,
+  levelStatus: null,
+
+  // ---- UI setters ----
+  setActiveApp: (activeApp: AppView) => set({ activeApp }),
+  startLevel: async (levelId: string) => {
+    set({ isLoading: true });
+    try {
+      await apiClient(`/api/v1/game/${levelId}/start`, { method: 'POST' });
+      set({ levelId, levelSelected: true, hasFetched: false });
+      await get().fetchCurrentLevel(true);
+    } catch (e) {
+      console.error('[gameStore] startLevel error', e);
+      set({ isLoading: false });
+    }
+  },
+  setActiveEventId: (activeEventId: string | null) => set({ activeEventId }),
+  setHoveredUrl: (hoveredUrl: string | null) => set({ hoveredUrl }),
+  setEnemyTyping: (isEnemyTyping) => {
+    set({ isEnemyTyping, isHackerTyping: isEnemyTyping });
+  },
+  setHackerTyping: (v: boolean) => set({ isHackerTyping: v, isEnemyTyping: v }),
+  setHackerMode: (isHackerMode: boolean) => set({ isHackerMode }),
+  closeFeedback: () => set({ showFeedback: false, lastFeedback: null }),
+
+  triggerEffect: (type: 'shake' | 'glow' | 'glitch') => {
+    if (type === 'shake' || type === 'glitch') {
+      set({ isShaking: true });
+      setTimeout(() => set({ isShaking: false }), 600);
+    }
+    if (type === 'glow') {
+      set({ isGlowing: true });
+      setTimeout(() => set({ isGlowing: false }), 1200);
+    }
+  },
+
+  // ---- Fetch state ----
+  fetchCurrentLevel: async (force = false) => {
+    if (get().hasFetched && !force) return;
+
+    set({ isLoading: true, hasError: false, hasFetched: true });
+    try {
+      let data: any;
+      try {
+        data = await apiClient('/api/v1/game/state');
+      } catch (err: any) {
+        // Handle unauthorized access
+        if (err?.message?.includes('401')) {
+          set({ isAuthRequired: true, isLoading: false, hasFetched: true });
+          return;
+        } else {
+          throw err;
+        }
+      }
+
+      const hasLevel = !!data.level_id;
+      const nextEvent = data.next_event;
+      let nextApp: AppView = get().activeApp;
+      
+      if (!hasLevel) {
+        nextApp = 'levels';
+      } else if (get().activeApp === 'levels' || get().activeApp === 'desktop') {
+        // Auto-route to the matching app for the current event
+        if (nextEvent?.event_type === 'email') nextApp = 'mail';
+        else if (nextEvent?.event_type === 'messenger') nextApp = 'messenger';
+        else if (nextEvent?.event_type === 'system_alert') nextApp = 'system';
+        else nextApp = 'mail';
+      }
+
+      set({
+        hp: data.current_hp ?? 100,
+        reputation: data.current_rep ?? 0,
+        levelId: data.level_id ?? null,
+        backgroundKey: data.background_key ?? 'office',
+        levelSelected: hasLevel,
+        nextEvent: data.next_event ?? null,
+        levelStatus: data.status ?? 'in_progress',
+        isGameOver: (data.current_hp ?? 100) <= 0 || data.status === 'failed',
+        isLoading: false,
+        activeApp: nextApp,
+      });
+      console.log("[gameStore] fetchCurrentLevel success:", { hasLevel, levelId: data.level_id });
+    } catch (e) {
+      console.error('[gameStore] fetchCurrentLevel error', e);
+      set({ hasError: true, isLoading: false });
+    }
+  },
+
+  // ---- Perform action ----
+  performAction: async (eventId: string, choiceId: string) => {
+    set({ isLoading: true });
+    try {
+      const result = await apiClient('/api/v1/game/action', {
+        method: 'POST',
+        body: JSON.stringify({ event_id: eventId, choice_id: choiceId }),
+      });
+
+      const newHp = Math.max(0, (get().hp) + (result.hp_delta ?? 0));
+      const newRep = get().reputation + (result.rep_delta ?? 0);
+
+      // --- Damage taken: show Hacker View terminal ---
+      if ((result.hp_delta ?? 0) < 0 || !result.is_correct) {
+        get().triggerEffect('shake');
+        get().triggerEffect('glow');
+
+        if (result.hacker_view_payload) {
+          set({
+            isHackerMode: true,
+            hackerPayload: result.hacker_view_payload,
+            hp: newHp,
+            reputation: newRep,
+            isLastActionCorrect: result.is_correct ?? false,
+            isLoading: false,
+          });
+
+          // After 4.5 seconds close Hacker View and show feedback
+          setTimeout(() => {
+            set({
+              isHackerMode: false,
+              lastFeedback: result.feedback_text ?? null,
+              showFeedback: true,
+              isGameOver: newHp <= 0,
+            });
+            if (newHp > 0) {
+              get().fetchCurrentLevel(true);
+            }
+          }, 4500);
+        } else {
+          // No hacker payload — just show feedback immediately
+          set({
+            hp: newHp,
+            reputation: newRep,
+            lastFeedback: result.feedback_text ?? null,
+            isLastActionCorrect: result.is_correct ?? false,
+            showFeedback: true,
+            isGameOver: newHp <= 0,
+            isLoading: false,
+          });
+          
+          playSfx('error');
+
+          if (newHp > 0) {
+            await get().fetchCurrentLevel(true);
+          }
+        }
+      } else {
+        // --- No damage: show positive feedback and advance ---
+        playSfx('success');
+        set({
+          hp: newHp,
+          reputation: newRep,
+          lastFeedback: result.feedback_text ?? null,
+          isLastActionCorrect: true,
+          showFeedback: true,
+          isLoading: false,
+        });
+        await get().fetchCurrentLevel(true);
+      }
+    } catch (e) {
+      console.error('[gameStore] performAction error', e);
+      set({ isLoading: false });
+    }
+  },
+
+  // ---- Restart level ----
+  restartLevel: async () => {
+    localStorage.removeItem('access_token');
+    set({
+      hp: 100,
+      reputation: 0,
+      levelId: null,
+      backgroundKey: 'office',
+      levelSelected: false,
+      nextEvent: null,
+      isGameOver: false,
+      isHackerMode: false,
+      hackerPayload: null,
+      lastFeedback: null,
+      showFeedback: false,
+      hasFetched: false,
+      activeApp: 'desktop',
+      activeEventId: null,
+      isLoading: false,
+    });
+  },
+
+  setAuthRequired: (isAuthRequired) => set({ isAuthRequired }),
+
+  login: async (formData) => {
+    set({ isLoading: true, hasError: false });
+    try {
+      const res = await apiClient('/api/v1/auth/login', {
+        method: 'POST',
+        body: formData, 
+      });
+      if (res.access_token) {
+        localStorage.setItem('access_token', res.access_token);
+        set({ isAuthRequired: false, hasFetched: false });
+        await get().fetchCurrentLevel(true);
+      }
+    } catch (e) {
+      console.error('[gameStore] login error', e);
+      set({ isLoading: false, hasError: true });
+    }
+  },
+
+  register: async (details) => {
+    set({ isLoading: true, hasError: false });
+    try {
+      await apiClient('/api/v1/auth/register', {
+        method: 'POST',
+        body: JSON.stringify(details),
+      });
+      set({ isLoading: false });
+    } catch (e) {
+      console.error('[gameStore] register error', e);
+      set({ isLoading: false, hasError: true });
+    }
+  },
+
+  logout: () => {
+    localStorage.removeItem('access_token');
+    set({ 
+      isAuthRequired: true, 
+      levelSelected: false, 
+      nextEvent: null,
+      activeApp: 'levels'
+    });
+  },
+}));
