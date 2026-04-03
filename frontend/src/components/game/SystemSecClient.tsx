@@ -73,7 +73,12 @@ export default function SystemSecClient() {
   }
 
   return (
-    <div className="w-full h-full bg-[#0a0c10] text-blue-100 flex flex-col font-mono overflow-hidden">
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.22, ease: 'easeOut' }}
+      className="w-full h-full bg-[#0a0c10] text-blue-100 flex flex-col font-mono overflow-hidden"
+    >
       {/* Header Bar */}
       <header className="h-14 border-b border-white/10 bg-[#0f1118]/80 backdrop-blur-xl flex items-center justify-between px-6 z-20">
         <div className="flex items-center gap-4">
@@ -256,12 +261,6 @@ export default function SystemSecClient() {
         </div>
       </div>
 
-      <style>{`
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.05); border-radius: 10px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
-      `}</style>
-    </div>
+    </motion.div>
   );
 }

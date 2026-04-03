@@ -1,11 +1,14 @@
 'use client';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useRouter } from 'next/navigation';
 import { useGameStore } from '@/store/gameStore';
 import { User, Lock, ArrowRight, ShieldCheck, HelpCircle, Terminal } from 'lucide-react';
 import { apiClient } from '@/lib/api';
+import { setAccessToken } from '@/lib/auth';
 
 export default function Login({ onSwitch }: { onSwitch: () => void }) {
+  const router = useRouter();
   const { login, isLoading, setAuthRequired } = useGameStore();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -19,6 +22,7 @@ export default function Login({ onSwitch }: { onSwitch: () => void }) {
       formData.append('username', username);
       formData.append('password', password);
       await login(formData);
+      router.replace('/app/desktop');
     } catch (err: any) {
       setError('AUTHENTICATION_FAILED: ACCESS_DENIED.');
     }
@@ -28,9 +32,9 @@ export default function Login({ onSwitch }: { onSwitch: () => void }) {
     try {
       const guest = await apiClient('/api/v1/auth/guest', { method: 'POST' });
       if (guest?.access_token) {
-        localStorage.setItem('access_token', guest.access_token);
+        setAccessToken(guest.access_token);
         setAuthRequired(false);
-        window.location.reload(); 
+        router.replace('/app/desktop');
       }
     } catch (err: any) {
       setError('CONNECTION_ERROR: GUEST_SERVICE_TIMEOUT.');

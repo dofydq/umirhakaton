@@ -1,10 +1,47 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useGameStore } from '@/store/gameStore';
-import { Shield, Star, MapPin, Clock, LogOut } from 'lucide-react';
+import { Shield, Star, MapPin, Clock, LogOut, Lock, TriangleAlert, Wifi } from 'lucide-react';
 
 export default function StatusBar() {
-  const { hp, reputation, logout } = useGameStore();
+  const { hp, reputation, logout, backgroundKey } = useGameStore();
+  const [localTime, setLocalTime] = useState('');
+
+  useEffect(() => {
+    const updateClock = () => {
+      setLocalTime(
+        new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      );
+    };
+
+    updateClock();
+    const interval = setInterval(updateClock, 60_000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const locationMeta: Record<string, { label: string; networkLabel: string; networkIcon: React.ReactNode }> = {
+    office: {
+      label: 'HQ_TERMINAL_01',
+      networkLabel: 'SECURE_NETWORK',
+      networkIcon: <Lock className="w-3 h-3 text-emerald-400" />,
+    },
+    home: {
+      label: 'REMOTE_STATION',
+      networkLabel: 'HOME_WIFI',
+      networkIcon: <Wifi className="w-3 h-3 text-sky-400" />,
+    },
+    cafe: {
+      label: 'PUBLIC_WIFI_ZONE',
+      networkLabel: 'OPEN_WIFI_RISK',
+      networkIcon: <TriangleAlert className="w-3 h-3 text-amber-400" />,
+    },
+  };
+
+  const currentLocation = locationMeta[backgroundKey] ?? locationMeta.office;
 
   return (
     <div className="absolute top-0 left-0 right-0 h-12 bg-black/40 backdrop-blur-md border-b border-white/10 z-50 px-6 flex items-center justify-between">
@@ -29,11 +66,17 @@ export default function StatusBar() {
       <div className="flex items-center gap-6 font-mono text-[10px] tracking-widest text-slate-400">
         <div className="flex items-center gap-2">
             <MapPin className="w-3 h-3 text-blue-500" />
-            <span>HQ_TERMINAL_01</span>
+            <span>{currentLocation.label}</span>
+        </div>
+        <div className="flex items-center gap-2 border-l border-white/10 pl-6">
+            {currentLocation.networkIcon}
+            <span className={backgroundKey === 'cafe' ? 'text-amber-400' : 'text-slate-300'}>
+              {currentLocation.networkLabel}
+            </span>
         </div>
         <div className="flex items-center gap-2 border-l border-white/10 pl-6">
             <Clock className="w-3 h-3 text-emerald-500" />
-            <span>09:14 AM</span>
+            <span>{localTime}</span>
         </div>
       </div>
 

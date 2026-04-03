@@ -1,182 +1,82 @@
-"use client";
+import Link from 'next/link';
 
-import { useEffect } from "react";
-import DeskLayout from "@/components/layout/DeskLayout";
-import { useGameStore } from "@/store/gameStore";
-import { playSfx } from "@/lib/sounds";
-import { useGameWebSocket } from "@/hooks/useGameWebSocket";
-import EmailClient from "@/components/game/EmailClient";
-import MessengerClient from "@/components/game/MessengerClient";
-import SystemSecClient from "@/components/game/SystemSecClient";
-import Desktop from "@/components/game/Desktop";
-import Dashboard from "@/components/game/Dashboard";
-import LevelSelector from "@/components/game/LevelSelector";
-import LevelComplete from "@/components/game/LevelComplete";
-import Login from "@/components/auth/Login";
-import Register from "@/components/auth/Register";
-import { useState } from "react";
+const highlights = [
+  {
+    label: 'Human Factor',
+    value: '90%',
+    description: 'инцидентов начинаются с ошибки человека, а не с магии хакера.',
+  },
+  {
+    label: 'Format',
+    value: '3',
+    description: 'сценария: офис, удаленка и общественный Wi-Fi с разными типами атак.',
+  },
+  {
+    label: 'Feedback Loop',
+    value: 'Real-time',
+    description: 'мгновенный разбор ошибки, последствия и безопасная альтернатива.',
+  },
+];
 
-// ─────────────────────────────────────────────────────────────
-// Route to the correct event component based on event_type
-// ─────────────────────────────────────────────────────────────
-function GameEventRouter() {
-  const { nextEvent } = useGameStore();
+export default function LandingPage() {
+  return (
+    <main className="relative min-h-screen overflow-hidden bg-[#05070b] text-white">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(34,211,238,0.14),transparent_32%),radial-gradient(circle_at_80%_20%,rgba(59,130,246,0.16),transparent_26%),linear-gradient(180deg,#05070b_0%,#09111d_45%,#05070b_100%)]" />
+      <div
+        className="absolute inset-0 opacity-[0.08]"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px)',
+          backgroundSize: '64px 64px',
+        }}
+      />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(5,7,11,0.12)_55%,rgba(5,7,11,0.9)_100%)]" />
 
-  if (!nextEvent) {
-    // All events in this level are done — show selector for next level
-    return <LevelSelector />;
-  }
+      <section className="relative z-10 mx-auto flex min-h-screen w-full max-w-7xl flex-col justify-center px-6 py-16 lg:px-10">
+        <div className="max-w-4xl">
+          <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.28em] text-cyan-300 backdrop-blur-md">
+            CyberSim Hackathon Demo
+          </div>
 
-  switch (nextEvent.event_type) {
-    case 'email':
-      return <EmailClient />;
-    case 'messenger':
-      return <MessengerClient />;
-    case 'system_alert':
-      return <SystemSecClient />;
-    default:
-      // Fallback to email client for unknown types
-      return <EmailClient />;
-  }
-}
+          <h1 className="max-w-5xl text-5xl font-black uppercase leading-[0.92] tracking-[-0.04em] text-white sm:text-6xl lg:text-8xl">
+            CyberSim:
+            <br />
+            Выживи в цифровых джунглях
+          </h1>
 
-// ─────────────────────────────────────────────────────────────
-// 🔒 GOD MODE — Hidden shortcuts for live demo
-//   Ctrl+Shift+1 → restore HP to 100 & exit hacker mode
-//   Ctrl+Shift+2 → trigger "enemy typing" notification
-// ─────────────────────────────────────────────────────────────
-function useGodMode() {
-  const { setEnemyTyping, triggerEffect } = useGameStore();
+          <p className="mt-8 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
+            90% взломов начинаются не с суперкомпьютера, а с человеческой ошибки. CyberSim
+            превращает киберугрозы в интерактивный опыт: письма, мессенджеры, фальшивые
+            уведомления и реальные последствия каждого выбора.
+          </p>
 
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (!e.ctrlKey || !e.shiftKey) return;
-
-      if (e.key === '1' || e.code === 'Digit1') {
-        e.preventDefault();
-        useGameStore.setState({
-          hp: 100,
-          isHackerMode: false,
-          isGameOver: false,
-          showFeedback: false,
-          lastFeedback: null,
-        });
-        triggerEffect('glow');
-        console.debug('[GOD MODE] HP restored.');
-      }
-
-      if (e.key === '2' || e.code === 'Digit2') {
-        e.preventDefault();
-        setEnemyTyping(true);
-        setTimeout(() => setEnemyTyping(false), 5000);
-        console.debug('[GOD MODE] Enemy typing triggered.');
-      }
-    };
-
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [setEnemyTyping, triggerEffect]);
-}
-
-// ─────────────────────────────────────────────────────────────
-// Main App
-// ─────────────────────────────────────────────────────────────
-export default function Home() {
-  const { 
-    isLoading, 
-    hasError, 
-    fetchCurrentLevel, 
-    activeApp, 
-    levelSelected,
-    hasFetched,
-    nextEvent,
-    isAuthRequired,
-    setAuthRequired,
-    levelStatus
-  } = useGameStore();
-
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
-
-  useGameWebSocket();
-  useGodMode();
-
-  // Play notification SFX when a new event arrives
-  useEffect(() => {
-    if (nextEvent?.id) {
-      console.log("[SFX] New event arrived:", nextEvent.id);
-      playSfx('notification');
-    }
-  }, [nextEvent?.id]);
-
-  useEffect(() => {
-    console.log("[Home] Component mounted, checking session...");
-    const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
-    if (!token) {
-      console.log("[Home] No token found, showing auth terminal.");
-      setAuthRequired(true);
-    } else {
-      fetchCurrentLevel();
-    }
-  }, [fetchCurrentLevel, setAuthRequired]); 
-
-  const renderContent = () => {
-    if (hasError) {
-      return (
-        <div className="flex items-center justify-center h-full w-full">
-          <span className="text-3xl font-mono text-rose-500 font-bold animate-pulse text-center leading-relaxed">
-            CRITICAL_ERROR<br />
-            <span className="text-sm opacity-50 uppercase tracking-widest mt-2 block">
-              Connection to secure server lost
-            </span>
-          </span>
-        </div>
-      );
-    }
-
-    if (isAuthRequired) {
-      return authMode === 'login' 
-        ? <Login onSwitch={() => setAuthMode('register')} /> 
-        : <Register onSwitch={() => setAuthMode('login')} />;
-    }
-
-    if (isLoading || !hasFetched) {
-      return (
-        <div className="flex items-center justify-center h-full w-full">
-          <div className="flex flex-col items-center gap-4">
-            <span className="text-3xl font-mono text-blue-500 font-bold animate-pulse tracking-tighter">
-              [SYS_LOADING...]
-            </span>
-            <span className="text-[10px] font-mono text-blue-500/40 uppercase tracking-[0.2em] animate-pulse">
-              Initializing secure session
-            </span>
+          <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+            <Link
+              href="/login"
+              className="inline-flex items-center justify-center rounded-2xl bg-cyan-400 px-8 py-4 text-sm font-black uppercase tracking-[0.22em] text-slate-950 shadow-[0_20px_60px_rgba(34,211,238,0.28)] transition-transform duration-200 hover:-translate-y-1 hover:bg-cyan-300"
+            >
+              Начать симуляцию
+            </Link>
           </div>
         </div>
-      );
-    }
 
-    if (activeApp === 'dashboard') return <Dashboard />;
-    
-    // Level selection takes precedence if no level is active or manually selected
-    if (!levelSelected || activeApp === 'levels') return <LevelSelector />;
-
-    if (activeApp === 'desktop') return <Desktop />;
-    if (activeApp === 'mail') return <EmailClient />;
-    if (activeApp === 'messenger') return <MessengerClient />;
-    if (activeApp === 'system') return <SystemSecClient />;
-
-    // If we are in "game" mode (auto-routing), use the router
-    if (activeApp === 'game') {
-      if (levelStatus === 'completed') return <LevelComplete />;
-      return <GameEventRouter />;
-    }
-
-    // Default fallback within a level: Desktop
-    return <Desktop />;
-  };
-
-  return (
-    <DeskLayout>
-      {renderContent()}
-    </DeskLayout>
+        <div className="mt-16 grid gap-5 lg:grid-cols-3">
+          {highlights.map((item) => (
+            <div
+              key={item.label}
+              className="rounded-[28px] border border-white/10 bg-white/[0.04] p-6 backdrop-blur-md shadow-[0_18px_50px_rgba(0,0,0,0.24)]"
+            >
+              <div className="text-[11px] font-bold uppercase tracking-[0.26em] text-slate-500">
+                {item.label}
+              </div>
+              <div className="mt-4 text-4xl font-black tracking-[-0.04em] text-cyan-300">
+                {item.value}
+              </div>
+              <p className="mt-3 text-sm leading-7 text-slate-400">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </main>
   );
 }

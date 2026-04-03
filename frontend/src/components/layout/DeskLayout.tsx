@@ -1,3 +1,5 @@
+ 'use client';
+
 import React from 'react';
 import Monitor from './Monitor';
 import { useGameStore } from '@/store/gameStore';
@@ -6,11 +8,13 @@ import { useGameStore } from '@/store/gameStore';
 export default function DeskLayout({ children }: { children: React.ReactNode }) {
   const { backgroundKey } = useGameStore();
   
-  // Mapping keys to image paths in /public
-  const bgImage = 
-    backgroundKey === 'home' ? '/bg_home_desk.png' :
-    backgroundKey === 'cafe' ? '/bg_cafe_desk.png' :
-    '/bg_office_desk.png';
+  // Mapping keys to image paths in /public/backgrounds
+  const bgImage =
+    backgroundKey === 'home'
+      ? '/backgrounds/bg_home_desk.png'
+      : backgroundKey === 'cafe'
+        ? '/backgrounds/bg_freewifi_desk.png'
+        : '/backgrounds/bg_office_desk.png';
 
   return (
     <div className="relative w-screen h-screen overflow-hidden flex items-center justify-center p-8 lg:p-12">
@@ -20,9 +24,12 @@ export default function DeskLayout({ children }: { children: React.ReactNode }) 
         className="absolute inset-0 z-0 bg-cover bg-center transition-opacity duration-1000"
         style={{ 
           backgroundImage: `url('${bgImage}')`,
-          filter: "brightness(0.6) blur(2px)"
+          filter: 'brightness(0.72)'
         }}
       />
+
+      {/* Readability layer for bright backgrounds */}
+      <div className="absolute inset-0 z-0 bg-black/40 backdrop-blur-sm" />
       
       {/* Subtle desk surface shadow at the bottom */}
       <div className="absolute bottom-0 left-0 right-0 h-1/4 bg-gradient-to-t from-black/80 to-transparent pointer-events-none z-0" />

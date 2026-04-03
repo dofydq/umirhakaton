@@ -1,11 +1,12 @@
 import { create } from 'zustand';
 import { apiClient } from '@/lib/api';
 import { playSfx } from '@/lib/sounds';
+import { clearAccessToken, setAccessToken } from '@/lib/auth';
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
-export type AppView = 'desktop' | 'mail' | 'dashboard' | 'levels' | 'game' | 'messenger' | 'system';
+export type AppView = 'desktop' | 'mail' | 'dashboard' | 'levels' | 'game' | 'messenger' | 'system' | 'knowledge';
 
 export interface HackerPayload {
   terminal: string;
@@ -166,7 +167,14 @@ export const useGameStore = create<GameState>((set, get) => ({
       } catch (err: any) {
         // Handle unauthorized access
         if (err?.message?.includes('401')) {
-          set({ isAuthRequired: true, isLoading: false, hasFetched: true });
+          set({
+            isAuthRequired: true,
+            isLoading: false,
+            hasFetched: false,
+            hasError: false,
+            nextEvent: null,
+            levelSelected: false,
+          });
           return;
         } else {
           throw err;
@@ -178,8 +186,8 @@ export const useGameStore = create<GameState>((set, get) => ({
       let nextApp: AppView = get().activeApp;
       
       if (!hasLevel) {
-        nextApp = 'levels';
-      } else if (get().activeApp === 'levels' || get().activeApp === 'desktop') {
+        nextApp = get().activeApp === 'desktop' ? 'desktop' : 'levels';
+      } else if (get().activeApp === 'levels') {
         // Auto-route to the matching app for the current event
         if (nextEvent?.event_type === 'email') nextApp = 'mail';
         else if (nextEvent?.event_type === 'messenger') nextApp = 'messenger';
@@ -284,7 +292,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   // ---- Restart level ----
   restartLevel: async () => {
-    localStorage.removeItem('access_token');
+    clearAccessToken();
     set({
       hp: 100,
       reputation: 0,
@@ -314,13 +322,14 @@ export const useGameStore = create<GameState>((set, get) => ({
         body: formData, 
       });
       if (res.access_token) {
-        localStorage.setItem('access_token', res.access_token);
-        set({ isAuthRequired: false, hasFetched: false });
+        setAccessToken(res.access_token);
+        set({ isAuthRequired: false, hasFetched: false, hasError: false, activeApp: 'desktop' });
         await get().fetchCurrentLevel(true);
       }
     } catch (e) {
       console.error('[gameStore] login error', e);
-      set({ isLoading: false, hasError: true });
+      set({ isLoading: false });
+      throw e;
     }
   },
 
@@ -334,17 +343,35 @@ export const useGameStore = create<GameState>((set, get) => ({
       set({ isLoading: false });
     } catch (e) {
       console.error('[gameStore] register error', e);
-      set({ isLoading: false, hasError: true });
+      set({ isLoading: false });
+      throw e;
     }
   },
 
   logout: () => {
-    localStorage.removeItem('access_token');
+    clearAccessToken();
     set({ 
+      hp: 100,
+      reputation: 0,
+      levelId: null,
+      backgroundKey: 'office',
       isAuthRequired: true, 
+      hasError: false,
+      hasFetched: false,
+      isLoading: false,
       levelSelected: false, 
       nextEvent: null,
-      activeApp: 'levels'
+      activeEventId: null,
+      levelStatus: null,
+      isGameOver: false,
+      isHackerMode: false,
+      hackerPayload: null,
+      lastFeedback: null,
+      showFeedback: false,
+      isEnemyTyping: false,
+      isHackerTyping: false,
+      hoveredUrl: null,
+      activeApp: 'desktop'
     });
   },
 }));

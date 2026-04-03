@@ -47,7 +47,7 @@ const Typewriter = ({ text, speed = 25, onComplete }: { text: string, speed?: nu
 };
 
 export default function EmailClient() {
-  const { nextEvent, activeEventId, setActiveEventId, performAction, isLoading, setActiveApp, logout } = useGameStore();
+  const { nextEvent, activeEventId, setActiveEventId, performAction, isLoading, setActiveApp, setHoveredUrl } = useGameStore();
   const [isTypingDone, setIsTypingDone] = useState(false);
   const [showHeaders, setShowHeaders] = useState(false);
   
@@ -67,6 +67,10 @@ export default function EmailClient() {
     setShowHeaders(false);
   }, [activeEventId]);
 
+  useEffect(() => {
+    return () => setHoveredUrl(null);
+  }, [setHoveredUrl]);
+
   const { showFeedback, lastFeedback } = useGameStore();
   const [showCloseButton, setShowCloseButton] = useState(false);
 
@@ -81,7 +85,12 @@ export default function EmailClient() {
 
   if (emails.length === 0) {
     return (
-      <div className="w-full h-full bg-slate-900/40 backdrop-blur-md border border-white/10 rounded-2xl flex flex-col items-center justify-center text-white relative">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.22, ease: 'easeOut' }}
+        className="w-full h-full bg-slate-900/40 backdrop-blur-md border border-white/10 rounded-2xl flex flex-col items-center justify-center text-white relative"
+      >
         <button 
           onClick={() => setActiveApp('desktop')}
           className="absolute top-6 left-6 flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-sm text-slate-300 transition-colors border border-white/10 shadow-lg"
@@ -90,26 +99,26 @@ export default function EmailClient() {
           Back to Desktop
         </button>
 
-        <div className="flex flex-col items-center flex-1 justify-center opacity-40 font-mono text-center px-12">
-          <ShieldCheck className="w-16 h-16 mb-6 text-emerald-500 animate-pulse" />
-          <h3 className="text-xl font-bold tracking-widest uppercase mb-2">System Secure</h3>
-          <p className="text-sm">No critical alerts detected in your encrypted inbox.</p>
+        <div className="flex flex-col items-center flex-1 justify-center font-mono text-center px-12">
+          <Mail className="w-16 h-16 mb-6 text-blue-400/70" />
+          <h3 className="text-2xl font-bold tracking-widest uppercase mb-3 text-white">Входящих нет</h3>
+          <p className="text-sm text-slate-400 max-w-md leading-7">
+            Отличный повод выпить кофе. Защищенная почта сейчас пуста и не требует срочного внимания.
+          </p>
         </div>
-
-        <button 
-          onClick={() => {
-            logout();
-          }}
-          className="mb-12 px-6 py-3 border border-slate-700 bg-black/50 hover:bg-slate-800 text-slate-300 hover:text-white rounded-xl text-xs uppercase tracking-widest transition-colors shadow-2xl"
-        >
-          Create New Identity (Restart Level)
-        </button>
-      </div>
+      </motion.div>
     );
   }
 
+  const primaryLink = activeEmail?.payload?.link ?? null;
+
   return (
-    <div className="w-full h-full flex flex-col bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden text-slate-200 shadow-2xl">
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.22, ease: 'easeOut' }}
+      className="w-full h-full flex flex-col bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden text-slate-200 shadow-2xl"
+    >
       {/* Universal Top Bar */}
       <div className="flex gap-2 p-3 px-6 shadow-md z-10 sticky top-0 items-center justify-between border-b border-white/5 bg-black/60">
         <div className="flex items-center gap-6">
@@ -257,11 +266,29 @@ export default function EmailClient() {
                     )}
                   </motion.div>
                 ) : (
-                  <Typewriter 
-                    text={activeEmail.payload?.payload || activeEmail.payload?.body || ""} 
-                    speed={20} 
-                    onComplete={() => setIsTypingDone(true)}
-                  />
+                  <div className="space-y-6">
+                    <Typewriter 
+                      text={activeEmail.payload?.payload || activeEmail.payload?.body || ""} 
+                      speed={20} 
+                      onComplete={() => setIsTypingDone(true)}
+                    />
+
+                    {primaryLink && (
+                      <div className="rounded-2xl border border-blue-500/20 bg-blue-500/5 p-4">
+                        <div className="text-[10px] uppercase tracking-widest text-slate-500 mb-2 font-mono">
+                          External Link
+                        </div>
+                        <a
+                          href={primaryLink}
+                          onMouseEnter={() => setHoveredUrl(primaryLink)}
+                          onMouseLeave={() => setHoveredUrl(null)}
+                          className="text-sm text-blue-400 hover:text-blue-300 underline break-all transition-colors"
+                        >
+                          {primaryLink}
+                        </a>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
 
@@ -297,13 +324,6 @@ export default function EmailClient() {
         </AnimatePresence>
       </div>
       </div>
-
-      <style jsx global>{`
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(59,130,246,0.3); }
-      `}</style>
-    </div>
+    </motion.div>
   );
 }
