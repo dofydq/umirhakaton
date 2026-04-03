@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Mail, MessageSquare, ShieldAlert } from "lucide-react";
-import DeskLayout from "@/components/layout/DeskLayout";
 import { useGameStore } from "@/store/gameStore";
 import { playSfx } from "@/lib/sounds";
 import { pushToast } from "@/lib/toast";
@@ -15,7 +14,9 @@ import Desktop from "@/components/game/Desktop";
 import Dashboard from "@/components/game/Dashboard";
 import LevelSelector from "@/components/game/LevelSelector";
 import LevelComplete from "@/components/game/LevelComplete";
-import KnowledgeBase from "@/components/game/KnowledgeBase";
+import BrowserClient from "@/components/game/BrowserClient";
+import NotepadClient from "@/components/game/NotepadClient";
+import CalculatorClient from "@/components/game/CalculatorClient";
 import { clearAccessToken, getAccessToken } from "@/lib/auth";
 
 function GameEventRouter() {
@@ -183,7 +184,9 @@ export default function GameShell() {
 
     if (activeApp === "desktop") return <Desktop />;
     if (activeApp === "dashboard") return <Dashboard />;
-    if (activeApp === "knowledge") return <KnowledgeBase />;
+    if (activeApp === "browser" || activeApp === "knowledge") return <BrowserClient />;
+    if (activeApp === "notepad") return <NotepadClient />;
+    if (activeApp === "calculator") return <CalculatorClient />;
     if (activeApp === "levels") return <LevelSelector />;
     if (activeApp === "mail") return <EmailClient />;
     if (activeApp === "messenger") return <MessengerClient />;
@@ -198,5 +201,5 @@ export default function GameShell() {
     return <Desktop />;
   };
 
-  return <DeskLayout>{renderContent()}</DeskLayout>;
+  return <>{renderContent()}</>;
 }

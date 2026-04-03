@@ -10,6 +10,15 @@ app.state.limiter = limiter
 
 setup_exception_handlers(app)
 
+@app.on_event("startup")
+async def on_startup():
+    from app.db.session import engine
+    from sqlalchemy import text
+    async with engine.connect() as conn:
+        # Idempotent migration: add column if not exists
+        await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS max_unlocked_level INTEGER DEFAULT 1"))
+        await conn.commit()
+
 app.add_middleware(
     CORSMiddleware,
     allow_origin_regex="http://(localhost|127\.0\.0\.1)(:[0-9]+)?",

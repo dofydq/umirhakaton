@@ -43,9 +43,12 @@ const LogLine = ({ line, delay }: { line: string; delay: number }) => {
 // ---------------------------------------------------------------------------
 // HackerConsole
 // ---------------------------------------------------------------------------
+const L1_ID = '11111111-1111-1111-1111-111111111111';
+
 export default function HackerConsole() {
-  const { hackerPayload, isHackerMode } = useGameStore();
+  const { hackerPayload, isHackerMode, setHackerMode, closeFeedback, levelId, fetchCurrentLevel, hp } = useGameStore();
   const containerRef = useRef<HTMLDivElement>(null);
+  const [showFixButton, setShowFixButton] = React.useState(false);
 
   const rawLines: string[] = hackerPayload?.terminal
     ? hackerPayload.terminal.split('\n').filter(Boolean)
@@ -53,17 +56,32 @@ export default function HackerConsole() {
 
   // Pad with atmosphere lines
   const lines = [
-    '[INFO] Establishing encrypted tunnel...',
-    '[INFO] Bypassing firewall rules...',
+    '[ИНФО] Установка зашифрованного туннеля...',
+    '[ИНФО] Обход правил брандмауэра...',
     ...rawLines,
-    '[INFO] Exfiltrating data...',
-    '[WARN] IDS alert triggered — suppressing...',
+    '[ИНФО] Эксфильтрация данных...',
+    '[ВНИМАНИЕ] Сработала IDS — подавление...',
   ];
 
   useEffect(() => {
     const el = containerRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [isHackerMode]);
+
+  // Show button after all typewriter animations finish
+  useEffect(() => {
+    const totalDuration = lines.length * 500 + 500;
+    const timer = setTimeout(() => setShowFixButton(true), totalDuration);
+    return () => clearTimeout(timer);
+  }, [lines.length]);
+
+  const handleFix = async () => {
+    setHackerMode(false);
+    closeFeedback();
+    if (hp > 0) {
+      await fetchCurrentLevel(true);
+    }
+  };
 
   return (
     <motion.div
@@ -97,10 +115,10 @@ export default function HackerConsole() {
           className="w-2.5 h-2.5 rounded-full bg-emerald-500"
         />
         <span className="font-mono text-emerald-500 text-xs tracking-[0.2em] uppercase">
-          root@target-machine — bash — 80×24
+          root@целевая-машина — bash — 80×24
         </span>
         <span className="ml-auto font-mono text-xs text-rose-400 tracking-widest animate-pulse uppercase">
-          ⚠ INTRUSION IN PROGRESS
+          ⚠ ВТОРЖЕНИЕ В ПРОЦЕССЕ
         </span>
       </div>
 
@@ -112,24 +130,44 @@ export default function HackerConsole() {
         {lines.map((line, i) => (
           <LogLine key={i} line={line} delay={i * 500} />
         ))}
+        
+        {/* Fix Button (Level 1 only as primary feedback) */}
+        <AnimatePresence>
+          {showFixButton && levelId === L1_ID && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-8 pt-4 border-t border-emerald-500/20"
+            >
+              <button
+                onClick={handleFix}
+                className="w-full py-4 bg-emerald-950/40 border-2 border-emerald-500 text-emerald-400 font-mono font-bold text-lg hover:bg-emerald-500 hover:text-black transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] group"
+              >
+                <span className="group-hover:tracking-widest transition-all uppercase">
+                  [ ПОНЯТНО, ИСПРАВИТЬ ]
+                </span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Progress bar */}
       <div className="shrink-0 p-4 border-t border-emerald-500/10">
         <div className="flex justify-between text-[10px] font-mono text-emerald-600 mb-1">
-          <span>PAYLOAD TRANSFER</span>
+          <span>{showFixButton ? "ВЗЛОМ ЗАВЕРШЕН" : "ПЕРЕДАЧА ПОЛЕЗНОЙ НАГРУЗКИ"}</span>
           <motion.span
-            animate={{ opacity: [0.5, 1, 0.5] }}
+            animate={showFixButton ? {} : { opacity: [0.5, 1, 0.5] }}
             transition={{ repeat: Infinity, duration: 1 }}
           >
-            DOWNLOADING...
+            {showFixButton ? "100%" : "ЗАГРУЗКА..."}
           </motion.span>
         </div>
         <div className="h-1 bg-emerald-500/10 rounded-full overflow-hidden">
           <motion.div
             className="h-full bg-emerald-500 rounded-full"
             initial={{ width: '0%' }}
-            animate={{ width: '100%' }}
+            animate={showFixButton ? { width: '100%' } : { width: '90%' }}
             transition={{ duration: 4.2, ease: 'linear' }}
           />
         </div>

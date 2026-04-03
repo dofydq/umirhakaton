@@ -42,17 +42,13 @@ const BG_META: Record<string, { emoji: string; subtitle: string; color: string; 
 
 // ─── Component ────────────────────────────────────────────────
 export default function LevelSelector() {
-  const { startLevel, setActiveApp } = useGameStore();
-  const [levels, setLevels] = useState<LevelInfo[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { startLevel, setActiveApp, levels, fetchLevels } = useGameStore();
   const [starting, setStarting] = useState<string | null>(null);
   const [errorToast, setErrorToast] = useState<string | null>(null);
+  const loading = levels.length === 0;
 
   useEffect(() => {
-    apiClient('/api/v1/game/levels')
-      .then(setLevels)
-      .catch(console.error)
-      .finally(() => setLoading(false));
+    fetchLevels();
   }, []);
 
   const handleStart = async (level: LevelInfo) => {
@@ -81,12 +77,12 @@ export default function LevelSelector() {
           className="flex items-center gap-3 px-5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white/50 hover:text-white hover:bg-white/10 transition-all font-bold text-[10px] uppercase tracking-widest"
         >
           <Home size={14} />
-          Выйти на рабочий стол
+          Рабочий стол
         </motion.button>
         
         <div className="flex items-center gap-4 px-4 py-2 bg-blue-500/10 border border-blue-500/20 rounded-full">
           <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-          <span className="text-[10px] text-blue-400 font-black uppercase tracking-[0.2em]">System_Online</span>
+          <span className="text-[10px] text-blue-400 font-black uppercase tracking-[0.2em]">Система_Онлайн</span>
         </div>
       </div>
 
@@ -98,7 +94,7 @@ export default function LevelSelector() {
       >
         <p className="text-[10px] tracking-[0.5em] text-blue-500 font-black uppercase mb-4 flex items-center justify-center gap-4">
           <span className="h-px w-8 bg-blue-500/30" />
-          Mission_Select_v.4.2
+          ВЫБОР_МИССИИ_v4.2
           <span className="h-px w-8 bg-blue-500/30" />
         </p>
         <h1 className="text-6xl font-black text-white tracking-tighter uppercase mb-6 italic drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
@@ -143,7 +139,7 @@ export default function LevelSelector() {
                   {/* Header: Order & Title */}
                   <div className="relative z-10 flex justify-between items-start mb-10">
                      <div className="flex flex-col">
-                        <span className="text-[10px] font-black tracking-widest text-white/30 uppercase mb-1">Scenario</span>
+                        <span className="text-[10px] font-black tracking-widest text-white/30 uppercase mb-1">Сценарий</span>
                         <span className="text-xl font-black text-white/40">#0{level.order_index}</span>
                      </div>
                      {!isLocked ? (
@@ -192,7 +188,7 @@ export default function LevelSelector() {
                   {/* Footer Button / Info */}
                   <div className="relative z-10 mt-10 pt-8 border-t border-white/5 flex items-center justify-between">
                      <div className="flex flex-col">
-                        <span className="text-[9px] text-slate-600 uppercase font-black mb-2 tracking-widest">Complexity_LVL</span>
+                        <span className="text-[9px] text-slate-600 uppercase font-black mb-2 tracking-widest">Уровень_Сложности</span>
                         <div className="flex gap-1.5">
                             {[...Array(3)].map((_, i) => (
                               <motion.div 
@@ -223,8 +219,8 @@ export default function LevelSelector() {
                        <div className="p-6 rounded-full bg-rose-500/20 border border-rose-500/30 mb-4">
                         <Lock size={32} className="text-rose-500" />
                        </div>
-                       <span className="text-[12px] font-black text-rose-500 uppercase tracking-[0.4em] animate-pulse">Access_Denied</span>
-                       <span className="text-[10px] text-rose-500/50 uppercase mt-2">Complete Stage 0{level.order_index - 1}</span>
+                       <span className="text-[12px] font-black text-rose-500 uppercase tracking-[0.4em] animate-pulse">Доступ_Запрещен</span>
+                       <span className="text-[10px] text-rose-500/50 uppercase mt-2">Пройдите этап 0{level.order_index - 1}</span>
                     </div>
                   )}
                 </div>
@@ -256,7 +252,7 @@ export default function LevelSelector() {
         className="my-12 flex items-center gap-6 text-slate-700 text-[10px] uppercase font-bold tracking-[1em]"
       >
         <div className="h-px w-20 bg-white/5" />
-        Mission_Protocol_v.4.0.1
+        ПРОТОКОЛ_МИССИИ_v.4.0.1
         <div className="h-px w-20 bg-white/5" />
       </motion.div>
     </div>

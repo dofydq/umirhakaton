@@ -6,7 +6,7 @@ import { Trophy, ArrowRight, Home, Zap } from 'lucide-react';
 import { playSfx } from '@/lib/sounds';
 
 export default function LevelComplete() {
-  const { hp, reputation, setActiveApp, fetchCurrentLevel } = useGameStore();
+  const { hp, reputation, setActiveApp, fetchLevels } = useGameStore();
 
   React.useEffect(() => {
     playSfx('success');
@@ -31,17 +31,17 @@ export default function LevelComplete() {
           Уровень Пройден!
         </h1>
         <p className="text-blue-400 font-bold tracking-[0.3em] mb-12 uppercase text-sm">
-          Mission_Success // Results_Verified
+          МИССИЯ_ВЫПОЛНЕНА // РЕЗУЛЬТАТЫ_ПОДТВЕРЖДЕНЫ
         </p>
 
         <div className="flex gap-12 justify-center mb-16">
           <div className="text-center">
-            <p className="text-[10px] text-slate-500 uppercase tracking-widest mb-2">Health_Left</p>
+            <p className="text-[11px] text-slate-300 uppercase tracking-widest mb-2 font-bold">Остаток Здоровья</p>
             <p className="text-4xl font-black text-rose-500">{hp}%</p>
           </div>
           <div className="w-px h-12 bg-white/10 self-center" />
           <div className="text-center">
-            <p className="text-[10px] text-slate-500 uppercase tracking-widest mb-2">Final_Reputation</p>
+            <p className="text-[11px] text-slate-300 uppercase tracking-widest mb-2 font-bold">Итоговая Репутация</p>
             <p className="text-4xl font-black text-emerald-500">{reputation}</p>
           </div>
         </div>
@@ -50,7 +50,11 @@ export default function LevelComplete() {
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => setActiveApp('levels')}
+            onClick={() => {
+              useGameStore.setState({ levelStatus: null, levelSelected: false, nextEvent: null });
+              fetchLevels();
+              setActiveApp('levels');
+            }}
             className="flex items-center gap-3 px-8 py-4 bg-white/5 border border-white/10 rounded-2xl text-white font-bold uppercase tracking-widest hover:bg-white/10 transition-colors"
           >
             <Home size={18} />
@@ -60,7 +64,11 @@ export default function LevelComplete() {
           <motion.button
             whileHover={{ scale: 1.05, x: 5 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => setActiveApp('levels')} // For now, go back to levels to select next
+            onClick={() => {
+              useGameStore.setState({ levelStatus: null, levelSelected: false, nextEvent: null });
+              fetchLevels();
+              setActiveApp('levels');
+            }}
             className="flex items-center gap-3 px-8 py-4 bg-blue-600 rounded-2xl text-white font-bold uppercase tracking-widest shadow-[0_0_30px_rgba(37,99,235,0.4)] hover:bg-blue-500 transition-colors"
           >
             Следующая миссия
@@ -77,7 +85,7 @@ export default function LevelComplete() {
             initial={{ y: -100 }}
             animate={{ y: 1000 }}
             transition={{ duration: 10 + Math.random() * 20, repeat: Infinity, ease: "linear" }}
-            className="absolute text-emerald-500 text-[10px] whitespace-pre"
+            className="absolute text-emerald-500 text-[11px] whitespace-pre"
             style={{ left: `${i * 10}%` }}
           >
             {Math.random() > 0.5 ? '101010101' : '010101010'}<br />

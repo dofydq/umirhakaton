@@ -11,8 +11,8 @@ export default function SystemSecClient() {
   const [configStates, setConfigStates] = useState<Record<string, boolean>>({});
 
   const payload = nextEvent?.payload ?? {};
-  const sender  = payload.sender  ?? 'System Security';
-  const subject = payload.subject ?? 'Security Alert';
+  const sender  = payload.sender  ?? 'Система_Безопасности';
+  const subject = payload.subject ?? 'Оповещение_Безопасности';
   const body    = payload.body    ?? payload.payload ?? '';
   const choices = nextEvent?.choices ?? [];
 
@@ -42,9 +42,9 @@ export default function SystemSecClient() {
 
   // Mock logs for ambiance
   const MOCK_LOG_LINES = [
-    { time: '14:20:11', msg: 'Firewall policy updated.', status: 'info' },
-    { time: '14:21:05', msg: 'Unauthorized port scan detected.', status: 'warn' },
-    { time: '14:22:30', msg: 'Encryption tunnels: 14 active.', status: 'info' },
+    { time: '14:20:11', msg: 'Политика брандмауэра обновлена.', status: 'info' },
+    { time: '14:21:05', msg: 'Обнаружено несанкционированное сканирование портов.', status: 'warn' },
+    { time: '14:22:30', msg: 'Зашифрованные туннели: 14 активны.', status: 'info' },
   ];
 
   if (!nextEvent || nextEvent.event_type !== 'system_alert') {
@@ -56,16 +56,16 @@ export default function SystemSecClient() {
            className="p-12 border border-blue-500/20 bg-blue-500/5 rounded-3xl backdrop-blur-md text-center max-w-lg"
          >
             <Shield className="w-16 h-16 text-emerald-500 mx-auto mb-6 animate-pulse" />
-            <h3 className="text-xl font-bold mb-4 tracking-widest text-emerald-400">SYSTEM_PROTECTED</h3>
-            <p className="text-slate-500 text-sm leading-relaxed mb-8">
-              All active protocols are within nominal parameters. Real-time scanning is active.
-              No pending security alerts.
+            <h3 className="text-xl font-bold mb-4 tracking-widest text-emerald-400">СИСТЕМА_ЗАЩИЩЕНА</h3>
+            <p className="text-slate-300 text-sm leading-relaxed mb-8">
+              Все активные протоколы находятся в пределах нормы. Сканирование в реальном времени активно.
+              Ожидающих оповещений безопасности нет.
             </p>
             <button 
               onClick={() => setActiveApp('desktop')}
               className="px-8 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-xs uppercase tracking-[0.3em] font-bold text-slate-400 hover:text-white transition-all shadow-xl"
             >
-              Return to Desktop
+              ‹ Рабочий стол
             </button>
          </motion.div>
       </div>
@@ -82,16 +82,23 @@ export default function SystemSecClient() {
       {/* Header Bar */}
       <header className="h-14 border-b border-white/10 bg-[#0f1118]/80 backdrop-blur-xl flex items-center justify-between px-6 z-20">
         <div className="flex items-center gap-4">
-           <Shield size={20} className="text-blue-500" />
+           <button 
+             onClick={() => setActiveApp('desktop')}
+             className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-[11px] font-mono uppercase bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded mr-2"
+           >
+             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+             Рабочий стол
+           </button>
+           <Shield size={16} className="text-blue-500" />
            <div className="h-4 w-px bg-white/10" />
-           <h1 className="text-xs font-bold tracking-[0.2em] text-white/60">SYS_SEC // DEFENDER_V4</h1>
+           <h1 className="text-[11px] font-bold tracking-[0.2em] text-white/60">СИС_БЕЗ // ЗАЩИТНИК_V4.0</h1>
         </div>
         <div className="flex gap-4">
            <div className="flex items-center gap-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-md">
               <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping" />
-              <span className="text-[10px] text-emerald-400 font-bold uppercase">Scanning...</span>
+              <span className="text-[9px] text-emerald-400 font-bold uppercase tracking-widest">Сканирование...</span>
            </div>
-           <button onClick={() => setActiveApp('desktop')} className="p-1.5 hover:bg-white/5 rounded-lg text-slate-500 hover:text-white transition-all">✕</button>
+           <button onClick={() => setActiveApp('desktop')} className="p-1.5 hover:bg-white/5 rounded-lg text-slate-300 hover:text-white transition-all text-xs">✕</button>
         </div>
       </header>
 
@@ -103,12 +110,12 @@ export default function SystemSecClient() {
           {/* Status Box */}
           <div className="p-6 bg-white/5 rounded-3xl border border-white/10 shadow-2xl relative overflow-hidden group">
              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"><Globe size={64} /></div>
-             <h4 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-4 flex items-center gap-2">
-               <Activity size={12} className="text-blue-500" /> Global Threat Index
+             <h4 className="text-[11px] text-slate-300 font-bold uppercase tracking-widest mb-4 flex items-center gap-2">
+               <Activity size={12} className="text-blue-500" /> Глобальный индекс угроз
              </h4>
              <div className="flex items-baseline gap-2">
                 <span className="text-4xl font-bold text-white tracking-tighter">0.04</span>
-                <span className="text-xs text-blue-400 font-bold">LVL_LOW</span>
+                <span className="text-[11px] text-blue-400 font-bold uppercase tracking-widest">Уровень_Низкий</span>
              </div>
              <div className="mt-4 h-1 w-full bg-white/5 rounded-full overflow-hidden">
                 <motion.div initial={{ width: 0 }} animate={{ width: '40%' }} className="h-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)]" />
@@ -117,14 +124,18 @@ export default function SystemSecClient() {
 
           {/* Logs Box */}
           <div className="flex-1 p-6 bg-white/5 rounded-3xl border border-white/10 shadow-2xl flex flex-col overflow-hidden">
-             <h4 className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-4 flex items-center gap-2">
-               <History size={12} className="text-amber-500" /> Incident Logs
+             <h4 className="text-[11px] text-slate-300 font-bold uppercase tracking-widest mb-4 flex items-center gap-2">
+               <History size={12} className="text-amber-500" /> Журнал инцидентов
              </h4>
              <div className="flex-1 space-y-3 overflow-y-auto custom-scrollbar pr-2">
                 {MOCK_LOG_LINES.map((log, i) => (
-                  <div key={i} className="text-[10px] flex gap-3 leading-relaxed border-b border-white/5 pb-2">
-                    <span className="text-slate-600 shrink-0">{log.time}</span>
-                    <span className={log.status === 'warn' ? 'text-amber-400' : 'text-blue-300'}>{log.msg}</span>
+                  <div key={i} className="text-[11px] flex gap-3 leading-relaxed border-b border-white/5 pb-2">
+                    <span className="text-slate-400 shrink-0">{log.time}</span>
+                    <span className={log.status === 'warn' ? 'text-amber-400' : 'text-blue-300'}>
+                      {log.msg === 'Firewall policy updated.' ? 'Обновлена политика брандмауэра.' : 
+                       log.msg === 'Unauthorized port scan detected.' ? 'Обнаружено сканирование портов.' : 
+                       log.msg === 'Encryption tunnels: 14 active.' ? 'Шифрованные туннели: 14 активны.' : log.msg}
+                    </span>
                   </div>
                 ))}
              </div>
@@ -148,9 +159,9 @@ export default function SystemSecClient() {
                              <AlertTriangle size={32} />
                           </div>
                           <div>
-                             <h2 className="text-xl font-bold text-white mb-1 uppercase tracking-tight">{subject}</h2>
-                             <div className="flex items-center gap-2 text-[10px] text-amber-400 font-bold uppercase tracking-widest">
-                               <Zap size={10} /> Origin: {sender}
+                             <h2 className="text-xl font-bold text-white mb-1 uppercase tracking-tight">{subject === 'Security Alert' ? 'Сигнал тревоги' : subject}</h2>
+                             <div className="flex items-center gap-2 text-[11px] text-amber-400 font-bold uppercase tracking-widest">
+                               <Zap size={10} /> Источник: {sender === 'System Security' ? 'Системная безопасность' : sender}
                              </div>
                           </div>
                        </div>
@@ -162,8 +173,8 @@ export default function SystemSecClient() {
                        <div className="bg-black/40 border border-white/10 rounded-2xl p-6 font-mono text-sm leading-relaxed text-blue-100 shadow-inner min-h-[140px]">
                           {showFeedback ? (
                             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
-                               <div className="text-[10px] font-bold text-blue-400 uppercase tracking-widest border-b border-blue-500/20 pb-2 flex items-center gap-2">
-                                 <CheckCircle size={14} /> Critical Report Finalized
+                               <div className="text-[11px] font-bold text-blue-400 uppercase tracking-widest border-b border-blue-500/20 pb-2 flex items-center gap-2">
+                                 <CheckCircle size={14} /> Отчет по инциденту завершен
                                </div>
                                <p className="italic text-slate-300">"{lastFeedback}"</p>
                             </motion.div>
@@ -172,95 +183,94 @@ export default function SystemSecClient() {
 
                        <div className="grid grid-cols-2 gap-4">
                           <div className="p-4 bg-white/5 border border-white/10 rounded-2xl">
-                             <span className="text-[9px] text-slate-500 uppercase block mb-1">Impact Level</span>
-                             <span className="text-xs text-rose-400 font-bold">CRITICAL_SYSTEM_ACCESS</span>
+                             <span className="text-[9px] text-slate-300 uppercase block mb-1 font-bold">Уровень воздействия</span>
+                             <span className="text-xs text-rose-400 font-bold">КРИТИЧЕСКИЙ_ДОСТУП</span>
                           </div>
                           <div className="p-4 bg-white/5 border border-white/10 rounded-2xl">
-                             <span className="text-[9px] text-slate-500 uppercase block mb-1">Recommended Path</span>
-                             <span className="text-xs text-blue-400 font-bold">ISOLATE_SESSION</span>
+                             <span className="text-[9px] text-slate-300 uppercase block mb-1 font-bold">Рекомендуемое действие</span>
+                             <span className="text-xs text-blue-400 font-bold">ИЗОЛЯЦИЯ_СЕССИИ</span>
                           </div>
                        </div>
                     </div>
 
-                        {showFeedback ? (
-                           showCloseButton ? (
-                             <motion.button 
-                               initial={{ opacity: 0, scale: 0.9 }}
-                               animate={{ opacity: 1, scale: 1 }}
-                               onClick={() => {
-                                 useGameStore.setState({ showFeedback: false });
-                                 setActiveApp('desktop');
-                               }}
-                               className="w-full py-4 bg-blue-600 hover:bg-blue-500 rounded-2xl text-white font-bold transition-all shadow-xl shadow-blue-500/20 uppercase tracking-widest text-xs"
-                             >
-                               Finalize & Close Security Alert
-                             </motion.button>
-                           ) : (
-                             <div className="w-full py-4 text-center text-slate-500 font-bold text-xs uppercase tracking-widest animate-pulse">
-                               Processing System Changes...
-                             </div>
-                           )
-                        ) : payload.is_configurator ? (
-                          <div className="space-y-6">
-                            <div className="grid grid-cols-2 gap-4">
-                              {(payload.config_options || []).map((opt: string) => (
-                                <div 
-                                  key={opt}
-                                  onClick={() => setConfigStates(prev => ({ ...prev, [opt]: !prev[opt] }))}
-                                  className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between group ${
-                                    configStates[opt] 
-                                    ? 'bg-blue-600/20 border-blue-500/50 text-white' 
-                                    : 'bg-white/5 border-white/10 text-slate-500 hover:border-white/20'
-                                  }`}
-                                >
-                                  <span className="text-xs font-bold uppercase tracking-wider">{opt}</span>
-                                  <div className={`w-8 h-4 rounded-full relative transition-colors ${configStates[opt] ? 'bg-blue-500' : 'bg-slate-700'}`}>
-                                    <motion.div 
-                                      animate={{ x: configStates[opt] ? 16 : 2 }}
-                                      className="absolute top-1 w-2 h-2 bg-white rounded-full shadow-sm"
-                                    />
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                            <button
-                              disabled={isLoading}
-                              onClick={() => performAction(nextEvent!.id, choices[0].id)}
-                              className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 rounded-2xl text-white font-bold transition-all shadow-xl shadow-emerald-500/20 uppercase tracking-[0.2em] text-xs flex items-center justify-center gap-2 group disabled:opacity-50"
+                    {showFeedback ? (
+                      showCloseButton ? (
+                        <motion.button 
+                          initial={{ opacity: 0, scale: 0.9 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          onClick={() => {
+                            useGameStore.setState({ showFeedback: false });
+                            setActiveApp('desktop');
+                          }}
+                          className="w-full py-4 bg-blue-600 hover:bg-blue-500 rounded-2xl text-white font-bold transition-all shadow-xl shadow-blue-500/20 uppercase tracking-widest text-xs"
+                        >
+                          Завершить и закрыть оповещение
+                        </motion.button>
+                      ) : (
+                        <div className="w-full py-4 text-center text-slate-300 font-bold text-xs uppercase tracking-widest animate-pulse">
+                          Применение системных изменений...
+                        </div>
+                      )
+                    ) : payload.is_configurator ? (
+                      <div className="space-y-6">
+                        <div className="grid grid-cols-2 gap-4">
+                          {(payload.config_options || []).map((opt: string) => (
+                            <div 
+                              key={opt}
+                              onClick={() => setConfigStates(prev => ({ ...prev, [opt]: !prev[opt] }))}
+                              className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between group ${
+                                configStates[opt] 
+                                ? 'bg-blue-600/20 border-blue-500/50 text-white' 
+                                : 'bg-white/5 border-white/10 text-slate-300 hover:border-white/20'
+                              }`}
                             >
-                              <CheckCircle size={16} className="group-hover:scale-110 transition-transform" />
-                              Apply Configuration
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="grid grid-cols-1 gap-3">
-                             {choices.map((choice: any, i: number) => (
-                               <motion.button
-                                 key={choice.id}
-                                 initial={{ opacity: 0, y: 10 }}
-                                 animate={{ opacity: 1, y: 0 }}
-                                 transition={{ delay: i * 0.1 }}
-                                 disabled={isLoading}
-                                 onClick={() => performAction(nextEvent!.id, choice.id)}
-                                 className={`w-full py-3.5 px-6 rounded-2xl text-xs font-bold transition-all border flex items-center justify-between group disabled:opacity-50 ${
-                                   i === 0 
-                                   ? 'bg-blue-600/15 hover:bg-blue-600/30 border-blue-500/40 text-blue-300 hover:text-white' 
-                                   : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-400 hover:text-white'
-                                 }`}
-                               >
-                                 <span>{choice.text}</span>
-                                 <Zap size={14} className="opacity-20 group-hover:opacity-100 transition-opacity" />
-                               </motion.button>
-                             ))}
-                          </div>
-                        )}
+                              <span className="text-xs font-bold uppercase tracking-wider">{opt}</span>
+                              <div className={`w-8 h-4 rounded-full relative transition-colors ${configStates[opt] ? 'bg-blue-500' : 'bg-slate-700'}`}>
+                                <motion.div 
+                                  animate={{ x: configStates[opt] ? 16 : 2 }}
+                                  className="absolute top-1 w-2 h-2 bg-white rounded-full shadow-sm"
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        <button
+                          disabled={isLoading}
+                          onClick={() => performAction(nextEvent!.id, choices[0].id)}
+                          className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 rounded-2xl text-white font-bold transition-all shadow-xl shadow-emerald-500/20 uppercase tracking-[0.2em] text-xs flex items-center justify-center gap-2 group disabled:opacity-50"
+                        >
+                          <CheckCircle size={16} className="group-hover:scale-110 transition-transform" />
+                          Применить конфигурацию
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-3">
+                         {choices.map((choice: any, i: number) => (
+                           <motion.button
+                             key={choice.id}
+                             initial={{ opacity: 0, y: 10 }}
+                             animate={{ opacity: 1, y: 0 }}
+                             transition={{ delay: i * 0.1 }}
+                             disabled={isLoading}
+                             onClick={() => performAction(nextEvent!.id, choice.id)}
+                             className={`w-full py-3.5 px-6 rounded-2xl text-xs font-bold transition-all border flex items-center justify-between group disabled:opacity-50 ${
+                               i === 0 
+                               ? 'bg-blue-600/15 hover:bg-blue-600/30 border-blue-500/40 text-blue-300 hover:text-white' 
+                               : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-400 hover:text-white'
+                             }`}
+                           >
+                             <span>{choice.text}</span>
+                             <Zap size={14} className="opacity-20 group-hover:opacity-100 transition-opacity" />
+                           </motion.button>
+                         ))}
+                      </div>
+                    )}
                  </div>
                </motion.div>
              )}
           </AnimatePresence>
         </div>
       </div>
-
     </motion.div>
   );
 }

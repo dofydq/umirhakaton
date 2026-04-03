@@ -72,7 +72,7 @@ export default function GameOverScreen() {
             <GlitchText text="СИСТЕМА СКОМПРОМЕТИРОВАНА" />
           </motion.div>
           <p className="font-mono text-rose-500/70 text-sm tracking-widest uppercase">
-            SYSTEM COMPROMISED · ACCESS DENIED
+            СИСТЕМА СКОМПРОМЕТИРОВАНА · ДОСТУП ЗАПРЕЩЕН
           </p>
         </div>
 
@@ -82,16 +82,16 @@ export default function GameOverScreen() {
         {/* Stats */}
         <div className="grid grid-cols-2 gap-6 w-full font-mono text-sm">
           <div className="bg-white/5 border border-white/10 rounded-xl p-4 text-center">
-            <div className="text-slate-500 text-xs uppercase tracking-widest mb-1">HP осталось</div>
+            <div className="text-slate-300 text-xs uppercase tracking-widest mb-1">HP осталось</div>
             <div className="text-3xl font-black text-rose-500">0</div>
           </div>
           <div className="bg-white/5 border border-white/10 rounded-xl p-4 text-center">
-            <div className="text-slate-500 text-xs uppercase tracking-widest mb-1">Репутация</div>
+            <div className="text-slate-300 text-xs uppercase tracking-widest mb-1">Репутация</div>
             <div className="text-3xl font-black text-amber-400">{reputation}</div>
           </div>
         </div>
 
-        <p className="text-slate-500 text-sm font-mono leading-relaxed">
+        <p className="text-slate-300 text-sm font-mono leading-relaxed">
           Злоумышленник получил доступ к вашей системе.<br />
           Перезагрузите систему и попробуйте снова.
         </p>

@@ -18,6 +18,7 @@ class User(Base):
     reputation_score: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     is_superuser: Mapped[bool] = mapped_column(Boolean, default=False)
+    max_unlocked_level: Mapped[int] = mapped_column(Integer, default=1)
 
     # Relationships
     progresses: Mapped[List["UserProgress"]] = relationship(back_populates="user", cascade="all, delete-orphan")

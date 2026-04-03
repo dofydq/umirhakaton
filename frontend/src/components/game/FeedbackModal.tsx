@@ -57,7 +57,7 @@ export default function FeedbackModal() {
                   style={{ width: `${hp}%` }}
                 />
               </div>
-              <span className="text-xs font-mono text-slate-500">HP: {hp}</span>
+              <span className="text-xs font-mono text-slate-300">HP: {hp}</span>
             </div>
 
             {/* CTA */}

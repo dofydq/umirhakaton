@@ -6,7 +6,7 @@ import { clearAccessToken, setAccessToken } from '@/lib/auth';
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
-export type AppView = 'desktop' | 'mail' | 'dashboard' | 'levels' | 'game' | 'messenger' | 'system' | 'knowledge';
+export type AppView = 'desktop' | 'mail' | 'dashboard' | 'levels' | 'game' | 'messenger' | 'system' | 'knowledge' | 'notepad' | 'calculator' | 'browser';
 
 export interface HackerPayload {
   terminal: string;
@@ -19,6 +19,15 @@ export interface Choice {
   rep_delta: number;
   feedback_text: string;
   hacker_view_payload?: HackerPayload | null;
+}
+
+export interface HistoryItem {
+  event_id: string;
+  event_type: string;
+  payload: Record<string, any>;
+  choice_text: string;
+  is_correct: boolean;
+  timestamp: string;
 }
 
 export interface GameEvent {
@@ -42,6 +51,7 @@ export interface GameState {
   activeApp: AppView;
   activeEventId: string | null;
   nextEvent: GameEvent | null;
+  history: HistoryItem[];
 
   // Level
   levelId: string | null;
@@ -67,10 +77,13 @@ export interface GameState {
   isHackerTyping: boolean;         // alias kept for Monitor.tsx compatibility
 
   // Visual FX
+  isSystemGlitch: boolean;
+  currentHackEffect: 'ransomware' | 'data_steal' | 'privacy_leak' | null;
   isShaking: boolean;
   isGlowing: boolean;
   hoveredUrl: string | null;
   levelStatus: 'in_progress' | 'completed' | 'failed' | null;
+  levels: any[];
 
   // Actions — UI
   setActiveApp: (app: AppView) => void;
@@ -81,10 +94,12 @@ export interface GameState {
   setHackerTyping: (v: boolean) => void;    // alias for WebSocket hook
   triggerEffect: (type: 'shake' | 'glow' | 'glitch') => void;
   setHackerMode: (v: boolean) => void;
+  setHackEffect: (effect: 'ransomware' | 'data_steal' | 'privacy_leak' | null) => void;
   closeFeedback: () => void;
 
   // Actions — game
   fetchCurrentLevel: (force?: boolean) => Promise<void>;
+  fetchLevels: () => Promise<void>;
   performAction: (eventId: string, choiceId: string) => Promise<void>;
   restartLevel: () => Promise<void>;
   login: (credentials: FormData) => Promise<void>;
@@ -96,6 +111,8 @@ export interface GameState {
 // ---------------------------------------------------------------------------
 // Store
 // ---------------------------------------------------------------------------
+const L1_ID = '11111111-1111-1111-1111-111111111111';
+
 export const useGameStore = create<GameState>((set, get) => ({
   hp: 100,
   reputation: 0,
@@ -117,10 +134,14 @@ export const useGameStore = create<GameState>((set, get) => ({
   isAuthRequired: false,
   isEnemyTyping: false,
   isHackerTyping: false,
+  isSystemGlitch: false,
+  currentHackEffect: null,
   isShaking: false,
   isGlowing: false,
   hoveredUrl: null,
   levelStatus: null,
+  levels: [],
+  history: [],
 
   // ---- UI setters ----
   setActiveApp: (activeApp: AppView) => set({ activeApp }),
@@ -142,7 +163,17 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
   setHackerTyping: (v: boolean) => set({ isHackerTyping: v, isEnemyTyping: v }),
   setHackerMode: (isHackerMode: boolean) => set({ isHackerMode }),
+  setHackEffect: (currentHackEffect) => set({ currentHackEffect }),
   closeFeedback: () => set({ showFeedback: false, lastFeedback: null }),
+
+  fetchLevels: async () => {
+    try {
+      const data = await apiClient('/api/v1/game/levels');
+      set({ levels: data });
+    } catch (e) {
+      console.error('[gameStore] fetchLevels error', e);
+    }
+  },
 
   triggerEffect: (type: 'shake' | 'glow' | 'glitch') => {
     if (type === 'shake' || type === 'glitch') {
@@ -195,6 +226,16 @@ export const useGameStore = create<GameState>((set, get) => ({
         else nextApp = 'mail';
       }
 
+      // Merge background_history with actual session history
+      const serverHistory = data.history || [];
+      const bgHistory = (data.background_history || []).map((bg: any) => ({
+        ...bg,
+        event_id: 'bg-' + Math.random(),
+        choice_text: '',
+        is_correct: true,
+        is_background: true,
+      }));
+
       set({
         hp: data.current_hp ?? 100,
         reputation: data.current_rep ?? 0,
@@ -202,10 +243,11 @@ export const useGameStore = create<GameState>((set, get) => ({
         backgroundKey: data.background_key ?? 'office',
         levelSelected: hasLevel,
         nextEvent: data.next_event ?? null,
-        levelStatus: data.status ?? 'in_progress',
+        levelStatus: data.status || 'in_progress',
         isGameOver: (data.current_hp ?? 100) <= 0 || data.status === 'failed',
         isLoading: false,
         activeApp: nextApp,
+        history: [...bgHistory, ...serverHistory],
       });
       console.log("[gameStore] fetchCurrentLevel success:", { hasLevel, levelId: data.level_id });
     } catch (e) {
@@ -226,51 +268,60 @@ export const useGameStore = create<GameState>((set, get) => ({
       const newHp = Math.max(0, (get().hp) + (result.hp_delta ?? 0));
       const newRep = get().reputation + (result.rep_delta ?? 0);
 
-      // --- Damage taken: show Hacker View terminal ---
+      // --- Damage taken: show Hacker Glitch or Terminal View ---
       if ((result.hp_delta ?? 0) < 0 || !result.is_correct) {
-        get().triggerEffect('shake');
-        get().triggerEffect('glow');
+        playSfx('error');
+        const currentLevelId = get().levelId;
 
-        if (result.hacker_view_payload) {
-          set({
-            isHackerMode: true,
-            hackerPayload: result.hacker_view_payload,
+        // --- LEVEL 1 SPECIAL LOGIC: 1s Shock + Terminal ---
+        if (currentLevelId === L1_ID) {
+          set({ 
+            isSystemGlitch: true,
+            isShaking: true,
             hp: newHp,
             reputation: newRep,
             isLastActionCorrect: result.is_correct ?? false,
             isLoading: false,
           });
 
-          // After 4.5 seconds close Hacker View and show feedback
+          // After 1 second of intense glitching, show the console
           setTimeout(() => {
             set({
-              isHackerMode: false,
-              lastFeedback: result.feedback_text ?? null,
-              showFeedback: true,
-              isGameOver: newHp <= 0,
+              isSystemGlitch: false,
+              isShaking: false,
+              isHackerMode: true,
+              hackerPayload: result.hacker_view_payload || { terminal: result.feedback_text || "SYSTEM COMPROMISED." },
+              lastFeedback: result.feedback_text ?? null, // Stored for terminal use
             });
-            if (newHp > 0) {
-              get().fetchCurrentLevel(true);
-            }
-          }, 4500);
-        } else {
-          // No hacker payload — just show feedback immediately
+          }, 1000);
+          return; // Skip standard flow
+        }
+
+        // --- Standard Logic for Other Levels: 3.5s Glitch + Modal ---
+        const effects: ('ransomware' | 'data_steal' | 'privacy_leak')[] = ['ransomware', 'data_steal', 'privacy_leak'];
+        const randomEffect = effects[Math.floor(Math.random() * effects.length)];
+        
+        set({ 
+          currentHackEffect: randomEffect,
+          isShaking: true,
+          hp: newHp,
+          reputation: newRep,
+          isLastActionCorrect: result.is_correct ?? false,
+          isLoading: false,
+        });
+
+        get().triggerEffect('glow');
+
+        setTimeout(async () => {
           set({
-            hp: newHp,
-            reputation: newRep,
+            currentHackEffect: null,
+            isShaking: false,
             lastFeedback: result.feedback_text ?? null,
-            isLastActionCorrect: result.is_correct ?? false,
             showFeedback: true,
             isGameOver: newHp <= 0,
-            isLoading: false,
           });
-          
-          playSfx('error');
-
-          if (newHp > 0) {
-            await get().fetchCurrentLevel(true);
-          }
-        }
+          if (newHp > 0) await get().fetchCurrentLevel(true);
+        }, 3500);
       } else {
         // --- No damage: show positive feedback and advance ---
         playSfx('success');
@@ -283,6 +334,10 @@ export const useGameStore = create<GameState>((set, get) => ({
           isLoading: false,
         });
         await get().fetchCurrentLevel(true);
+        // Refresh levels list so unlocked levels appear immediately
+        if (get().levelStatus === 'completed') {
+          await get().fetchLevels();
+        }
       }
     } catch (e) {
       console.error('[gameStore] performAction error', e);
@@ -308,6 +363,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       hasFetched: false,
       activeApp: 'desktop',
       activeEventId: null,
+      history: [],
       isLoading: false,
     });
   },
@@ -325,6 +381,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         setAccessToken(res.access_token);
         set({ isAuthRequired: false, hasFetched: false, hasError: false, activeApp: 'desktop' });
         await get().fetchCurrentLevel(true);
+        await get().fetchLevels();
       }
     } catch (e) {
       console.error('[gameStore] login error', e);

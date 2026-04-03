@@ -47,19 +47,36 @@ const Typewriter = ({ text, speed = 25, onComplete }: { text: string, speed?: nu
 };
 
 export default function EmailClient() {
-  const { nextEvent, activeEventId, setActiveEventId, performAction, isLoading, setActiveApp, setHoveredUrl } = useGameStore();
+  const { nextEvent, history, activeEventId, setActiveEventId, performAction, isLoading, setActiveApp, setHoveredUrl } = useGameStore();
   const [isTypingDone, setIsTypingDone] = useState(false);
   const [showHeaders, setShowHeaders] = useState(false);
   
-  const emails = nextEvent && nextEvent.event_type === 'email' ? [nextEvent] : [];
+  // Combine nextEvent and history for the inbox
+  const emails: any[] = [];
+  if (nextEvent && nextEvent.event_type === 'email') {
+    emails.push({ ...nextEvent, is_history: false });
+  }
+  
+  // Add history items that are emails
+  history.filter(h => h.event_type === 'email').forEach(h => {
+    emails.push({
+      id: h.event_id,
+      event_type: h.event_type,
+      payload: h.payload,
+      is_history: true,
+      is_background: (h as any).is_background,
+      choice_text: h.choice_text,
+      is_correct: h.is_correct
+    });
+  });
 
   useEffect(() => {
     if (emails.length > 0 && !activeEventId) {
       setActiveEventId(emails[0].id);
     }
-  }, [emails, activeEventId, setActiveEventId]);
+  }, [emails.length, activeEventId, setActiveEventId]);
 
-  const activeEmail = emails.find(e => e.id === activeEventId) || null;
+  const activeEmail: any = emails.find(e => e.id === activeEventId) || null;
 
   // Reset typing state when email changes
   useEffect(() => {
@@ -96,7 +113,7 @@ export default function EmailClient() {
           className="absolute top-6 left-6 flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-sm text-slate-300 transition-colors border border-white/10 shadow-lg"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-          Back to Desktop
+          Рабочий стол
         </button>
 
         <div className="flex flex-col items-center flex-1 justify-center font-mono text-center px-12">
@@ -126,12 +143,15 @@ export default function EmailClient() {
             onClick={() => setActiveApp('desktop')}
             className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-xs font-mono uppercase bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-            Desktop
+            <ShieldCheck size={14} className="text-cyan-400" />
+            <span className="flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              Рабочий стол
+            </span>
           </button>
           <div className="text-slate-300 font-bold text-sm tracking-widest uppercase flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            Secure_Mail_v2.4
+            <Mail className="w-4 h-4 text-cyan-500" />
+            Защищенная Почта v2.4
           </div>
         </div>
         <div className="flex gap-2">
@@ -144,9 +164,11 @@ export default function EmailClient() {
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar - Modern Dark Style */}
       <div className="w-1/3 border-r border-white/10 flex flex-col bg-black/40 shadow-inner">
-        <div className="p-5 border-b border-white/10 flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-slate-500 uppercase">
-          <span>Secure_Mail_v2.4</span>
-          <span className="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded border border-blue-500/20">{emails.length} NEW</span>
+        <div className="p-5 border-b border-white/10 flex items-center justify-between font-mono text-[11px] tracking-[0.2em] text-slate-300 uppercase">
+          <span>Входящие</span>
+          <span className="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded border border-blue-500/20">
+            {emails.filter(e => !e.is_history).length} НОВЫХ / {emails.filter(e => e.is_history).length} АРХИВ
+          </span>
         </div>
         
         <div className="flex-1 overflow-y-auto">
@@ -155,18 +177,26 @@ export default function EmailClient() {
               key={email.id}
               onClick={() => setActiveEventId(email.id)}
               className={`p-5 border-b border-white/5 cursor-pointer transition-all duration-300 ${
-                activeEventId === email.id ? 'bg-blue-500/10 border-l-4 border-l-blue-500 shadow-[inset_10px_0_20px_rgba(59,130,246,0.05)]' : 'hover:bg-white/5'
+                activeEventId === email.id ? 'bg-blue-500/15 border-l-4 border-l-blue-500 shadow-[inset_10px_0_20px_rgba(59,130,246,0.1)]' : 'hover:bg-white/5'
               }`}
             >
               <div className="flex justify-between items-start mb-2">
-                <span className={`font-bold text-xs truncate pr-2 ${activeEventId === email.id ? 'text-white' : 'text-slate-400'}`}>
-                  {email.payload?.sender || "Unknown Sender"}
+                <span className={`font-bold text-xs truncate pr-2 ${activeEventId === email.id ? 'text-white' : 'text-slate-200'}`}>
+                  {email.payload?.sender || "Неизвестный отправитель"}
                 </span>
-                <span className="text-[10px] text-slate-600 flex items-center shrink-0"><Clock className="w-3 h-3 mr-1"/> {email.payload?.time || "Now"}</span>
+                <span className={`text-[11px] flex items-center shrink-0 ${activeEventId === email.id ? 'text-blue-300' : 'text-slate-400'}`}>
+                  {email.is_history ? <Clock className="w-3 h-3 mr-1 text-slate-300"/> : <Clock className="w-3 h-3 mr-1 text-blue-400"/>}
+                  {email.payload?.time || (email.is_history ? "Архив" : "Сейчас")}
+                </span>
               </div>
-              <div className={`text-xs truncate w-full ${activeEventId === email.id ? 'text-slate-200' : 'text-slate-500'}`}>
-                {email.payload?.subject || "No Subject"}
+              <div className={`text-xs truncate w-full ${activeEventId === email.id ? 'text-blue-100' : 'text-slate-300'}`}>
+                {email.payload?.subject || "Без темы"}
               </div>
+              {email.is_history && (
+                <div className={`mt-2 text-[9px] font-bold uppercase tracking-widest ${email.is_correct ? 'text-emerald-500' : 'text-rose-500'}`}>
+                  // ЗАВЕРШЕНО
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -187,29 +217,29 @@ export default function EmailClient() {
                  <div className="flex-1">
                    <div className="flex items-start justify-between mb-4">
                      <h2 className="text-2xl font-bold text-white tracking-tight leading-tight max-w-[80%]">
-                       {activeEmail.payload?.subject || "Encrypted Message Contents"}
+                       {activeEmail.payload?.subject || "Содержимое зашифрованного сообщения"}
                      </h2>
                      <div className="p-2 bg-rose-500/20 rounded-lg border border-rose-500/30">
                        <AlertTriangle className="w-5 h-5 text-rose-500" />
                      </div>
                    </div>
-                   <div className="space-y-1 font-mono text-[10px] text-slate-500 uppercase tracking-widest">
-                     <div className="flex gap-4"><span className="text-blue-500 w-8">From:</span> {activeEmail.payload?.sender}</div>
-                     <div className="flex gap-4"><span className="text-blue-500 w-8">To:</span> security_op_04@corp.net</div>
+                   <div className="space-y-1 font-mono text-[11px] text-slate-300 uppercase tracking-widest">
+                     <div className="flex gap-4"><span className="text-blue-500 w-8">От:</span> {activeEmail.payload?.sender}</div>
+                     <div className="flex gap-4"><span className="text-blue-500 w-8">Кому:</span> s.ivanov@corp.net</div>
                    </div>
                  </div>
                  
                  {activeEmail.payload?.headers && (
                    <button 
                      onClick={() => setShowHeaders(!showHeaders)}
-                     className={`px-3 py-1.5 rounded border text-[10px] font-mono transition-all flex items-center gap-2 ${
+                     className={`px-3 py-1.5 rounded border text-[11px] font-mono transition-all flex items-center gap-2 ${
                        showHeaders 
                        ? 'bg-blue-500/20 border-blue-500 text-blue-400' 
-                       : 'bg-white/5 border-white/10 text-slate-500 hover:text-white'
+                       : 'bg-white/5 border-white/10 text-slate-300 hover:text-white'
                      }`}
                    >
                      <ShieldCheck size={12} />
-                     {showHeaders ? 'Hide Technical Data' : 'Show Technical Data'}
+                     {showHeaders ? 'Скрыть заголовки' : 'Показать заголовки'}
                    </button>
                  )}
                </div>
@@ -225,7 +255,7 @@ export default function EmailClient() {
                      <div className="p-6 grid grid-cols-3 gap-4">
                        {Object.entries(activeEmail.payload.headers).map(([key, val]: [string, any]) => (
                          <div key={key} className="p-3 rounded-lg bg-white/5 border border-white/5">
-                           <div className="text-[9px] text-slate-500 font-bold uppercase tracking-widest mb-1">{key}</div>
+                           <div className="text-[9px] text-slate-300 font-bold uppercase tracking-widest mb-1">{key}</div>
                            <div className={`text-xs font-mono font-bold ${
                              String(val).includes('FAIL') ? 'text-rose-500' : 
                              String(val).includes('PASS') ? 'text-emerald-500' : 'text-blue-400'
@@ -247,7 +277,7 @@ export default function EmailClient() {
                     className="space-y-4"
                   >
                     <div className="p-6 rounded-2xl bg-white/5 border border-white/10 font-mono text-sm leading-relaxed text-blue-300">
-                      <div className="text-[10px] uppercase tracking-widest text-slate-500 mb-2">// FEEDBACK_REPORT</div>
+                      <div className="text-[11px] uppercase tracking-widest text-slate-300 mb-2">// ОТЧЕТ_СИСТЕМЫ_БЕЗОПАСНОСТИ</div>
                       {lastFeedback}
                     </div>
                     
@@ -261,7 +291,7 @@ export default function EmailClient() {
                         }}
                         className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-lg transition-all uppercase tracking-widest text-xs"
                       >
-                        Complete Task & Return to Desktop
+                        Завершить задачу и вернуться на рабочий стол
                       </motion.button>
                     )}
                   </motion.div>
@@ -275,8 +305,8 @@ export default function EmailClient() {
 
                     {primaryLink && (
                       <div className="rounded-2xl border border-blue-500/20 bg-blue-500/5 p-4">
-                        <div className="text-[10px] uppercase tracking-widest text-slate-500 mb-2 font-mono">
-                          External Link
+                        <div className="text-[11px] uppercase tracking-widest text-slate-300 mb-2 font-mono">
+                          Внешняя ссылка
                         </div>
                         <a
                           href={primaryLink}
@@ -292,33 +322,53 @@ export default function EmailClient() {
                 )}
               </div>
 
-              {/* Actions - Appear only after text animation */}
-              <AnimatePresence>
-                {isTypingDone && activeEmail.choices && (
-                  <motion.div 
-                    initial={{ y: 50, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    className="p-6 border-t border-white/10 bg-black/40 flex gap-4 shrink-0 shadow-[0_-20px_40px_rgba(0,0,0,0.3)]"
-                  >
-                    {activeEmail.choices.map((choice: any) => (
-                      <button
-                        key={choice.id}
-                        disabled={isLoading}
-                        onClick={() => performAction(activeEmail.id, choice.id)}
-                        className="flex-1 py-3 px-4 rounded-xl border border-white/10 bg-white/5 hover:bg-blue-500/20 hover:border-blue-500/40 transition-all font-mono text-xs flex items-center justify-center gap-3 group relative overflow-hidden disabled:opacity-50"
+               {/* Actions - Appear only after text animation */}
+               <AnimatePresence>
+                 {activeEmail.is_history ? (
+                   !activeEmail.is_background && (
+                     <motion.div 
+                       initial={{ y: 50, opacity: 0 }}
+                       animate={{ y: 0, opacity: 1 }}
+                       className="p-6 border-t border-white/10 bg-black/40 flex flex-col gap-3 shrink-0"
+                     >
+                       <div className="text-[11px] font-bold text-slate-400 uppercase tracking-widest pl-2">
+                          // ВАШ ВЫБОР
+                       </div>
+                       <div className={`py-4 px-6 rounded-2xl border ${activeEmail.is_correct ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-400'} font-bold text-sm shadow-inner`}>
+                          {activeEmail.choice_text}
+                       </div>
+                       <div className="text-[9px] font-mono text-slate-700 uppercase tracking-[0.2em] pl-2 mt-1">
+                          РЕЖИМ ПРОСМОТРА ARCHIVE_MODE_ENACTED
+                       </div>
+                     </motion.div>
+                   )
+                ) : (
+                    isTypingDone && activeEmail.choices && (
+                      <motion.div 
+                        initial={{ y: 50, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        className="p-6 border-t border-white/10 bg-black/40 flex gap-4 shrink-0 shadow-[0_-20px_40px_rgba(0,0,0,0.3)]"
                       >
-                        <Reply className="w-4 h-4 text-slate-500 group-hover:text-blue-400 group-hover:-translate-x-1 transition-all" />
-                        <span className="relative z-10">{choice.text}</span>
-                        <div className="absolute inset-0 bg-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </button>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                        {activeEmail.choices.map((choice: any) => (
+                          <button
+                            key={choice.id}
+                            disabled={isLoading}
+                            onClick={() => performAction(activeEmail.id, choice.id)}
+                            className="flex-1 py-3 px-4 rounded-xl border border-white/10 bg-white/5 hover:bg-blue-500/20 hover:border-blue-500/40 transition-all font-mono text-xs flex items-center justify-center gap-3 group relative overflow-hidden disabled:opacity-50"
+                          >
+                            <Reply className="w-4 h-4 text-slate-300 group-hover:text-blue-400 group-hover:-translate-x-1 transition-all" />
+                            <span className="relative z-10">{choice.text}</span>
+                            <div className="absolute inset-0 bg-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                          </button>
+                        ))}
+                      </motion.div>
+                    )
+                 )}
+               </AnimatePresence>
             </motion.div>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-slate-600 font-mono text-xs tracking-widest animate-pulse uppercase">
-              // NO_MESSAGE_SELECTED_SYSTEM_IDLE
+            <div className="flex-1 flex items-center justify-center text-slate-400 font-mono text-[11px] tracking-[0.3em] animate-pulse uppercase">
+              // СООБЩЕНИЕ НЕ ВЫБРАНО _ МОДУЛЬ ОЖИДАНИЯ
             </div>
           )}
         </AnimatePresence>

@@ -25,18 +25,18 @@ export default function StatusBar() {
 
   const locationMeta: Record<string, { label: string; networkLabel: string; networkIcon: React.ReactNode }> = {
     office: {
-      label: 'HQ_TERMINAL_01',
-      networkLabel: 'SECURE_NETWORK',
+      label: 'ЦЕНТРАЛЬНЫЙ_ТЕРМИНАЛ',
+      networkLabel: 'ЗАЩИЩЕННАЯ_СЕТЬ',
       networkIcon: <Lock className="w-3 h-3 text-emerald-400" />,
     },
     home: {
-      label: 'REMOTE_STATION',
-      networkLabel: 'HOME_WIFI',
+      label: 'УДАЛЕННАЯ_СТАНЦИЯ',
+      networkLabel: 'ДОМАШНИЙ_WIFI',
       networkIcon: <Wifi className="w-3 h-3 text-sky-400" />,
     },
     cafe: {
-      label: 'PUBLIC_WIFI_ZONE',
-      networkLabel: 'OPEN_WIFI_RISK',
+      label: 'ПУБЛИЧНАЯ_ЗОНА_WIFI',
+      networkLabel: 'НЕЗАЩИЩЕННЫЙ_WIFI',
       networkIcon: <TriangleAlert className="w-3 h-3 text-amber-400" />,
     },
   };
@@ -57,13 +57,13 @@ export default function StatusBar() {
             transition={{ type: 'spring', stiffness: 50 }}
           />
         </div>
-        <span className={`font-mono text-[10px] font-bold min-w-[3ch] ${hp < 30 ? 'text-rose-500' : 'text-slate-300'}`}>
+        <span className={`font-mono text-[11px] font-bold min-w-[3ch] ${hp < 30 ? 'text-rose-500' : 'text-slate-300'}`}>
           {hp}
         </span>
       </div>
 
       {/* Location / Meta */}
-      <div className="flex items-center gap-6 font-mono text-[10px] tracking-widest text-slate-400">
+      <div className="flex items-center gap-6 font-mono text-[11px] tracking-widest text-slate-400">
         <div className="flex items-center gap-2">
             <MapPin className="w-3 h-3 text-blue-500" />
             <span>{currentLocation.label}</span>
@@ -85,7 +85,7 @@ export default function StatusBar() {
         {/* Reputation */}
         <div className="flex items-center gap-3">
           <div className="flex flex-col items-end">
-            <span className="text-[8px] text-slate-500 uppercase tracking-tighter">Current_Rep</span>
+            <span className="text-[8px] text-slate-300 uppercase tracking-tighter">Репутация</span>
             <span className="text-xs font-bold font-mono text-slate-200">
               {reputation.toLocaleString()}
             </span>
@@ -104,10 +104,10 @@ export default function StatusBar() {
               logout();
             }
           }}
-          className="flex items-center gap-2 px-3 py-1.5 hover:bg-rose-500/10 rounded-lg text-slate-500 hover:text-rose-400 transition-all group border border-transparent hover:border-rose-500/20"
+          className="flex items-center gap-2 px-3 py-1.5 hover:bg-rose-500/10 rounded-lg text-slate-300 hover:text-rose-400 transition-all group border border-transparent hover:border-rose-500/20"
         >
           <LogOut size={14} className="group-hover:rotate-12 transition-transform" />
-          <span className="text-[10px] font-bold uppercase tracking-widest">Logout</span>
+          <span className="text-[11px] font-bold uppercase tracking-widest">Выход</span>
         </button>
       </div>
 

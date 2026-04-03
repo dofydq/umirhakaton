@@ -17,12 +17,29 @@ class EventResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+class HistoryItemResponse(BaseModel):
+    event_id: uuid.UUID
+    event_type: str
+    payload: Dict[str, Any]
+    choice_text: str
+    is_correct: bool
+    timestamp: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+class BackgroundMessageResponse(BaseModel):
+    event_type: str
+    payload: Dict[str, Any]
+    timestamp: str
+
 class LevelStateResponse(BaseModel):
     level_id: Optional[uuid.UUID] = None
     background_key: str = "office"
     current_hp: int
     current_rep: int
     next_event: Optional['EventResponse'] = None
+    history: List[HistoryItemResponse] = []
+    background_history: List[BackgroundMessageResponse] = []
     status: str = "in_progress"
 
     model_config = ConfigDict(from_attributes=True)

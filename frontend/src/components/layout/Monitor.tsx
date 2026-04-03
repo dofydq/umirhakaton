@@ -6,6 +6,7 @@ import StatusBar from '@/components/game/StatusBar';
 import HackerConsole from '@/components/game/HackerConsole';
 import GameOverScreen from '@/components/game/GameOverScreen';
 import FeedbackModal from '@/components/game/FeedbackModal';
+import HackerGlitchOverlay from '@/components/game/HackerGlitchOverlay';
 
 const LinkStatusBar = () => {
   const { hoveredUrl } = useGameStore();
@@ -24,12 +25,23 @@ const LinkStatusBar = () => {
 };
 
 export default function Monitor({ children }: { children: React.ReactNode }) {
-  const { isShaking, isGlowing, isHackerMode, isGameOver, isHackerTyping, isEnemyTyping } = useGameStore();
+  const { 
+    isShaking, 
+    isGlowing, 
+    isHackerMode, 
+    isGameOver, 
+    isHackerTyping, 
+    isEnemyTyping,
+    currentHackEffect,
+    isSystemGlitch
+  } = useGameStore();
 
   return (
     <motion.div
-      className="relative w-full h-full p-[12px] bg-slate-800 rounded-[40px] shadow-[0_0_100px_rgba(0,0,0,0.8)] border-[2px] border-slate-700/50"
-      animate={isShaking ? { x: [0, -10, 10, -8, 8, -4, 4, 0] } : {}}
+      className={`relative w-full h-full p-[12px] bg-slate-800 rounded-[40px] shadow-[0_0_100px_rgba(0,0,0,0.8)] border-[2px] border-slate-700/50 transition-all ${
+        (currentHackEffect || isSystemGlitch) ? 'animate-shake ring-4 ring-red-500/50' : ''
+      }`}
+      animate={isShaking && !currentHackEffect && !isSystemGlitch ? { x: [0, -10, 10, -8, 8, -4, 4, 0] } : {}}
       transition={{ duration: 0.5 }}
     >
       {/* Outer Case Red Glow on damage */}
@@ -45,7 +57,12 @@ export default function Monitor({ children }: { children: React.ReactNode }) {
       </AnimatePresence>
 
       {/* Internal screen */}
-      <div className="relative w-full h-full bg-[#0f172a] rounded-[30px] overflow-hidden border-4 border-black/40 shadow-inner">
+      <div 
+        className="relative w-full h-full bg-[#0f172a] rounded-[30px] overflow-hidden border-4 border-black/40 shadow-inner transition-all duration-75"
+        style={{
+          filter: isSystemGlitch ? 'invert(1) hue-rotate(90deg)' : 'none'
+        }}
+      >
 
         {/* Scanlines & Noise */}
         <div className="absolute inset-0 pointer-events-none z-10 opacity-[0.04] mix-blend-overlay bg-[url('data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PScwIDAgMjAwIDIwMCcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJz4KICA8ZmlsdGVyIGlkPSdub2lzZSc+CiAgICA8ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nMC42NScgbnVtT2N0YXZlcz0nMycgc3RpdGNoVGlsZXM9J3N0aXRjaCcvPgogIDwvZmlsdGVyPgogIDxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIGZpbHRlcj0ndXJsKCNub2lzZSkvPgo8L3N2Zz4=')]" />
@@ -77,6 +94,12 @@ export default function Monitor({ children }: { children: React.ReactNode }) {
 
         {/* Feedback Modal — rendered on top of everything */}
         <FeedbackModal />
+
+        {/* Hacker Glitch Overlay for Consequence Engine */}
+        <HackerGlitchOverlay 
+          isActive={!!currentHackEffect} 
+          hackType={currentHackEffect} 
+        />
 
         {/* Enemy Typing notification */}
         <AnimatePresence>

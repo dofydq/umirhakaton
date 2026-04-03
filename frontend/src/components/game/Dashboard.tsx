@@ -61,7 +61,7 @@ const CweBadge = ({ tag, count, index }: { tag: string; count: number; index: nu
       <span className="text-slate-300 text-xs font-mono flex-1 truncate font-medium">{tag}</span>
       <div className="flex flex-col items-end">
          <span className="text-rose-400 font-black text-base shrink-0 leading-none">{count}</span>
-         <span className="text-[8px] text-slate-600 uppercase font-bold mt-1">Impacts</span>
+         <span className="text-[8px] text-slate-400 uppercase font-bold mt-1">Сработки</span>
       </div>
     </motion.div>
   );
@@ -112,14 +112,13 @@ const CertificateModal = ({ cert, onClose }: { cert: CertData['certificate']; on
           ref={certRef}
           className="relative bg-[#050608] border-2 border-white/10 rounded-[40px] overflow-hidden shadow-[0_0_100px_rgba(37,99,235,0.1)] p-12"
         >
-          {/* Decorative Grid */}
           <div className="absolute inset-0 opacity-[0.03] pointer-events-none"
              style={{ backgroundImage: 'radial-gradient(circle, #3b82f6 1px, transparent 1px)', backgroundSize: '30px 30px' }} />
           
           <div className="relative z-10 flex flex-col md:flex-row gap-12 items-center">
             <div className="flex-1 space-y-8">
               <div className="space-y-2 text-center md:text-left">
-                <p className="text-blue-500 text-[10px] font-black tracking-[0.5em] uppercase">Security_Certified_Protocol</p>
+                <p className="text-blue-500 text-[11px] font-black tracking-[0.5em] uppercase">ПРОТОКОЛ_БЕЗОПАСНОСТИ_ПОДТВЕРЖДЕН</p>
                 <h2 className="text-white text-5xl font-black tracking-tighter uppercase italic">{cert?.name}</h2>
                 <div className="h-1 w-20 bg-blue-600 rounded-full shadow-[0_0_15px_rgba(37,99,235,0.8)] mx-auto md:mx-0" />
               </div>
@@ -133,7 +132,7 @@ const CertificateModal = ({ cert, onClose }: { cert: CertData['certificate']; on
                 <div className={`p-6 rounded-[30px] bg-gradient-to-br ${leagueInfo.gradient} border border-white/10 flex items-center gap-4`}>
                    <span className="text-4xl filter drop-shadow-lg">{leagueInfo.icon}</span>
                    <div>
-                      <p className="text-[9px] text-white/40 uppercase font-black">Designated_Rank</p>
+                      <p className="text-[9px] text-white/40 uppercase font-black">Присвоенный_Ранг</p>
                       <p className="text-xl font-black text-white uppercase">{cert?.league}</p>
                    </div>
                 </div>
@@ -141,18 +140,18 @@ const CertificateModal = ({ cert, onClose }: { cert: CertData['certificate']; on
 
               <div className="grid grid-cols-2 gap-8 pt-4 border-t border-white/5">
                 <div>
-                   <p className="text-[9px] text-slate-600 uppercase font-black">Issue_Date</p>
+                   <p className="text-[9px] text-slate-400 uppercase font-black">Дата_Выдачи</p>
                    <p className="text-xs text-slate-300 mt-1">{date}</p>
                 </div>
                 <div>
-                   <p className="text-[9px] text-slate-600 uppercase font-black">Certification_ID</p>
+                   <p className="text-[9px] text-slate-400 uppercase font-black">ID_Сертификата</p>
                    <p className="text-xs text-blue-500/70 truncate mt-1">SIM-{cert?.uuid?.slice(0,18)}</p>
                 </div>
               </div>
             </div>
 
             <div className="flex flex-col items-center gap-4">
-              <p className="text-[9px] text-slate-600 uppercase font-black tracking-widest">Verification_Link</p>
+              <p className="text-[9px] text-slate-400 uppercase font-black tracking-widest">Ссылка_Для_Проверки</p>
               <div className="bg-white p-5 rounded-[30px] shadow-2xl relative group">
                 <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-cyan-500 rounded-[32px] blur opacity-20 group-hover:opacity-40 transition-opacity" />
                 {QRCode && <QRCode value={verifyUrl} size={140} level="H" />}
@@ -168,9 +167,9 @@ const CertificateModal = ({ cert, onClose }: { cert: CertData['certificate']; on
               onClick={downloadPDF}
               className="flex-1 py-5 bg-blue-600 hover:bg-blue-500 text-white font-black rounded-[25px] uppercase tracking-widest text-xs flex items-center justify-center gap-3 shadow-2xl shadow-blue-900/40 transition-all"
            >
-              <Download size={18} /> Download_Archive.pdf
+              <Download size={18} /> Скачать_Архив.pdf
            </motion.button>
-           <button onClick={onClose} className="px-10 py-5 bg-white/5 hover:bg-white/10 text-white/60 font-black rounded-[25px] uppercase tracking-widest text-xs border border-white/5 transition-all">Close</button>
+           <button onClick={onClose} className="px-10 py-5 bg-white/5 hover:bg-white/10 text-white/60 font-black rounded-[25px] uppercase tracking-widest text-xs border border-white/5 transition-all">Закрыть</button>
         </div>
       </motion.div>
     </motion.div>
@@ -210,7 +209,6 @@ export default function Dashboard() {
   const rep = stats?.reputation_score ?? reputation;
   const errors = stats?.total_errors ?? 0;
 
-  // Radar data — partially dynamic based on CWE tags
   const radarData = [
     { subject: 'Пароли',          A: Math.max(10, 100 - (stats?.top_cwes?.filter(c => c.tag.includes('1188') || c.tag.includes('521')).length ?? 0) * 30) },
     { subject: 'Фишинг',         A: Math.max(10, 100 - (stats?.top_cwes?.filter(c => c.tag.includes('79') || c.tag.toLowerCase().includes('phish')).length ?? 0) * 40) },
@@ -219,16 +217,15 @@ export default function Dashboard() {
     { subject: 'Вложения',       A: Math.max(10, 100 - (stats?.top_cwes?.filter(c => c.tag.includes('434')).length ?? 0) * 40) },
   ];
 
-  // Donut
   const donutData = [
-    { name: 'Secured', value: Math.max(1, rep), color: '#3b82f6' },
-    { name: 'Breached', value: Math.max(1, errors * 10), color: '#f43f5e' },
+    { name: 'Защищено', value: Math.max(1, rep), color: '#3b82f6' },
+    { name: 'Провалено', value: Math.max(1, errors * 10), color: '#f43f5e' },
   ];
 
   const CustomTooltip = ({ active, payload }: any) => {
     if (!active || !payload?.length) return null;
     return (
-      <div className="bg-[#050608]/90 border border-blue-500/30 rounded-xl px-4 py-2 text-[10px] font-black uppercase text-white shadow-2xl backdrop-blur-md">
+      <div className="bg-[#050608]/90 border border-blue-500/30 rounded-xl px-4 py-2 text-[11px] font-black uppercase text-white shadow-2xl backdrop-blur-md">
         {payload[0]?.name}: <span className="text-blue-400 italic">{payload[0]?.value}</span>
       </div>
     );
@@ -246,28 +243,24 @@ export default function Dashboard() {
 
   return (
     <div className="w-full h-full bg-[#050608] text-white font-mono flex flex-col p-8 overflow-y-auto relative">
-      {/* Background Decor */}
       <div className="fixed inset-0 opacity-[0.02] pointer-events-none"
            style={{ backgroundImage: 'radial-gradient(circle, #3b82f6 1px, transparent 1px)', backgroundSize: '50px 50px' }} />
 
-      {/* Navigation */}
       <motion.button
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         onClick={() => setActiveApp('desktop')}
-        className="flex items-center gap-3 text-slate-500 hover:text-white transition-all text-[10px] font-black uppercase mb-8 group shrink-0"
+        className="flex items-center gap-3 text-slate-300 hover:text-white transition-all text-[10px] font-black uppercase mb-8 group shrink-0"
       >
         <ChevronLeft className="w-5 h-5 bg-white/5 rounded-full p-1 group-hover:bg-blue-600 group-hover:text-white transition-all" />
-        Exit_Dashboard
+        Выйти из дашборда
       </motion.button>
 
-      {/* Hero Box */}
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         className={`relative rounded-[40px] border-2 border-white/5 bg-gradient-to-br ${leagueInfo.gradient} p-10 mb-8 overflow-hidden shadow-2xl shrink-0`}
       >
-        {/* Animated Scan Line */}
         <motion.div 
            animate={{ y: [0, 400, 0] }}
            transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
@@ -279,14 +272,14 @@ export default function Dashboard() {
             {leagueInfo.icon}
           </div>
           <div className="flex-1 text-center md:text-left">
-            <p className="text-blue-400 text-[10px] font-black tracking-[0.6em] uppercase mb-1">Authenticated_Entity</p>
+            <p className="text-blue-400 text-[10px] font-black tracking-[0.6em] uppercase mb-1">Авторизованный_Пользователь</p>
             <h1 className="text-5xl font-black tracking-tighter uppercase italic text-white leading-none mb-4">{league}</h1>
             <div className="flex flex-wrap justify-center md:justify-start gap-3">
                <span className="px-4 py-1.5 bg-white/5 border border-white/10 rounded-full text-[10px] font-black uppercase text-slate-400">
-                  Reputation: <span className="text-emerald-400">{rep}</span>
+                  Репутация: <span className="text-emerald-400">{rep}</span>
                </span>
                <span className="px-4 py-1.5 bg-white/5 border border-white/10 rounded-full text-[10px] font-black uppercase text-slate-400">
-                  Errors_Logged: <span className="text-rose-500">{errors}</span>
+                  Ошибки_В_Системе: <span className="text-rose-500">{errors}</span>
                </span>
             </div>
           </div>
@@ -301,33 +294,30 @@ export default function Dashboard() {
                  onClick={() => setShowCert(true)}
                  className="px-8 py-5 bg-amber-500 hover:bg-amber-400 text-black font-black rounded-[25px] flex items-center gap-3 uppercase text-[10px] tracking-widest shadow-2xl shadow-amber-900/20"
                >
-                 <Award size={18} /> Obtain_Certificate
+                 <Award size={18} /> Получить сертификат
                </motion.button>
              ) : (
                <div className="px-8 py-5 bg-white/5 rounded-[25px] border border-white/5 text-white/30 text-[10px] font-black uppercase tracking-widest flex items-center gap-3">
                  <Shield size={18} className="opacity-20" />
-                 {certData?.message ?? 'Awaiting_Results'}
+                 {certData?.message === 'Awaiting_Results' ? 'Ожидание_Результатов' : (certData?.message ?? 'Ожидание_Результатов')}
                </div>
              )}
           </div>
         </div>
       </motion.div>
 
-      {/* Grid Content */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 mb-8 shrink-0">
-        
-        {/* Skill Radar */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="xl:col-span-2 bg-gradient-to-b from-white/[0.03] to-transparent border border-white/5 rounded-[40px] p-10 relative overflow-hidden h-[400px]"
+           initial={{ opacity: 0, y: 20 }}
+           animate={{ opacity: 1, y: 0 }}
+           transition={{ delay: 0.1 }}
+           className="xl:col-span-2 bg-gradient-to-b from-white/[0.03] to-transparent border border-white/5 rounded-[40px] p-10 relative overflow-hidden h-[400px]"
         >
           <div className="flex items-center gap-3 mb-8">
             <Target size={20} className="text-emerald-500" />
             <div>
-              <h2 className="text-lg font-black uppercase tracking-widest">Skill_Profile_v.4</h2>
-              <p className="text-[9px] text-slate-600 font-bold uppercase mt-1">Capability_Assessment_Metrics</p>
+              <h2 className="text-lg font-black uppercase tracking-widest">Профиль_Навыков_v4</h2>
+              <p className="text-[9px] text-slate-600 font-bold uppercase mt-1">Метрики_Оценки_Компетенций</p>
             </div>
           </div>
           
@@ -353,7 +343,6 @@ export default function Dashboard() {
           </div>
         </motion.div>
 
-        {/* Breach/Success Donut */}
         <motion.div
            initial={{ opacity: 0, scale: 0.9 }}
            animate={{ opacity: 1, scale: 1 }}
@@ -363,14 +352,14 @@ export default function Dashboard() {
           <div className="flex items-center gap-3 mb-10">
             <Activity size={20} className="text-blue-500" />
             <div>
-              <h2 className="text-lg font-black uppercase tracking-widest">Security_Efficiency</h2>
-              <p className="text-[9px] text-slate-600 font-bold uppercase mt-1">Success_vs_Breach_Index</p>
+              <h2 className="text-lg font-black uppercase tracking-widest">Эффективность_Защиты</h2>
+              <p className="text-[9px] text-slate-600 font-bold uppercase mt-1">Индекс_Успеха_Против_Взломов</p>
             </div>
           </div>
 
           <div className="flex-1 flex items-center justify-center relative">
              <div className="absolute inset-x-0 inset-y-0 flex items-center justify-center flex-col opacity-50">
-                <span className="text-[10px] font-black text-slate-700 uppercase">Ratio</span>
+                <span className="text-[10px] font-black text-slate-700 uppercase">Отношение</span>
                 <span className="text-2xl font-black text-white">{Math.round((rep/(rep+(errors*10)||1))*100)}%</span>
              </div>
              <ResponsiveContainer width="100%" height={220}>
@@ -395,17 +384,16 @@ export default function Dashboard() {
           <div className="flex justify-center gap-10 mt-6">
              <div className="flex flex-col items-center">
                 <div className="w-2 h-2 rounded-full bg-blue-500 mb-2" />
-                <span className="text-[8px] text-slate-500 uppercase font-black">Secured</span>
+                <span className="text-[8px] text-slate-300 uppercase font-black">Защищено</span>
              </div>
              <div className="flex flex-col items-center">
                 <div className="w-2 h-2 rounded-full bg-rose-500 mb-2" />
-                <span className="text-[8px] text-slate-500 uppercase font-black">Failed</span>
+                <span className="text-[8px] text-slate-300 uppercase font-black">Провалено</span>
              </div>
           </div>
         </motion.div>
       </div>
 
-      {/* CWE Journal */}
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
@@ -415,8 +403,8 @@ export default function Dashboard() {
         <div className="flex items-center gap-3 mb-10">
           <AlertTriangle size={20} className="text-rose-500" />
           <div>
-            <h2 className="text-lg font-black uppercase tracking-widest">Vulnerability_History_Log</h2>
-            <p className="text-[9px] text-slate-600 font-bold uppercase mt-1">CWE_&_OWASP_Matched_Signatures</p>
+            <h2 className="text-lg font-black uppercase tracking-widest">Журнал_Истории_Уязвимостей</h2>
+            <p className="text-[9px] text-slate-600 font-bold uppercase mt-1">Сигнатуры_CWE_и_OWASP</p>
           </div>
         </div>
 
@@ -429,26 +417,24 @@ export default function Dashboard() {
         ) : (
           <div className="flex flex-col items-center justify-center p-20 border-2 border-dashed border-white/5 rounded-[30px] bg-emerald-500/[0.02]">
             <Trophy size={48} className="text-emerald-500/20 mb-4" />
-            <p className="text-emerald-500 text-xs font-black uppercase tracking-[0.2em]">Zero_Critical_Failures_Detected</p>
-            <p className="text-slate-600 text-[10px] mt-2 font-bold uppercase tracking-widest">Operational_Integrity: 100%</p>
+            <p className="text-emerald-500 text-xs font-black uppercase tracking-[0.2em]">Критических сбоев не обнаружено</p>
+            <p className="text-slate-600 text-[10px] mt-2 font-bold uppercase tracking-widest">Целостность данных: 100%</p>
           </div>
         )}
       </motion.div>
 
-      {/* Cert Modal */}
       <AnimatePresence>
         {showCert && certData?.certificate && (
           <CertificateModal cert={certData.certificate} onClose={() => setShowCert(false)} />
         )}
       </AnimatePresence>
       
-      {/* Footer Hint */}
       <motion.div 
         animate={{ opacity: [0.3, 0.6, 0.3] }}
         transition={{ duration: 4, repeat: Infinity }}
         className="mt-12 text-center text-[10px] text-slate-700 uppercase font-black tracking-[0.5em] shrink-0"
       >
-         CyberSim_Network // Analysis_Node_v.2.0.4.1
+         CyberSim_Network // Узел_Аналитики_v.2.0.4.1
       </motion.div>
     </div>
   );

@@ -3,7 +3,8 @@ import random
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import selectinload, attributes
+from sqlalchemy.orm.attributes import flag_modified
 from typing import Optional
 
 from app.db.session import async_session_factory
@@ -32,22 +33,10 @@ async def list_levels(
     )
     levels = result.scalars().all()
 
-    # 2. Fetch completed levels for this user
-    progress_res = await db.execute(
-        select(UserProgress.level_id)
-        .where(UserProgress.user_id == user_id, UserProgress.status == "completed")
-    )
-    completed_level_ids = {row[0] for row in progress_res.all()}
-
-    # 3. Determine if each level is locked
-    # Logic: Level 1 is always unlocked. Level N is unlocked if Level N-1 is completed.
+    # 2. Determine if each level is locked using user's max_unlocked_level
     response = []
-    for i, l in enumerate(levels):
-        is_locked = False
-        if i > 0:
-            previous_level_id = levels[i-1].id
-            if previous_level_id not in completed_level_ids:
-                is_locked = True
+    for l in levels:
+        is_locked = l.order_index > current_user.max_unlocked_level
         
         response.append({
             "id": str(l.id),
@@ -103,16 +92,28 @@ async def start_level(
         )
         db.add(progress)
 
-    # Sequential storytelling: get ALL event IDs for this level, ordered by index
+    # 1. Clear session history for this level
+    await db.execute(delete(UserAnalytics).where(
+        UserAnalytics.user_id == user_id,
+        UserAnalytics.event_id.in_(
+            select(Event.id).where(Event.level_id == level_id)
+        )
+    ))
+
+    # 2. Sequential storytelling: get ALL event IDs for this level, ordered by index
     events_res = await db.execute(
         select(Event.id)
         .where(Event.level_id == level_id)
-        .order_by(Event.order_index)
+        .order_by(Event.order_index.asc())
     )
     session_events = [row[0] for row in events_res.all()]
     
     if not session_events:
         raise HTTPException(status_code=400, detail="This level has no events")
+
+    if not progress:
+        progress = UserProgress(user_id=user_id, level_id=level_id)
+        db.add(progress)
 
     progress.current_hp = level.base_hp
     progress.current_rep = level.base_rep
@@ -144,29 +145,27 @@ async def restart_level(
     )
     progress = result.scalar_one_or_none()
     
-    if progress:
-        # Sequential storytelling: get ALL event IDs for this level, ordered by index
-        events_res = await db.execute(
-            select(Event.id)
-            .where(Event.level_id == level_id)
-            .order_by(Event.order_index)
-        )
-        session_events = [row[0] for row in events_res.all()]
-
-        progress.current_hp = level.base_hp
-        progress.current_rep = level.base_rep
-        progress.status = "in_progress"
-        progress.completed_events = []
-        progress.session_events = session_events
-    
-    # Полностью очищаем историю UserAnalytics для этого уровня
-    query = delete(UserAnalytics).where(
+    # 1. Clear session history
+    await db.execute(delete(UserAnalytics).where(
         UserAnalytics.user_id == user_id,
         UserAnalytics.event_id.in_(
             select(Event.id).where(Event.level_id == level_id)
         )
-    )
-    await db.execute(query)
+    ))
+
+    # 2. Reset progress
+    if progress:
+        progress.current_hp = level.base_hp
+        progress.current_rep = level.base_rep
+        progress.status = "in_progress"
+        progress.completed_events = []
+        # Get event IDs in order
+        events_res = await db.execute(
+            select(Event.id)
+            .where(Event.level_id == level_id)
+            .order_by(Event.order_index.asc())
+        )
+        progress.session_events = [row[0] for row in events_res.all()]
     
     await db.commit()
     return {"status": "ok", "message": "Level restarted successfully."}
@@ -220,9 +219,13 @@ async def get_state(
     # 4. Find next event in session sequence (only if in_progress)
     next_event_obj = None
     if progress.status == "in_progress":
-        if progress.session_events:
-            for event_id in progress.session_events:
-                if event_id not in progress.completed_events:
+        # Force fresh read of session_events if needed
+        s_events = progress.session_events or []
+        c_events = progress.completed_events or []
+        
+        if s_events:
+            for event_id in s_events:
+                if event_id not in c_events:
                     ev_res = await db.execute(
                         select(Event)
                         .where(Event.id == event_id)
@@ -246,6 +249,10 @@ async def get_state(
             
     next_event_dict = None
     if next_event_obj:
+        # Shuffle choices for variety
+        shuffled_choices = list(next_event_obj.choices)
+        random.shuffle(shuffled_choices)
+        
         next_event_dict = {
             "id": next_event_obj.id,
             "event_type": next_event_obj.event_type,
@@ -255,7 +262,7 @@ async def get_state(
                     "id": choice.id,
                     "text": choice.text
                 }
-                for choice in next_event_obj.choices
+                for choice in shuffled_choices
             ]
         }
             
@@ -263,12 +270,58 @@ async def get_state(
     level_res = await db.execute(select(Level).where(Level.id == progress.level_id))
     level_obj = level_res.scalars().first()
 
+    # Predefined background history for Level 1 (demo)
+    bg_history = []
+    if level_obj and level_obj.order_index == 1:
+        bg_history = [
+            {
+                "event_type": "messenger",
+                "payload": {"sender": "Ольга (HR)", "body": "Доброе утро! Не забудьте заполнить отчет до конца дня."},
+                "timestamp": "2024-04-03T09:00:00"
+            },
+            {
+                "event_type": "messenger",
+                "payload": {"sender": "Михаил (DevOps)", "body": "Вчера обновили сервер, если будут лаги — пишите."},
+                "timestamp": "2024-04-03T09:15:00"
+            },
+            {
+                "event_type": "email",
+                "payload": {"sender": "Finance Bot", "subject": "Расчетный листок", "body": "Ваш расчетный листок за прошлый месяц готов."},
+                "timestamp": "2024-04-03T09:30:00"
+            }
+        ]
+
+    # 5. Fetch history (UserAnalytics Joined with Event and Choice)
+    # Filter by user and level_id via event join
+    analytics_res = await db.execute(
+        select(UserAnalytics)
+        .options(selectinload(UserAnalytics.event), selectinload(UserAnalytics.choice))
+        .join(Event, UserAnalytics.event_id == Event.id)
+        .where(UserAnalytics.user_id == user_id)
+        .where(Event.level_id == progress.level_id)
+        .order_by(UserAnalytics.timestamp.asc())
+    )
+    analytics = analytics_res.scalars().all()
+    
+    history_list = []
+    for a in analytics:
+        history_list.append({
+            "event_id": str(a.event_id),
+            "event_type": a.event.event_type,
+            "payload": a.event.payload,
+            "choice_text": a.choice.text,
+            "is_correct": a.hp_lost <= 0,
+            "timestamp": a.timestamp.isoformat()
+        })
+
     return {
         "level_id": str(progress.level_id),
         "background_key": level_obj.background_key if level_obj else "office",
         "current_hp": progress.current_hp,
         "current_rep": progress.current_rep,
         "next_event": next_event_dict,
+        "history": history_list,
+        "background_history": bg_history,
         "status": progress.status
     }
 
@@ -280,7 +333,9 @@ async def perform_action(
 ):
     user_id = current_user.id
     result = await db.execute(
-        select(UserProgress).where(
+        select(UserProgress)
+        .options(selectinload(UserProgress.level))
+        .where(
             UserProgress.user_id == user_id,
             UserProgress.status == "in_progress"
         )
@@ -302,10 +357,17 @@ async def perform_action(
     if action_data.event_id in progress.completed_events:
         raise HTTPException(status_code=400, detail="Event already completed")
 
-    # Update stats and mark event as completed
+    # Mark event as completed (ensuring it's in the list once)
+    current_list = list(progress.completed_events or [])
+    if action_data.event_id not in current_list:
+        current_list.append(action_data.event_id)
+    
+    progress.completed_events = current_list
+    flag_modified(progress, "completed_events")
+
+    # Update stats
     progress.current_hp += choice.hp_delta
     progress.current_rep += choice.rep_delta
-    progress.completed_events = progress.completed_events + [action_data.event_id]
 
     hp_lost = max(0, -choice.hp_delta)
     analytics_record = UserAnalytics(
@@ -317,10 +379,23 @@ async def perform_action(
     db.add(analytics_record)
 
     # Check for completion condition
+    s_events = set(progress.session_events or [])
+    c_events = set(progress.completed_events or [])
+    
     if progress.current_hp <= 0:
         progress.status = "failed"
-    elif len(progress.completed_events) >= len(progress.session_events) and progress.session_events:
+    elif s_events and s_events.issubset(c_events):
         progress.status = "completed"
+        # Update user's max unlocked level
+        if progress.level:
+            next_unlocked = progress.level.order_index + 1
+            # Re-fetch user in the current session to ensure commit works
+            user_res = await db.execute(select(User).where(User.id == current_user.id))
+            db_user = user_res.scalar_one_or_none()
+            if db_user and db_user.max_unlocked_level < next_unlocked:
+                print(f"DEBUG: Unlocking level {next_unlocked} for user {db_user.username}")
+                db_user.max_unlocked_level = next_unlocked
+                db.add(db_user)
 
     await db.commit()
 

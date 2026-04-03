@@ -52,14 +52,14 @@ export default function KnowledgeBase() {
             className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-1.5 text-xs uppercase tracking-widest text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
-            Desktop
+            Рабочий стол
           </button>
           <div className="flex items-center gap-3">
             <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/10 p-2 text-cyan-300">
               <BookOpen className="h-5 w-5" />
             </div>
             <div>
-              <div className="text-sm font-black uppercase tracking-[0.24em] text-white">WikiSec Browser</div>
+              <div className="text-sm font-black uppercase tracking-[0.24em] text-white">WikiSec / База Знаний</div>
               <div className="text-[10px] uppercase tracking-[0.22em] text-slate-500">
                 встроенная база знаний по киберугрозам
               </div>
@@ -69,7 +69,7 @@ export default function KnowledgeBase() {
 
         <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-slate-400">
           <Search className="h-3.5 w-3.5" />
-          Threat Index
+          Индекс Угроз
         </div>
       </div>
 

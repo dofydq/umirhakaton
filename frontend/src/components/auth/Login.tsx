@@ -88,8 +88,8 @@ export default function Login({ onSwitch }: { onSwitch: () => void }) {
            >
               <ShieldCheck size={40} strokeWidth={1.5} />
            </motion.div>
-           <h1 className="text-3xl font-black text-white tracking-tighter uppercase">Initializing Session</h1>
-           <p className="text-slate-500 text-xs mt-3 tracking-[0.2em] font-bold uppercase opacity-60">System Version 4.8.2 // Secure Entry</p>
+           <h1 className="text-3xl font-black text-white tracking-tighter uppercase">Инициализация сессии</h1>
+           <p className="text-slate-300 text-xs mt-3 tracking-[0.2em] font-bold uppercase opacity-60">Версия системы 4.8.2 // Безопасный вход</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -99,33 +99,33 @@ export default function Login({ onSwitch }: { onSwitch: () => void }) {
                  initial={{ opacity: 0, height: 0 }} 
                  animate={{ opacity: 1, height: 'auto' }}
                  exit={{ opacity: 0, height: 0 }}
-                 className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[10px] uppercase font-bold tracking-widest flex items-center gap-3 overflow-hidden"
+                 className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[11px] uppercase font-bold tracking-widest flex items-center gap-3 overflow-hidden"
                >
                  <Terminal size={14} className="shrink-0" />
-                 {error}
+                 {error === 'AUTHENTICATION_FAILED: ACCESS_DENIED.' ? 'ОШИБКА АУТЕНТИФИКАЦИИ: ДОСТУП ЗАПРЕЩЕН.' : error}
                </motion.div>
              )}
            </AnimatePresence>
 
            <div className="space-y-2">
-             <label className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.3em] ml-2 block">Identity_Key</label>
+             <label className="text-[11px] font-bold text-slate-300 uppercase tracking-[0.3em] ml-2 block">Идентификатор_Пользователя</label>
              <div className="relative group">
-                <User className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-blue-500 transition-colors" size={20} />
+                <User className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" size={20} />
                 <input 
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   className="w-full bg-black/40 border-2 border-white/5 focus:border-blue-500/30 rounded-3xl py-4.5 pl-14 pr-6 text-sm text-white transition-all outline-none placeholder:text-slate-700 font-mono tracking-tight"
-                  placeholder="USERNAME_OR_EMAIL"
+                  placeholder="ИМЯ_ПОЛЬЗОВАТЕЛЯ_ИЛИ_EMAIL"
                   required
                 />
              </div>
            </div>
 
            <div className="space-y-2">
-             <label className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.3em] ml-2 block">Access_Phrase</label>
+             <label className="text-[11px] font-bold text-slate-300 uppercase tracking-[0.3em] ml-2 block">Ключ_Доступа</label>
              <div className="relative group">
-                <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-blue-500 transition-colors" size={20} />
+                <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" size={20} />
                 <input 
                   type="password"
                   value={password}
@@ -145,7 +145,7 @@ export default function Login({ onSwitch }: { onSwitch: () => void }) {
              {isLoading ? (
                <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: 'linear' }} className="w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
              ) : (
-               <>Authenticate Session <ArrowRight size={18} /></>
+               <>Авторизовать Сессию <ArrowRight size={18} /></>
              )}
            </button>
         </form>
@@ -153,23 +153,23 @@ export default function Login({ onSwitch }: { onSwitch: () => void }) {
         <div className="mt-10 flex flex-col gap-5">
            <div className="flex items-center gap-4">
               <div className="h-px flex-1 bg-white/5"></div>
-              <span className="text-[9px] uppercase tracking-[0.4em] text-slate-600 font-black">Secure Tunnel</span>
+              <span className="text-[9px] uppercase tracking-[0.4em] text-slate-400 font-black">Защищенный Туннель</span>
               <div className="h-px flex-1 bg-white/5"></div>
            </div>
 
            <div className="grid grid-cols-2 gap-4">
               <button 
                 onClick={handleGuest}
-                className="py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-[24px] text-slate-400 hover:text-white font-bold transition-all text-[10px] uppercase tracking-widest flex items-center justify-center gap-2"
+                className="py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-[24px] text-slate-400 hover:text-white font-bold transition-all text-[11px] uppercase tracking-widest flex items-center justify-center gap-2"
               >
                 <HelpCircle size={14} className="opacity-40" />
-                Guest Mode
+                Гостевой Вход
               </button>
               <button 
                 onClick={onSwitch}
-                className="py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-[24px] text-blue-400 hover:text-blue-300 font-bold transition-all text-[10px] uppercase tracking-widest flex items-center justify-center gap-2"
+                className="py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-[24px] text-blue-400 hover:text-blue-300 font-bold transition-all text-[11px] uppercase tracking-widest flex items-center justify-center gap-2"
               >
-                New Account
+                Новый Аккаунт
               </button>
            </div>
         </div>
@@ -178,8 +178,8 @@ export default function Login({ onSwitch }: { onSwitch: () => void }) {
       {/* Decorative Corner Stats */}
       <div className="absolute bottom-10 left-10 text-slate-800 text-[9px] uppercase tracking-[0.5em] hidden lg:block opacity-40">
         Local_Host: 127.0.0.1<br />
-        Encryption: AES-256<br />
-        Status: Secure_Socket_Ready
+        Шифрование: AES-256<br />
+        Статус: Защищенное_Соединение
       </div>
     </div>
   );

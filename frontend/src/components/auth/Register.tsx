@@ -54,7 +54,7 @@ export default function Register({ onSwitch }: { onSwitch: () => void }) {
       >
         <button 
           onClick={onSwitch}
-          className="absolute left-8 top-8 p-3 rounded-2xl hover:bg-white/5 text-slate-500 hover:text-white transition-all border border-transparent hover:border-white/10"
+          className="absolute left-8 top-8 p-3 rounded-2xl hover:bg-white/5 text-slate-300 hover:text-white transition-all border border-transparent hover:border-white/10"
         >
           <ArrowLeft size={20} />
         </button>
@@ -67,8 +67,8 @@ export default function Register({ onSwitch }: { onSwitch: () => void }) {
            >
               <Zap size={40} strokeWidth={1.5} />
            </motion.div>
-           <h1 className="text-3xl font-black text-white tracking-tighter uppercase">Initialize Identity</h1>
-           <p className="text-slate-500 text-xs mt-3 tracking-[0.2em] font-bold uppercase opacity-60">Sequence 1.0 // Identity Protocol</p>
+           <h1 className="text-3xl font-black text-white tracking-tighter uppercase">Создание личности</h1>
+           <p className="text-slate-300 text-xs mt-3 tracking-[0.2em] font-bold uppercase opacity-60">Версия 1.0 // Протокол идентификации</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -80,8 +80,8 @@ export default function Register({ onSwitch }: { onSwitch: () => void }) {
                  className="p-8 rounded-[32px] bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-center space-y-4"
                >
                  <ShieldCheck size={48} className="mx-auto mb-2" />
-                 <p className="font-black text-lg uppercase tracking-widest">Protocol Initialized</p>
-                 <p className="text-[10px] opacity-70 font-mono uppercase tracking-[0.2em]">Rerouting to secure terminal...</p>
+                 <p className="font-black text-lg uppercase tracking-widest">Протокол Инициализирован</p>
+                 <p className="text-[11px] opacity-70 font-mono uppercase tracking-[0.2em]">Перенаправление в защищенный терминал...</p>
                </motion.div>
              ) : (
                <div className="space-y-5">
@@ -89,32 +89,32 @@ export default function Register({ onSwitch }: { onSwitch: () => void }) {
                    <motion.div 
                      initial={{ opacity: 0, y: -10 }} 
                      animate={{ opacity: 1, y: 0 }}
-                     className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[10px] uppercase font-bold tracking-widest flex items-center gap-3"
+                     className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[11px] uppercase font-bold tracking-widest flex items-center gap-3"
                    >
                      <Terminal size={14} className="shrink-0" />
-                     {error}
+                     {error === 'REGISTRATION_FAILED: IDENTITY_CONFLICT_DETECTED.' ? 'ОШИБКА РЕГИСТРАЦИИ: КОНФЛИКТ ИМЕН.' : error}
                    </motion.div>
                  )}
 
                  <div className="space-y-2">
-                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.3em] ml-2 block">Alias_ID</label>
+                   <label className="text-[11px] font-bold text-slate-300 uppercase tracking-[0.3em] ml-2 block">Псевдоним</label>
                    <div className="relative group">
-                      <User className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-emerald-400 transition-colors" size={20} />
+                      <User className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-400 transition-colors" size={20} />
                       <input 
                         type="text"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         className="w-full bg-black/40 border-2 border-white/5 focus:border-emerald-500/30 rounded-3xl py-4 pr-6 pl-14 text-sm text-white transition-all outline-none placeholder:text-slate-700"
-                        placeholder="CIPHER_NAME"
+                        placeholder="ИМЯ_В_СЕТИ"
                         required
                       />
                    </div>
                  </div>
 
                  <div className="space-y-2">
-                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.3em] ml-2 block">Net_Address</label>
+                   <label className="text-[11px] font-bold text-slate-300 uppercase tracking-[0.3em] ml-2 block">Сетевой_Адрес</label>
                    <div className="relative group">
-                      <Mail className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-emerald-400 transition-colors" size={20} />
+                      <Mail className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-400 transition-colors" size={20} />
                       <input 
                         type="email"
                         value={email}
@@ -127,9 +127,9 @@ export default function Register({ onSwitch }: { onSwitch: () => void }) {
                  </div>
 
                  <div className="space-y-2">
-                   <label className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.3em] ml-2 block">Master_Key</label>
+                   <label className="text-[11px] font-bold text-slate-300 uppercase tracking-[0.3em] ml-2 block">Мастер_Ключ</label>
                    <div className="relative group">
-                      <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-600 group-focus-within:text-emerald-400 transition-colors" size={20} />
+                      <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-400 transition-colors" size={20} />
                       <input 
                         type="password"
                         value={password}
@@ -149,7 +149,7 @@ export default function Register({ onSwitch }: { onSwitch: () => void }) {
                    {isLoading ? (
                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                    ) : (
-                     <>Propagate Identity <Zap size={18} /></>
+                     <>Создать личность <Zap size={18} /></>
                    )}
                  </button>
                </div>
@@ -159,8 +159,8 @@ export default function Register({ onSwitch }: { onSwitch: () => void }) {
 
         {!success && (
           <div className="text-center mt-10">
-             <span className="text-[10px] text-slate-600 uppercase font-black tracking-widest">Known Alias? </span>
-             <button onClick={onSwitch} className="text-[10px] text-emerald-400 hover:text-emerald-300 font-black uppercase tracking-widest hover:underline transition-all underline-offset-4">Sign In Here</button>
+             <span className="text-[11px] text-slate-400 uppercase font-black tracking-widest">Уже есть аккаунт? </span>
+             <button onClick={onSwitch} className="text-[11px] text-emerald-400 hover:text-emerald-300 font-black uppercase tracking-widest hover:underline transition-all underline-offset-4">Войти здесь</button>
           </div>
         )}
       </motion.div>

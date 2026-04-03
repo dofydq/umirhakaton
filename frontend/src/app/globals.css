@@ -11,7 +11,7 @@
   }
 
   body {
-    @apply bg-slate-900 text-slate-300 font-mono;
+    @apply bg-slate-950 text-slate-200 font-mono;
   }
 }
 
@@ -58,5 +58,41 @@
 
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
     background: rgba(148, 163, 184, 0.42);
+  }
+
+  /* Shaking animation for monitor on hit */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+    20%, 40%, 60%, 80% { transform: translateX(4px); }
+  }
+
+  .animate-shake {
+    animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    animation-iteration-count: infinite;
+  }
+
+  /* Static Noise Effect for Privacy Leak */
+  @keyframes noise-static {
+    0% { transform: translate(0,0) }
+    10% { transform: translate(-5%,-5%) }
+    20% { transform: translate(-10%,5%) }
+    30% { transform: translate(5%,-10%) }
+    40% { transform: translate(-5%,15%) }
+    50% { transform: translate(-10%,5%) }
+    60% { transform: translate(15%,0) }
+    70% { transform: translate(0,10%) }
+    80% { transform: translate(-15%,0) }
+    90% { transform: translate(10%,5%) }
+    100% { transform: translate(5%,0) }
+  }
+
+  .noise-overlay {
+    background-image: url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_Static_Noise_Grains.png');
+    background-repeat: repeat;
+    animation: noise-static 0.2s steps(1) infinite;
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 60;
   }
 }

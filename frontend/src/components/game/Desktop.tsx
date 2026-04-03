@@ -1,136 +1,115 @@
-import React, { useState } from 'react';
-import { useGameStore } from '@/store/gameStore';
-import { Mail, LayoutDashboard, MessageSquare, Shield, Map, Trash2, StickyNote, Calculator, Globe, BookOpen } from 'lucide-react';
+import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Toast from './Toast';
+import { 
+  Mail, 
+  MessageSquare, 
+  ShieldAlert, 
+  LayoutDashboard, 
+  Map, 
+  StickyNote, 
+  Calculator, 
+  Globe,
+  Settings,
+  Terminal,
+  Clock
+} from 'lucide-react';
+import { useGameStore } from '@/store/gameStore';
+import { playSfx } from '@/lib/sounds';
 
-type DesktopApp = {
-  id: string;
-  name: string;
-  icon: React.ComponentType<{ className?: string }>;
-  color: string;
-  bg: string;
-  type?: string;
-  toast?: string;
-};
+const MAIN_APPS = [
+  { id: 'mail', name: 'Почта', icon: Mail, color: 'text-blue-400', bg: 'bg-blue-400/10' },
+  { id: 'messenger', name: 'Мессенджер', icon: MessageSquare, color: 'text-emerald-400', bg: 'bg-emerald-400/10' },
+  { id: 'system', name: 'Защита системы', icon: ShieldAlert, color: 'text-amber-400', bg: 'bg-amber-400/10' },
+  { id: 'browser', name: 'Браузер', icon: Globe, color: 'text-cyan-400', bg: 'bg-cyan-400/10' },
+  { id: 'notepad', name: 'Блокнот', icon: StickyNote, color: 'text-indigo-400', bg: 'bg-indigo-400/10' },
+  { id: 'calculator', name: 'Калькулятор', icon: Calculator, color: 'text-rose-400', bg: 'bg-rose-400/10' },
+  { id: 'dashboard', name: 'Аналитика', icon: LayoutDashboard, color: 'text-slate-400', bg: 'bg-slate-400/10' },
+  { id: 'levels', name: 'Карта миссий', icon: Map, color: 'text-purple-400', bg: 'bg-purple-400/10' },
+];
 
 export default function Desktop() {
-  const { setActiveApp, nextEvent, levelSelected } = useGameStore();
-  const [toast, setToast] = useState<string | null>(null);
+  const { setActiveApp, nextEvent } = useGameStore();
 
-  const primaryApps: DesktopApp[] = [
-    { id: 'mail', name: 'Secure Mail', icon: Mail, color: 'text-blue-400', bg: 'bg-blue-500/10', type: 'email' },
-    { id: 'messenger', name: 'Messenger', icon: MessageSquare, color: 'text-emerald-400', bg: 'bg-emerald-500/10', type: 'messenger' },
-    { id: 'system', name: 'System Sec', icon: Shield, color: 'text-amber-400', bg: 'bg-amber-500/10', type: 'system_alert' },
-    { id: 'levels', name: 'Locations', icon: Map, color: 'text-rose-400', bg: 'bg-rose-500/10', type: 'levels' },
-    { id: 'dashboard', name: 'Analytics', icon: LayoutDashboard, color: 'text-slate-400', bg: 'bg-slate-500/10', type: 'dashboard' },
-    { id: 'knowledge', name: 'WikiSec', icon: BookOpen, color: 'text-cyan-300', bg: 'bg-cyan-500/10' },
-  ];
-
-  const utilityApps: DesktopApp[] = [
-    { id: 'notes', name: 'Notes', icon: StickyNote, color: 'text-yellow-300', bg: 'bg-yellow-500/10', toast: 'Доступ запрещен политикой безопасности компании.' },
-    { id: 'calc', name: 'Calculator', icon: Calculator, color: 'text-cyan-300', bg: 'bg-cyan-500/10', toast: 'Калькулятор временно недоступен в защищенной сессии.' },
-    { id: 'portal', name: 'Corp Portal', icon: Globe, color: 'text-fuchsia-300', bg: 'bg-fuchsia-500/10', toast: 'Корпоративный портал проходит плановое обновление.' },
-  ];
-
-  const systemApps: DesktopApp[] = [
-    { id: 'trash', name: 'Recycle Bin', icon: Trash2, color: 'text-slate-300', bg: 'bg-white/5', toast: 'Приложение на обновлении.' },
-  ];
-
-  const showToast = (message: string) => {
-    setToast(message);
-    setTimeout(() => setToast(null), 2800);
-  };
-
-  const handleAppClick = (app: DesktopApp) => {
-    if (app.toast) {
-      showToast(app.toast);
-      return;
-    }
-
-    setActiveApp(app.id as any);
-  };
-
-  const renderAppIcon = (app: DesktopApp, index: number, compact = false) => {
-    const hasNotification = nextEvent && nextEvent.event_type === app.type;
-
-    return (
-      <motion.div
-        key={app.id}
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: index * 0.05 }}
-        onClick={() => handleAppClick(app)}
-        className={`flex flex-col items-center gap-3 cursor-pointer group relative ${compact ? 'w-20' : 'w-24'}`}
-      >
-        <AnimatePresence>
-          {hasNotification && ['mail', 'messenger', 'system'].includes(app.id) && (
-            <motion.div
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0, opacity: 0 }}
-              className="absolute -top-1 -right-1 z-20 w-6 h-6 bg-rose-600 rounded-full flex items-center justify-center border-2 border-[#1a1d27] shadow-[0_0_10px_rgba(225,29,72,0.4)]"
-            >
-              <span className="text-[10px] font-bold text-white leading-none">1</span>
-              <motion.div
-                animate={{ scale: [1, 1.4, 1], opacity: [0.6, 0, 0.6] }}
-                transition={{ repeat: Infinity, duration: 1.5 }}
-                className="absolute inset-0 bg-rose-600 rounded-full -z-10"
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <div className={`p-4 rounded-2xl ${app.bg} border border-white/5 backdrop-blur-md group-hover:scale-105 group-hover:bg-white/10 transition-all shadow-lg relative overflow-hidden`}>
-          <app.icon className={`${compact ? 'w-7 h-7' : 'w-8 h-8'} ${app.color} group-hover:text-white transition-colors`} />
-
-          {hasNotification && ['mail', 'messenger', 'system'].includes(app.id) && (
-            <motion.div
-              initial={{ y: -40 }}
-              animate={{ y: 40 }}
-              transition={{ repeat: Infinity, duration: 2, ease: 'linear' }}
-              className="absolute inset-0 bg-gradient-to-b from-transparent via-white/5 to-transparent h-4"
-            />
-          )}
-        </div>
-
-        <span className={`text-[10px] font-mono text-center uppercase tracking-widest transition-colors ${hasNotification ? 'text-blue-400 font-bold' : 'text-slate-500 group-hover:text-slate-300'}`}>
-          {app.name}
-        </span>
-      </motion.div>
-    );
+  const handleLaunch = (appId: string) => {
+    playSfx('notification');
+    setActiveApp(appId as any);
   };
 
   return (
-    <div className="w-full h-full p-8 relative">
-      <AnimatePresence>
-        {toast && (
-          <Toast
-            message={toast}
-            onClose={() => setToast(null)}
-          />
-        )}
-      </AnimatePresence>
-
-      <div className="absolute left-8 top-8 grid grid-cols-2 gap-x-8 gap-y-7">
-        {primaryApps.map((app, index) => renderAppIcon(app, index))}
+    <div className="w-full h-full p-12 flex flex-col items-center justify-center relative overflow-hidden bg-transparent">
+      
+      {/* Background decoration */}
+      <div className="absolute inset-0 flex items-center justify-center opacity-[0.02] pointer-events-none">
+        <ShieldAlert size={600} />
       </div>
 
-      <div className="absolute right-10 top-10 flex flex-col gap-6 rounded-[28px] border border-white/5 bg-black/20 px-5 py-6 backdrop-blur-md">
-        <div className="text-[9px] font-mono uppercase tracking-[0.28em] text-slate-600 text-center">
-          Utilities
+      {/* Centered App Grid */}
+      <div className="w-full max-w-4xl relative z-10">
+        <div className="grid grid-cols-4 gap-x-12 gap-y-16">
+          {MAIN_APPS.map((app, idx) => {
+            const hasNotification = nextEvent && (
+              (app.id === 'mail' && nextEvent.event_type === 'email') ||
+              (app.id === 'messenger' && nextEvent.event_type === 'messenger') ||
+              (app.id === 'system' && nextEvent.event_type === 'system_alert')
+            );
+
+            return (
+              <motion.button
+                key={app.id}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: idx * 0.05, type: 'spring', damping: 20 }}
+                onClick={() => handleLaunch(app.id)}
+                className="group flex flex-col items-center gap-4 relative"
+              >
+                {/* App Icon Container */}
+                <div className={`w-20 h-20 rounded-[2rem] ${app.bg} border border-white/5 backdrop-blur-md flex items-center justify-center transition-all duration-300 group-hover:scale-110 group-hover:bg-white/10 group-hover:border-white/20 group-active:scale-95 shadow-lg group-hover:shadow-blue-500/10`}>
+                  <app.icon className={`w-10 h-10 ${app.color} transition-all group-hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.4)]`} />
+                  
+                  {/* Subtle Glow Overlay */}
+                  <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                </div>
+
+                {/* App Label */}
+                <span className="text-[11px] font-bold text-slate-200 group-hover:text-blue-400 uppercase tracking-[0.2em] transition-colors text-center w-32 drop-shadow-sm">
+                  {app.name}
+                </span>
+
+                {/* Selection Dot */}
+                <div className="w-1 h-1 rounded-full bg-blue-500/40 opacity-0 group-hover:opacity-100 transition-opacity mt-1" />
+              </motion.button>
+            );
+          })}
         </div>
-        {utilityApps.map((app, index) => renderAppIcon(app, primaryApps.length + index, true))}
       </div>
 
-      <div className="absolute left-10 bottom-12">
-        {systemApps.map((app, index) => renderAppIcon(app, primaryApps.length + utilityApps.length + index, true))}
+      {/* Modern Dock / Taskbar */}
+      <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex items-center gap-8 bg-black/60 backdrop-blur-2xl border border-white/20 px-8 py-4 rounded-[2.5rem] shadow-2xl">
+        <div className="flex items-center gap-5 text-slate-300">
+           <Settings size={18} className="hover:text-white cursor-not-allowed transition-colors" />
+           <Terminal size={18} className="hover:text-white cursor-not-allowed transition-colors" />
+        </div>
+        
+        <div className="w-px h-6 bg-white/10" />
+        
+        <div className="flex items-center gap-6">
+          <div className="flex flex-col text-right">
+            <span className="text-[10px] font-black text-white/50 tracking-widest uppercase">Система</span>
+            <span className="text-[9px] font-mono text-emerald-400 animate-pulse uppercase tracking-tighter">Защищенное соединение активно</span>
+          </div>
+          
+          <div className="flex items-center gap-3 pl-4 border-l border-white/20">
+             <Clock size={16} className="text-slate-400" />
+             <span className="text-sm font-mono font-bold text-slate-200">
+               {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+             </span>
+          </div>
+        </div>
       </div>
 
-      <div className="absolute bottom-12 right-12 text-slate-500 font-mono text-[10px] text-right opacity-30 select-none">
-        <div>OS_VERSION: 11.4.2</div>
-        <div>SEC_PROTOCOL: {levelSelected ? 'ACTIVE' : 'INITIALIZING'}</div>
-        <div>CORP_NET: {nextEvent ? 'DATA_READY' : 'LISTENING'}</div>
+      {/* Corner Metadata */}
+      <div className="absolute bottom-6 left-12 text-[9px] font-mono text-slate-800 uppercase tracking-widest opacity-40 select-none">
+        Corporate_Shield_OS_v11.4 // Node_{Math.random().toString(16).slice(2, 6).toUpperCase()}
       </div>
     </div>
   );
