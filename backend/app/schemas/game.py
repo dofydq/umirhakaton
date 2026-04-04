@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict
 class EventChoiceResponse(BaseModel):
     id: uuid.UUID
     text: str
+    is_correct: bool
     hp_delta: Optional[int] = None
     rep_delta: Optional[int] = None
 

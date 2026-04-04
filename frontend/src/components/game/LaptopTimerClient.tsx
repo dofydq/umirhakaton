@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, ShieldAlert, FileText, X, Minus, Square, Terminal, AlertTriangle, Monitor } from 'lucide-react';
+import { Clock, ShieldCheck, AlertTriangle, Monitor, Lock, Zap, ShieldAlert, Cpu, Activity, Layout, Layers, Box, Terminal, ShieldX, Key, Bell, Wifi } from 'lucide-react';
 
 interface Props {
   event: any;
@@ -9,133 +9,184 @@ interface Props {
 }
 
 export default function LaptopTimerClient({ event, onChoice }: Props) {
-  const [timeLeft, setTimeLeft] = useState(5);
-  const [isDone, setIsDone] = useState(false);
-  const choices = event?.choices || [];
+  const choices = (event?.choices as any[]) || [];
+  const successChoice = choices.find(c => c.is_correct === true);
+  const failChoice = choices.find(c => c.is_correct === false);
+  const [timeLeft, setTimeLeft] = useState(15);
 
   useEffect(() => {
-    if (timeLeft <= 0 || isDone) {
-      if (timeLeft <= 0 && !isDone) {
-        setIsDone(true);
-        // Choice 1: Loss (Nothing done)
-        onChoice(choices[1]?.id || 'loss');
-      }
-      return;
-    };
+    if (timeLeft > 0) {
+      const t = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
+      return () => clearTimeout(t);
+    } else {
+      // Default to fail if timer runs out
+       if (failChoice) onChoice(failChoice.id);
+    }
+  }, [timeLeft]);
 
-    const timer = setInterval(() => {
-      setTimeLeft(prev => prev - 1);
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [timeLeft, isDone, choices, onChoice]);
-
-  const handleLock = () => {
-    setIsDone(true);
-    // Choice 0: Win (Lock Screen)
-    onChoice(choices[0]?.id || 'win');
+  const handleAction = (isSafe: boolean) => {
+    if (isSafe) {
+      if (successChoice) onChoice(successChoice.id);
+    } else {
+      if (failChoice) onChoice(failChoice.id);
+    }
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#0a0a0c] text-white font-mono overflow-hidden relative p-6 select-none border-4 border-slate-800 rounded-[2.5rem]">
+    <div className="w-full h-full flex bg-[#0f1118]/80 text-white font-sans overflow-hidden">
       
-      {/* Background Desktop Interface */}
-      <div className="absolute inset-x-0 bottom-0 h-12 bg-slate-900 border-t border-white/10 flex items-center px-6 gap-6 z-0">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg"><Monitor size={16} /></div>
-          <div className="h-6 w-px bg-white/10 mx-2" />
-          <div className="flex-1" />
-          <div className="text-[10px] text-slate-500 font-bold uppercase">14:52:19 | SYSTEM_ACTIVE</div>
+      {/* Sidebar - Uptime Analytics */}
+      <div className="w-80 border-r border-white/5 flex flex-col bg-black/40 backdrop-blur-xl shrink-0">
+        <div className="p-6 border-b border-white/5 bg-white/5">
+           <div className="flex items-center gap-3 mb-1">
+              <div className="p-2 bg-rose-500/20 rounded-lg">
+                 <Clock size={20} className="text-rose-400" />
+              </div>
+              <h2 className="text-sm font-black uppercase tracking-[0.2em] text-white">Session Monitor</h2>
+           </div>
+           <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest pl-12">// System_Uptime_v1.4</span>
+        </div>
+
+        <div className="flex-1 p-6 space-y-8 overflow-y-auto custom-scrollbar">
+           {/* Security Status */}
+           <div className="space-y-4">
+              <div className="px-2 text-[10px] font-black text-slate-500 uppercase tracking-widest flex justify-between items-center">
+                 <span>Статус Безопасности</span>
+                 <span className="text-rose-500 animate-pulse">Критично</span>
+              </div>
+              <div className="p-5 bg-rose-500/5 rounded-3xl border border-white/5 space-y-4 shadow-inner relative overflow-hidden">
+                 <div className="flex justify-between items-center">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">Остаток сессии</span>
+                    <span className="text-xs font-mono font-bold text-rose-400">{timeLeft}с</span>
+                 </div>
+                 <div className="h-1 bg-white/5 rounded-full overflow-hidden">
+                    <motion.div initial={{ width: '100%' }} animate={{ width: `${(timeLeft/15)*100}%` }} className="h-full bg-rose-500/60 shadow-[0_0_10px_rgba(244,63,94,0.3)]" />
+                 </div>
+              </div>
+           </div>
+
+           {/* Risk Analysis */}
+           <div className="space-y-4">
+              <div className="px-2 text-[10px] font-black text-slate-500 uppercase tracking-widest">Анализ рисков</div>
+              <div className="p-5 bg-white/5 rounded-3xl border border-white/5 space-y-4">
+                 <div className="flex items-center gap-3 text-rose-400">
+                    <ShieldAlert size={16} />
+                    <span className="text-[10px] font-black uppercase tracking-widest">Unattended_Device</span>
+                 </div>
+                 <p className="text-[10px] text-slate-400 leading-relaxed font-bold uppercase tracking-tight opacity-80">
+                    Устройство оставлено без присмотра в публичном месте. Вероятность несанкционированного доступа: МАКСИМАЛЬНАЯ.
+                 </p>
+              </div>
+           </div>
+        </div>
+
+        <div className="p-6 border-t border-white/5 bg-black/40 text-[9px] font-mono text-slate-700 uppercase tracking-widest">
+           Emergency_Protocols_Ready: LC.44
+        </div>
       </div>
 
-      {/* EMERGENCY OVERLAY (The actual game part) */}
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center space-y-8">
-          
-          {/* THE DOCUMENT WINDOW (Mock App) */}
-          <motion.div 
-            initial={{ scale: 0.95, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-sm bg-[#1c1c1e] rounded-2xl border border-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col"
-          >
-              {/* Window Header */}
-              <div className="px-4 py-3 bg-[#2a2a2d] border-b border-white/10 flex items-center justify-between">
-                  <div className="flex gap-2">
-                     <div className="w-3 h-3 rounded-full bg-rose-500/30" />
-                     <div className="w-3 h-3 rounded-full bg-amber-500/30" />
-                     <div className="w-3 h-3 rounded-full bg-emerald-500/30" />
-                  </div>
-                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest flex items-center gap-2">
-                     <FileText size={10} /> Confidential_v4.pdf
-                  </span>
-                  <div className="flex gap-1 opacity-20"><Minus size={12} /><Square size={10} /><X size={12} /></div>
+      {/* Main Content - Expanded Countdown View */}
+      <div className="flex-1 flex flex-col relative bg-[#0f1118]/40">
+        <div className="h-20 px-10 border-b border-white/5 flex items-center justify-between bg-black/20 shrink-0">
+           <div className="flex items-center gap-4">
+              <div className="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/10 flex items-center justify-center text-rose-500">
+                 <Lock size={20} />
+              </div>
+              <div className="flex flex-col">
+                 <h3 className="font-bold text-sm text-white">System_Emergency_Lockdown</h3>
+                 <span className="text-[9px] text-rose-500/60 font-black uppercase tracking-[0.3em] mt-1.5 flex items-center gap-2">
+                    <div className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" /> Active_Threat_Neutralization
+                 </span>
+              </div>
+           </div>
+           
+           <div className="flex gap-2">
+              {[1,2,3].map(i => (
+                 <div key={i} className={`w-1.5 h-1.5 rounded-full ${i <= 3 ? 'bg-rose-500 animate-pulse' : 'bg-white/5'}`} />
+              ))}
+           </div>
+        </div>
+
+        <div className="flex-1 p-10 flex items-center justify-center relative bg-[radial-gradient(circle_at_center,rgba(244,63,94,0.03)_0%,transparent_70%)]">
+           
+           {/* LARGE COUNTDOWN DASHBOARD */}
+           <div className="relative w-full max-w-2xl bg-black rounded-[4rem] border-[10px] border-[#1a1a1c] shadow-[0_80px_160px_-40px_rgba(0,0,0,1)] overflow-hidden flex flex-col p-8 ring-2 ring-white/5 z-10 transition-all group">
+              
+              <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-12">
+                 
+                 <div className="relative">
+                    <motion.div 
+                      className={`text-9xl font-black font-mono tracking-widest ${timeLeft < 5 ? 'text-rose-500 scale-110' : 'text-white'}`}
+                      animate={timeLeft < 5 ? { scale: [1, 1.1, 1], opacity: [1, 0.8, 1] } : {}}
+                      transition={{ repeat: Infinity, duration: 0.5 }}
+                    >
+                       {timeLeft < 10 ? `0${timeLeft}` : timeLeft}
+                    </motion.div>
+                    <div className="absolute -inset-10 bg-rose-500/5 blur-3xl -z-10 rounded-full" />
+                 </div>
+
+                 <div className="space-y-6 max-w-sm">
+                    <div className="flex flex-col gap-2">
+                       <h4 className="text-sm font-black text-rose-400 uppercase tracking-[0.4em]">Внимание: Опасность</h4>
+                       <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest leading-relaxed">
+                          Ваш сеанс открыт и доступен посторонним. Немедленно заблокируйте систему!
+                       </p>
+                    </div>
+                    
+                    <button 
+                      onClick={() => handleAction(true)}
+                      className="w-full py-6 bg-white text-rose-600 rounded-[2rem] font-black text-xs uppercase tracking-[0.4em] hover:scale-105 active:scale-95 transition-all shadow-2xl flex items-center justify-center gap-4 group/lock"
+                    >
+                       <Lock size={20} className="group-hover/lock:scale-110 transition-transform" />
+                       <span>Заблокировать</span>
+                    </button>
+
+                    <div className="flex items-center justify-center gap-8 pt-4">
+                       <div className="flex flex-col items-center gap-2 opacity-30">
+                          <Wifi size={14} />
+                          <span className="text-[8px] font-mono">Public_IP Verified</span>
+                       </div>
+                       <div className="flex flex-col items-center gap-2 opacity-30">
+                          <Monitor size={14} />
+                          <span className="text-[8px] font-mono">Remote_Access OFF</span>
+                       </div>
+                    </div>
+                 </div>
               </div>
 
-              {/* Document Content */}
-              <div className="p-8 space-y-5 bg-[#141416]">
-                  <div className="h-4 w-4/5 bg-white/10 rounded-full" />
-                  <div className="h-4 w-full bg-white/5 rounded-full" />
-                  <div className="h-4 w-3/4 bg-white/5 rounded-full" />
-                  <div className="flex justify-between items-center pt-4 opacity-10">
-                     <div className="h-2 w-12 bg-white rounded-full" />
-                     <div className="h-2 w-18 bg-white rounded-full" />
-                  </div>
+              {/* Status Bar Decor */}
+              <div className="h-10 px-12 flex items-center justify-between border-t border-white/5 opacity-20">
+                 <span className="text-[9px] font-black uppercase tracking-[0.5em] font-mono italic">SecureLink_Session_Guardian_v1.4</span>
+                 <div className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
               </div>
-          </motion.div>
+           </div>
 
-          {/* ALERT & TIMER UI */}
-          <div className="flex flex-col items-center space-y-4">
-              <div className="flex items-center gap-4 bg-rose-600/10 border border-rose-500/30 px-6 py-3 rounded-2xl shadow-xl">
-                  <div className="relative">
-                     <ShieldAlert size={28} className="text-rose-500 animate-pulse" />
-                     <motion.div 
-                        animate={{ scale: [1, 2], opacity: [0.5, 0] }}
-                        transition={{ repeat: Infinity, duration: 1 }}
-                        className="absolute inset-0 bg-rose-500 rounded-full"
-                     />
-                  </div>
-                  <div className="flex flex-col">
-                      <span className="text-[12px] font-black text-rose-500 uppercase tracking-widest leading-none">ОБНАРУЖЕНА УГРОЗА</span>
-                      <span className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">Физическое подключение BadUSB</span>
-                  </div>
-                  <div className="ml-6 px-4 py-2 bg-rose-600 text-white rounded-xl text-xl font-black shadow-lg">00:0{timeLeft}</div>
-              </div>
-
-              {/* Progress Bar of Doom */}
-              <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden shadow-inner border border-white/5">
-                  <motion.div 
-                    initial={{ width: "100%" }}
-                    animate={{ width: `${(timeLeft / 5) * 100}%` }}
-                    transition={{ duration: 1, ease: "linear" }}
-                    className={`h-full ${timeLeft <= 2 ? 'bg-rose-600 shadow-[0_0_20px_rgba(225,29,72,0.6)]' : 'bg-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.4)]'}`}
-                  />
-              </div>
-          </div>
-
-          {/* ACTION BUTTON (Premium Style) */}
-          <motion.button 
-            whileHover={{ scale: 1.05, y: -5 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={handleLock}
-            className="w-full py-8 bg-blue-600 hover:bg-blue-500 rounded-[2.5rem] flex items-center justify-center gap-6 shadow-[0_20px_60px_rgba(37,99,235,0.4)] transition-all group overflow-hidden border-2 border-blue-400/50"
-          >
-            {/* Glossy overlay */}
-            <div className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-            
-            <Lock size={36} className="text-white group-hover:rotate-12 transition-transform drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]" />
-            <div className="flex flex-col items-start leading-none uppercase">
-                <span className="text-xl font-black text-white tracking-[0.1em] drop-shadow-md">ЗАБЛОКИРОВАТЬ ЭКРАН</span>
-                <span className="text-[10px] font-black text-white/50 tracking-widest mt-1 italic">Win + L Override</span>
-            </div>
-          </motion.button>
+           {/* Pointer Accent Overflow */}
+           <motion.div 
+             animate={{ x: [0, 60, 0], y: [0, -40, 0] }}
+             transition={{ repeat: Infinity, duration: 8, ease: 'easeInOut' }}
+             className="absolute opacity-[0.03] pointer-events-none"
+           >
+              <Zap size={240} className="text-rose-500" />
+           </motion.div>
+        </div>
       </div>
 
-      {/* Cyber Decor */}
-      <div className="absolute top-10 right-10 flex flex-col items-end opacity-20">
-         <Terminal size={40} className="text-blue-500 mb-2" />
-         <div className="flex flex-col gap-1 items-end">
-            <div className="h-1 w-16 bg-blue-500 rounded-full" />
-            <div className="h-1 w-8 bg-blue-500 rounded-full" />
-         </div>
-      </div>
+      <style jsx>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.05);
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(255, 255, 255, 0.1);
+        }
+      `}</style>
     </div>
   );
 }

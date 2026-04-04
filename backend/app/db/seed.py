@@ -240,7 +240,7 @@ async def seed_database(db: AsyncSession) -> None:
         choice(ev_d1.id, "Конфигурация применёна (Уязвимо)", -40, -10, "Ошибка! Пылесосу не нужно вас слушать или знать ваши контакты. Это избыточные права."),
     ])
 
-    # 2.2 Tax Letter (File Inspector)
+    # 2. taxedTax Letter (File Inspector)
     ev_d2 = event(level2.id, 2, "email", {
         "sender": "Налоговая Служба",
         "subject": "Штраф 5000 руб за нарушение ПДД",
@@ -304,7 +304,7 @@ async def seed_database(db: AsyncSession) -> None:
         "real_email": "no-reply@billing-kino-update.xyz",
         "body": "Ваша подписка на Кино-Сервис истекает сегодня. Обновите платежные данные.",
         "ui_type": "email_inspector"
-    }, "Phishing")
+    })
     db.add(ev_d6); await db.flush()
     db.add_all([
         choice(ev_d6.id, "В спам", 0, 35, "Отлично! Проверка реального адреса отправителя спасла ваши деньги."),
@@ -317,7 +317,7 @@ async def seed_database(db: AsyncSession) -> None:
         "subject": "Загрузка субтитров",
         "body": "Вы пытаетесь скачать субтитры. Сайт просит подтвердить, что вы человек.",
         "ui_type": "captcha_trap"
-    }, "Deceptive UI")
+    })
     db.add(ev_d7); await db.flush()
     db.add_all([
         choice(ev_d7.id, "Блокировать уведомления", 0, 35, "Правильный выбор! Вы не дали вредоносному сайту отправлять вам спам и вирусы."),
@@ -331,7 +331,7 @@ async def seed_database(db: AsyncSession) -> None:
         "body": "Вы настроили домашний сетевой диск (NAS). Придумайте надежный пароль администратора.",
         "title": "Создание пароля NAS",
         "ui_type": "password_builder"
-    }, "Weak Password")
+    })
     db.add(ev_d8); await db.flush()
     db.add_all([
         choice(ev_d8.id, "Сохранить надежный пароль", 0, 35, "Отлично! Взломать такой сложный пароль методом перебора практически невозможно."),
@@ -345,7 +345,7 @@ async def seed_database(db: AsyncSession) -> None:
         "subject": "Запрос доступа",
         "body": "Вы спите, и вдруг телефон начинает вибрировать. Хакеры спамят вас запросами на авторизацию (MFA Fatigue), надеясь, что вы случайно нажмете 'Да'.",
         "ui_type": "auth_push"
-    }, "Phishing")
+    })
     db.add(ev_d9); await db.flush()
     db.add_all([
         choice(ev_d9.id, "Нет, заблокировать", 0, 40, "Отличная выдержка! Атака измором (MFA Fatigue) не сработала. Вы защитили аккаунт.",
@@ -364,7 +364,7 @@ async def seed_database(db: AsyncSession) -> None:
         "sender": "900",
         "body": "Звонок с номера 900.",
         "ui_type": "incoming_call"
-    }, "Social Engineering")
+    })
     db.add(ev_d10); await db.flush()
     db.add_all([
         choice(ev_d10.id, "Отклонить вызов", 0, 45, "Верно! Подмена номера (Спуфинг) — частый прием. Настоящий банк не звонит с такими просьбами."),
@@ -372,7 +372,7 @@ async def seed_database(db: AsyncSession) -> None:
     ])
 
     # ========================================================================
-    # Уровень 3 — «Общественный Wi-Fi» (15 событий)
+    # Уровень 3 — «Общественный Wi-Fi» (12 событий)
     # ========================================================================
     level3 = Level(id=L3_ID, name="Общественный Wi-Fi", order_index=3, base_hp=100, base_rep=100, background_key="cafe", is_active=True)
     db.add(level3); await db.flush()
@@ -381,21 +381,21 @@ async def seed_database(db: AsyncSession) -> None:
     ev21 = event(level3.id, 1, "system_alert", {
         "sender": "System Network",
         "subject": "Доступные сети",
-        "body": "Выберите сеть для подключения к интернету в кафе.",
+        "body": "Выберите сеть для подключения к интернету в кафе. Будьте внимательны к названиям.",
         "ui_type": "wifi_scanner"
     })
     db.add(ev21); await db.flush()
     db.add_all([
         choice(ev21.id, "Coffee_Guest_5G (WPA2)", 0, 25, "Идеально! Защищенная сеть с паролем на чеке — лучший выбор.", None, "WPA2/WPA3 шифрует ваш трафик от других посетителей кафе.", "Всегда выбирайте сети с паролем (замком)."),
         choice(ev21.id, "Coffee_Free_WiFi (Открытая)", -40, 0, "ОПАСНО! Хакер создал 'Evil Twin' точку и перехватывает ваши данные.", {"terminal": "tcpdump -i wlan0 -A | grep -i 'user\\|pass'"}, "Открытые сети позволяют злоумышленнику проводить атаку Man-in-the-Middle (MITM).", "Избегайте открытых Wi-Fi сетей без VPN."),
-        choice(ev21.id, "HOT_SPOT_OFFICE_5G (Раздать с телефона)", 0, 15, "Безопасно. Своя точка доступа — самый надежный вариант."),
+        choice(ev21.id, "HOT_SPOT_PERSONAL (Раздать с телефона)", 0, 15, "Безопасно. Своя точка доступа — самый надежный вариант."),
     ])
 
     # 3.2 Juice Jacking (OS Alert)
     ev22 = event(level3.id, 2, "system_alert", {
         "sender": "USB Device",
         "subject": "Data Access Required",
-        "body": "Вы подключили телефон к USB-зарядке. Разрешить доступ к файлам?",
+        "body": "Вы подключили телефон к общедоступной USB-стойке. Разрешить доступ к файлам для ускорения зарядки?",
         "ui_type": "juice_jacking"
     })
     db.add(ev22); await db.flush()
@@ -421,20 +421,20 @@ async def seed_database(db: AsyncSession) -> None:
     ev24 = event(level3.id, 4, "system_alert", {
         "sender": "Digital Menu",
         "subject": "Scan & Pay",
-        "body": "Проверьте подлинность QR-кода на столе перед оплатой заказа.",
+        "body": "Проверьте подлинность QR-кода на столе. Кажется, он наклеен поверх оригинального?",
         "ui_type": "qr_inspector"
     })
     db.add(ev24); await db.flush()
     db.add_all([
-        choice(ev24.id, "Осмотреть код на наклейку", 0, 25, "Отлично! Вы нашли вредоносную наклейку 'Quishing'.", None, "Quishing — фишинг через QR-коды. Злоумышленники наклеивают свои коды поверх оригинальных.", "Всегда проверяйте, не является ли QR-код наклейкой."),
+        choice(ev24.id, "Осмотреть код (найти наклейку)", 0, 25, "Отлично! Вы нашли вредоносную наклейку 'Quishing'.", None, "Quishing — фишинг через QR-коды. Злоумышленники наклеивают свои коды поверх оригинальных.", "Всегда проверяйте, не является ли QR-код наклейкой."),
         choice(ev24.id, "Сканировать и оплатить", -80, -30, "ОШИБКА! Вы перевели деньги на счет мошенника."),
     ])
 
-    # 3.5 POS Terminal Skimmer (New Component)
+    # 3.5 POS Terminal Skimmer (Pos Terminal)
     ev25 = event(level3.id, 5, "system_alert", {
         "sender": "Payment System",
         "subject": "Оплата заказа",
-        "body": "Осмотрите банковский терминал перед оплатой картой.",
+        "body": "Осмотрите банковский терминал. Нет ли на нем странных накладок?",
         "ui_type": "pos_terminal"
     })
     db.add(ev25); await db.flush()
@@ -443,12 +443,12 @@ async def seed_database(db: AsyncSession) -> None:
         choice(ev25.id, "Вставить карту в слот", -100, -50, "ОШИБКА! Вы попались на скиммер. Данные карты скомпрометированы."),
     ])
 
-    # 3.6 Public Printer Leak (OS Alert)
+    # 3.6 Public Printer Leak (Print Spooler)
     ev26 = event(level3.id, 6, "system_alert", {
         "sender": "Print Spooler",
-        "subject": "Shared Printer",
-        "body": "Обнаружен публичный принтер 'Cafe_Guest_HP'. Распечатать отчет?",
-        "ui_type": "os_alert"
+        "subject": "Shared Printer Detected",
+        "body": "Обнаружен открытый принтер 'Cafe_Guest_HP' в сети Wi-Fi. Распечатать отчет?",
+        "ui_type": "print_spooler"
     })
     db.add(ev26); await db.flush()
     db.add_all([
@@ -456,123 +456,84 @@ async def seed_database(db: AsyncSession) -> None:
         choice(ev26.id, "Печать", -30, -50, "ОПАСНОСТЬ! Ваш отчет теперь доступен любому посетителю кафе."),
     ])
 
-    # 3.7 Fake SSL Certificate (OS Alert)
+    # 3.7 Fake SSL Certificate (Certificate Spoof)
     ev27 = event(level3.id, 7, "system_alert", {
         "sender": "Security Center",
-        "subject": "Unknown Certificate",
-        "body": "Сайт предлагает установить корневой сертификат 'WiFi_Security.crt' для доступа.",
-        "ui_type": "os_alert"
+        "subject": "Certificate Installation Request",
+        "body": "Портал Wi-Fi просит установить доверенный корневой сертификат для 'более быстрого интернета'.",
+        "ui_type": "certificate_spoof"
     })
     db.add(ev27); await db.flush()
     db.add_all([
         choice(ev27.id, "Отклонить установку", 0, 30, "Правильно! Это была попытка SSL Inspection (MITM).", None, "Установка чужого Root-сертификата позволяет хакеру расшифровывать ВЕСЬ ваш HTTPS трафик.", "Никогда не устанавливайте сертификаты по запросу Wi-Fi сетей."),
-        choice(ev27.id, "Установить (для скорости)", -100, -60, "КАТАСТРОФА! Теперь злоумышленник видит ваши пароли от всех сайтов."),
+        choice(ev27.id, "Установить сертификат", -100, -60, "КАТАСТРОФА! Теперь злоумышленник видит ваши пароли от всех сайтов."),
     ])
 
-    # 3.8 Rogue Airdrop (OS Alert)
-    ev28 = event(level3.id, 8, "system_alert", {
-        "sender": "AirDrop",
-        "subject": "Incoming File",
-        "body": "Анонимный пользователь хочет отправить вам 'Hot_Offer_2024.pdf'.",
-        "ui_type": "os_alert"
-    })
-    db.add(ev28); await db.flush()
-    db.add_all([
-        choice(ev28.id, "Отклонить", 0, 15, "Верно. Неизвестные файлы — это риск заражения.", None, "AirDrop может использоваться для отправки вредоносных PDF-эксплойтов.", "Держите AirDrop/Bluetooth в режиме 'Только для контактов'."),
-        choice(ev28.id, "Принять", -40, -10, "ОШИБКА! Внутри был макрос, укравший ваши сессии браузера."),
-    ])
-
-    # 3.9 Insecure Banking (Password Builder)
-    ev29 = event(level3.id, 9, "system_alert", {
+    # 3.8 Insecure Banking (Password Builder) -- REINDEXED to 8
+    ev29 = event(level3.id, 8, "system_alert", {
         "sender": "Bank Security",
-        "subject": "Обновление пароля",
-        "body": "Создайте сложный пароль для банковского приложения.",
+        "subject": "Update Security Pin",
+        "body": "Для работы через общественные сети банк требует сменить PIN на более сложный.",
         "ui_type": "password_builder"
     })
     db.add(ev29); await db.flush()
     db.add_all([
         choice(ev29.id, "Установить сложный пароль", 0, 25, "Отлично! Длинный и сложный пароль — залог безопасности.", None, "Сложные пароли защищают от брутфорса и атак по словарям.", "Используйте менеджеры паролей и 2FA."),
-        choice(ev29.id, "Оставить текущий '123456'", -50, -20, "ОШИБКА! Такой пароль взламывается за миллисекунды."),
+        choice(ev29.id, "Оставить текущий '0000'", -50, -20, "ОШИБКА! Такой пароль взламывается за миллисекунды."),
     ])
 
-    # 3.10 Mirror Reflection (Shoulder Surfing)
-    ev30 = event(level3.id, 10, "system_alert", {
-        "sender": "Privacy Guard",
-        "subject": "Visual Alert",
-        "body": "Проверьте отражения в зеркалах за вашей спиной.",
-        "ui_type": "shoulder_surfing"
-    })
-    db.add(ev30); await db.flush()
-    db.add_all([
-        choice(ev30.id, "Сменить место", 0, 20, "Верно. Зеркало выдавало содержимое вашего экрана.", None, "Зеркальные поверхности — излюбленный инструмент для дистанционного Shoulder Surfing.", "Работайте спиной к стене в публичных местах."),
-        choice(ev30.id, "Игнорировать", -20, 0, "ОШИБКА! Хакер за соседним столиком заснял ваш ввод данных через зеркало."),
-    ])
-
-    # 3.11 BadUSB (Laptop Timer)
-    ev31 = event(level3.id, 11, "system_alert", {
+    # 3.9 Physical Theft Attempt (Laptop Timer) -- REINDEXED to 9
+    ev31 = event(level3.id, 9, "system_alert", {
         "sender": "OS Security",
-        "subject": "Physical Breach",
-        "body": "Бариста зовет вас забрать кофе! Срочно обезопасьте ноутбук.",
+        "subject": "Inactivity Warning",
+        "body": "Вы отошли к стойке за сахаром. Срочно заблокируйте ноутбук!",
         "ui_type": "laptop_timer"
     })
     db.add(ev31); await db.flush()
     db.add_all([
-        choice(ev31.id, "Заблокировать экран (Win+L)", 0, 40, "Успех! Хакер не успел воспользоваться вашим отсутствием.", None, "Оставленный без присмотра ноутбук — легкая мишень для BadUSB или кражи данных за секунды.", "Никогда не оставляйте устройства разблокированными даже на миг."),
-        choice(ev31.id, "Ничего не делать", -80, -20, "ПРОВАЛ! Пока вы ходили за кофе, злоумышленник вставил BadUSB."),
+        choice(ev31.id, "Заблокировать (Win+L)", 0, 40, "Успех! Хакер не успел воспользоваться вашим отсутствием.", None, "Оставленный без присмотра ноутбук — легкая мишень для BadUSB или кражи данных за секунды.", "Никогда не оставляйте устройства разблокированными даже на миг."),
+        choice(ev31.id, "Оставить так", -80, -20, "ПРОВАЛ! Пока вы ходили за кофе, злоумышленник вставил BadUSB."),
     ])
 
-    # 3.12 Scareware MVD (Scareware)
-    ev32 = event(level3.id, 12, "system_alert", {
-        "sender": "Internal Browser",
-        "subject": "Critical Threat",
-        "body": "Обнаружена угроза безопасности в браузере!",
+    # 3.10 Scareware MVD (Scareware) -- REINDEXED to 10
+    ev32 = event(level3.id, 10, "system_alert", {
+        "sender": "Police Web Guard",
+        "subject": "System Violation Detected",
+        "body": "Ваш браузер заблокирован за нарушение сетевого протокола безопасности!",
         "ui_type": "scareware"
     })
     db.add(ev32); await db.flush()
     db.add_all([
-        choice(ev32.id, "Закрыть вкладку", 0, 30, "Отлично! Вы не поддались на панику и закрыли поддельное окно.", None, "Scareware использует страх (суд, штраф, вирус), чтобы заставить вас совершить действие.", "Официальные органы никогда не блокируют компьютеры через браузер с требованием оплаты."),
-        choice(ev32.id, "Оплатить штраф", -100, -50, "ОШИБКА! Вы просто перевели деньги мошенникам за фальшивую угрозу."),
+        choice(ev32.id, "Закрыть вкладку (Ctrl+W)", 0, 30, "Отлично! Вы не поддались на панику и закрыли поддельное окно.", None, "Scareware использует страх (суд, штраф, вирус), чтобы заставить вас совершить действие.", "Официальные органы никогда не блокируют компьютеры через браузер с требованием оплаты."),
+        choice(ev32.id, "Оплатить онлайн-штраф", -100, -50, "ОШИБКА! Вы просто перевели деньги мошенникам за фальшивую угрозу."),
     ])
 
-    # 3.13 Bluetooth Bluesnarfing (OS Alert)
-    ev33 = event(level3.id, 13, "system_alert", {
-        "sender": "Bluetooth Manager",
-        "subject": "Pairing Request",
-        "body": "Неизвестное устройство 'Hack_BT' запрашивает сопряжение.",
-        "ui_type": "os_alert"
-    })
-    db.add(ev33); await db.flush()
-    db.add_all([
-        choice(ev33.id, "Отклонить", 0, 20, "Верно. Bluesnarfing предотвращен.", None, "Bluesnarfing позволяет получить доступ к контактам и сообщениям через открытый Bluetooth.", "Выключайте Bluetooth в людных местах, если он не используется."),
-        choice(ev33.id, "Принять", -40, -10, "ОШИБКА! Злоумышленник скачал вашу телефонную книгу."),
-    ])
-
-    # 3.14 Captive Portal Phishing (Captive Portal)
-    ev34 = event(level3.id, 14, "system_alert", {
-        "sender": "Guest Portal",
-        "subject": "Free WiFi Login",
-        "body": "Авторизуйтесь для доступа к бесплатному интернету.",
+    # 3.11 Fake Portal Login (Captive Portal) -- REINDEXED to 11
+    ev34 = event(level3.id, 11, "system_alert", {
+        "sender": "WiFi Auth Portal",
+        "subject": "Login Required",
+        "body": "Войдите через социальные сети для бесплатного доступа к 5G.",
         "ui_type": "captive_portal"
     })
     db.add(ev34); await db.flush()
     db.add_all([
-        choice(ev34.id, "Отмена / Закрыть", 0, 30, "Правильно! Вы заметили подозрительный URL и фиктивные кнопки входа.", None, "Captive Portal фишинг крадет учетные данные соцсетей под видом авторизации Wi-Fi.", "Всегда проверяйте URL в адресной строке окна авторизации."),
-        choice(ev34.id, "Авторизоваться", -100, -50, "ОШИБКА! Ваши данные от соцсети украдены через фишинговую страницу."),
+        choice(ev34.id, "Отказаться / Закрыть", 0, 30, "Правильно! Вы заметили подозрительный URL и фиктивные кнопки входа.", None, "Captive Portal фишинг крадет учетные данные соцсетей под видом авторизации Wi-Fi."),
+        choice(ev34.id, "Войти через ВК / ТГ", -100, -50, "ОШИБКА! Ваши данные от соцсети украдены через фишинговую страницу."),
     ])
 
-    # 3.15 Global Defense Summary (Email)
-    ev35 = event(level3.id, 15, "email", {
+    # 3.12 Global Defense Summary (Email) -- REINDEXED to 12
+    ev35 = event(level3.id, 12, "email", {
         "sender": "Cyber Hero Academy",
-        "subject": "🏁 ФИНАЛЬНЫЙ ТЕСТ ПРОЙДЕН",
-        "body": "Вы успешно завершили этап 'Кафе' и освоили методы защиты в публичных местах. Готовы увидеть свои результаты?"
+        "subject": "🏁 ЭТАП 'КАФЕ' ЗАВЕРШЕН",
+        "body": "Вы успешно освоили методы защиты в публичных местах. Все угрозы нейтрализованы!"
     })
     db.add(ev35); await db.flush()
     db.add_all([
-        choice(ev35.id, "Посмотреть статистику", 0, 50, "Вы стали настоящим экспертом по защите данных в реальных условиях!"),
+        choice(ev35.id, "Посмотреть итоги", 0, 50, "Вы стали настоящим экспертом по защите данных в реальных условиях!"),
     ])
 
     await db.commit()
-    print("✅ База данных успешно наполнена: 3 уровня (10 + 6 + 15 событий).")
+    print("✅ База данных успешно наполнена: 3 уровня (10 + 10 + 12 событий).")
 
 
 async def main() -> None:

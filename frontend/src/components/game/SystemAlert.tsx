@@ -19,6 +19,8 @@ import ShoulderSurfingClient from '@/components/game/ShoulderSurfingClient';
 import LaptopTimerClient from '@/components/game/LaptopTimerClient';
 import JuiceJackingClient from '@/components/game/JuiceJackingClient';
 import ScarewareClient from '@/components/game/ScarewareClient';
+import PrintSpoofClient from '@/components/game/PrintSpoofClient';
+import CertificateSpoofClient from '@/components/game/CertificateSpoofClient';
 
 export default function SystemAlert() {
   const { nextEvent, performAction, isLoading, setActiveApp, showFeedback, lastFeedback } = useGameStore();
@@ -43,13 +45,17 @@ export default function SystemAlert() {
   const isPos = rawUiType === 'pos_terminal' || (rawUiType === 'os_alert' && (subject.toLowerCase().includes('terminal') || subject.toLowerCase().includes('терминал') || body.toLowerCase().includes('скиммер')));
   const isLaptop = rawUiType === 'laptop_timer' || (rawUiType === 'os_alert' && (subject.toLowerCase().includes('laptop') || subject.toLowerCase().includes('ноутбук') || body.toLowerCase().includes('заблокируйте')));
   const isScare = rawUiType === 'scareware' || (rawUiType === 'os_alert' && (subject.toLowerCase().includes('penalty') || subject.toLowerCase().includes('штраф') || subject.toLowerCase().includes('мвд')));
+  const isPrint = rawUiType === 'print_spooler' || (rawUiType === 'os_alert' && (subject.toLowerCase().includes('print') || subject.toLowerCase().includes('печать') || body.toLowerCase().includes('документ')));
+  const isCert = rawUiType === 'certificate_spoof' || (rawUiType === 'os_alert' && (subject.toLowerCase().includes('cert') || subject.toLowerCase().includes('сертификат') || body.toLowerCase().includes('root ca')));
 
   const uiType = isUSB ? 'juice_jacking' : 
                  isQR ? 'qr_inspector' :
                  isShoulder ? 'shoulder_surfing' :
                  isPos ? 'pos_terminal' :
                  isLaptop ? 'laptop_timer' :
-                 isScare ? 'scareware' : rawUiType;
+                 isScare ? 'scareware' : 
+                 isPrint ? 'print_spooler' : 
+                 isCert ? 'certificate_spoof' : rawUiType;
 
   // Entrance delay
   useEffect(() => {
@@ -89,8 +95,10 @@ export default function SystemAlert() {
 
   const isSecurity = sender.toLowerCase().includes('wi-fi') || sender.toLowerCase().includes('system') || sender.toLowerCase().includes('система');
 
+  const isWide = ['shoulder_surfing', 'pos_terminal', 'qr_inspector', 'scareware', 'laptop_timer', 'wifi_scanner', 'captive_portal', 'juice_jacking', 'print_spooler', 'certificate_spoof'].includes(uiType);
+
   return (
-    <div className="relative w-full h-full flex items-center justify-center bg-slate-950/60 p-6">
+    <div className={`relative w-full h-full flex items-center justify-center bg-slate-950/60 transition-all duration-500 ${isWide ? 'p-0' : 'p-4 md:p-12'}`}>
       {/* Desktop-style blur bg */}
       <div className="absolute inset-0 bg-gradient-to-br from-slate-900/80 to-slate-950/90 backdrop-blur-sm" />
 
@@ -98,34 +106,43 @@ export default function SystemAlert() {
         {visible && (
           <motion.div
             key="alert-window"
-            initial={{ opacity: 0, scale: 0.88, y: 20 }}
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.88 }}
-            transition={{ type: 'spring', damping: 22, stiffness: 280 }}
-            className="relative w-full max-w-[480px] z-10"
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+            className={`relative w-full z-10 transition-all duration-700 ease-in-out ${isWide ? 'h-full' : 'max-w-[480px]'}`}
           >
-            {/* Window chrome */}
-            <div className="bg-[#1c1c1e] border border-white/15 rounded-3xl overflow-hidden shadow-[0_25px_60px_rgba(0,0,0,0.7)] flex flex-col min-h-[500px]">
+            {/* Window chrome (Premium OS Style) */}
+            <div className={`bg-slate-900/60 backdrop-blur-xl border border-white/10 ${isWide ? 'rounded-none border-none' : 'rounded-[2rem] shadow-[0_40px_100px_rgba(0,0,0,0.8)]'} overflow-hidden flex flex-col h-full ring-1 ring-white/5 transition-all duration-500`}>
               
-              {/* Title bar (macOS Style) */}
-              <div className="shrink-0 flex items-center gap-2 px-4 py-3 bg-[#252528] border-b border-white/10">
-                <button 
-                  onClick={() => setActiveApp('desktop')}
-                  className="w-6 h-6 rounded-md bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-all mr-2"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                </button>
-                <div className="flex-1 text-center">
-                  <span className="text-slate-400 text-[11px] font-medium font-mono">
-                    {isConfigurator ? 'Settings' : sender}
+              {/* Premium Title Bar */}
+              <div className="shrink-0 flex items-center justify-between px-6 py-4 bg-white/5 border-b border-white/5 relative">
+                {/* Traffic Lights (Visual Decor) */}
+                <div className="hidden sm:flex gap-2 w-24">
+                  <div className="w-3 h-3 rounded-full bg-rose-500/50 shadow-[0_0_8px_rgba(244,63,94,0.3)]" />
+                  <div className="w-3 h-3 rounded-full bg-amber-500/50 shadow-[0_0_8px_rgba(245,158,11,0.3)]" />
+                  <div className="w-3 h-3 rounded-full bg-emerald-500/50 shadow-[0_0_8px_rgba(16,185,129,0.3)]" />
+                </div>
+
+                <div className="flex-1 flex items-center justify-center gap-3">
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm shadow-inner ${
+                    isSecurity ? 'bg-amber-500/15 text-amber-500 border border-amber-500/20' : 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/20'
+                  }`}>
+                    {isUSB ? '🔌' : isQR ? '📷' : isShoulder ? '🔒' : isPos ? '💳' : isLaptop ? '💻' : isScare ? '🚨' : isSecurity ? '⚠️' : '🛡️'}
+                  </div>
+                  <span className="text-white text-[11px] font-black uppercase tracking-[0.4em] italic leading-none drop-shadow-sm">
+                    {isConfigurator ? 'OS_SETTINGS_MODULE' : sender.toUpperCase().replace(/\s/g, '_')}
                   </span>
                 </div>
-                <button 
-                  onClick={() => setActiveApp('desktop')}
-                  className="w-4 h-4 text-slate-600 hover:text-rose-400 transition-colors"
-                >
-                  ✕
-                </button> 
+
+                <div className="w-24 flex justify-end">
+                   <button 
+                     onClick={() => setActiveApp('desktop')}
+                     className="w-10 h-10 rounded-xl bg-white/5 hover:bg-rose-500/20 hover:text-rose-400 flex items-center justify-center text-slate-400 transition-all border border-white/5 hover:border-rose-500/30"
+                   >
+                     ✕
+                   </button>
+                </div>
               </div>
 
               {/* Main Window Content */}
@@ -207,6 +224,16 @@ export default function SystemAlert() {
                   />
                 ) : uiType === 'scareware' && !showFeedback ? (
                   <ScarewareClient 
+                    event={nextEvent} 
+                    onChoice={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'print_spooler' && !showFeedback ? (
+                  <PrintSpoofClient 
+                    event={nextEvent} 
+                    onChoice={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'certificate_spoof' && !showFeedback ? (
+                  <CertificateSpoofClient 
                     event={nextEvent} 
                     onChoice={(choiceId) => performAction(nextEvent.id, choiceId)} 
                   />

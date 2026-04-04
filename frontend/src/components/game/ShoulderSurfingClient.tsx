@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Eye, EyeOff, Lock, User, AlertCircle, ShieldAlert, Laptop, Key } from 'lucide-react';
+import { User, Lock, Eye, XCircle, ShieldCheck, ChevronRight } from 'lucide-react';
 
 interface Props {
   event: any;
@@ -9,138 +9,127 @@ interface Props {
 }
 
 export default function ShoulderSurfingClient({ event, onChoice }: Props) {
-  const [isLookingRight, setIsLookingRight] = useState(false);
-  const choices = event?.choices || [];
+  // Стейт: оглянулся ли игрок
+  const [hasLookedAround, setHasLookedAround] = useState(false);
 
-  // Choice 0: Win (Close Laptop)
-  // Choice 1: Loss (Enter Password)
-  const handleAction = (isWin: boolean) => {
-    const choiceId = isWin ? (choices[0]?.id || 'win') : (choices[1]?.id || 'loss');
-    onChoice(choiceId);
-  };
+  // Находим нужные ID ответов
+  const successChoice = event?.choices?.find((c: any) => c.is_correct);
+  const failChoice = event?.choices?.find((c: any) => !c.is_correct);
 
   return (
-    <div className="flex flex-col h-full bg-[#050505] text-white font-mono overflow-hidden relative select-none">
+    <div className="absolute inset-0 w-full h-full bg-slate-900 overflow-hidden flex items-center justify-center font-sans select-none">
       
-      {/* Panable Awareness Container */}
-      <motion.div 
-        animate={{ x: isLookingRight ? -200 : 0 }}
-        transition={{ type: 'spring', damping: 25, stiffness: 120 }}
-        className="flex w-[180%] h-full"
+      {/* 1. ФОН: Размытое кафе */}
+      <div 
+        className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=2047&auto=format&fit=crop')] bg-cover bg-center transition-all duration-1000"
+        style={{ 
+          filter: hasLookedAround ? 'blur(2px) brightness(0.4)' : 'blur(8px) brightness(0.3)',
+          transform: 'scale(1.1)' 
+        }}
+      />
+
+      {/* 2. ШПИОН НА ФОНЕ (Появляется справа) */}
+      <div 
+        className={`absolute right-[12%] top-1/3 flex flex-col items-center transition-all duration-1000 ease-in-out z-0 ${
+          hasLookedAround ? 'opacity-100 translate-x-0 scale-100 blur-0' : 'opacity-0 translate-x-32 scale-90 blur-md'
+        }`}
       >
-        {/* Main Interface (Laptop Screen) */}
-        <div className="w-[100vw] h-full flex flex-col items-center justify-center p-12 bg-gradient-to-br from-[#12141a] to-black">
-           
-           <div className="w-full max-w-sm flex flex-col items-center space-y-10">
-              
-              {/* Security Shield */}
-              <div className="relative">
-                 <div className="w-24 h-24 rounded-full bg-blue-600/10 border border-blue-500/20 flex items-center justify-center shadow-[0_0_80px_rgba(37,99,235,0.15)] animate-pulse">
-                    <Lock size={40} className="text-blue-500" strokeWidth={1.5} />
-                 </div>
-                 <div className="absolute -top-2 -right-2 p-2 bg-rose-600 rounded-full border-2 border-white/10 text-white animate-bounce">
-                    <AlertCircle size={16} />
-                 </div>
-              </div>
+        <div className="relative">
+           <div className="text-[120px] filter drop-shadow-[0_0_30px_rgba(244,63,94,0.3)]">🕵️‍♂️</div>
+           <motion.div 
+             animate={{ opacity: [0.4, 0.8, 0.4] }}
+             transition={{ repeat: Infinity, duration: 2 }}
+             className="absolute -top-4 -right-4 w-12 h-12 rounded-full bg-rose-500/20 border border-rose-500/40 flex items-center justify-center"
+           >
+              <Eye size={24} className="text-rose-500" />
+           </motion.div>
+        </div>
+        <div className="mt-8 bg-rose-600/90 backdrop-blur-md text-white px-8 py-2 rounded-full text-xs font-black animate-pulse uppercase tracking-[0.3em] border border-rose-400/40 shadow-xl shadow-rose-950/50">
+          Privacy Breach Detected
+        </div>
+      </div>
 
-              <div className="text-center space-y-2">
-                 <h2 className="text-lg font-black uppercase tracking-[0.3em] text-white/90">СИСТЕМА_БЛОКИРОВКИ</h2>
-                 <p className="text-[9px] text-blue-400 font-bold uppercase tracking-widest opacity-60">Аутентификация второго фактора</p>
-              </div>
-
-              {/* Password Visualizer */}
-              <div className="w-full h-14 bg-white/5 border border-white/10 rounded-3xl flex items-center px-6 gap-4 group hover:border-blue-500/30 transition-colors">
-                 <Key size={18} className="text-slate-600 group-hover:text-blue-400 transition-colors" />
-                 <div className="flex gap-2.5">
-                    {[1,2,3,4,5,6].map(i => (
-                        <div key={i} className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.5)]" />
-                    ))}
-                 </div>
-              </div>
-
-              {/* ACTION: Enter Password (Trap) */}
-              <button 
-                 onClick={() => handleAction(false)}
-                 className="w-full py-5 bg-white/5 hover:bg-rose-600/10 border border-white/10 hover:border-rose-500/30 rounded-[2rem] text-[11px] font-black uppercase tracking-widest transition-all text-slate-400 hover:text-rose-500 group"
-              >
-                 <span className="group-hover:scale-105 inline-block transition-transform">Продолжить ввод данных</span>
-              </button>
-
-              {/* Look Around Toggle */}
-              <button 
-                onClick={() => setIsLookingRight(!isLookingRight)}
-                className={`py-4 px-8 rounded-full flex items-center gap-4 text-[11px] font-black uppercase tracking-widest transition-all border-2 ${isLookingRight ? 'bg-amber-500 border-amber-400 text-black shadow-2xl' : 'bg-transparent border-blue-500/20 text-blue-400'}`}
-              >
-                {isLookingRight ? <EyeOff size={18} /> : <Eye size={18} />}
-                {isLookingRight ? 'Вернуться к экрану' : 'Оглядеться по сторонам'}
-              </button>
-           </div>
+      {/* 3. ГЛАВНЫЙ ЭКРАН (Ноутбук / Логин) */}
+      <motion.div 
+        initial={{ y: 20, opacity: 0 }}
+        animate={{ 
+          y: 0, 
+          opacity: 1,
+          x: hasLookedAround ? '-22%' : '0%'
+        }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 w-full max-w-sm bg-[#1a1c25]/95 backdrop-blur-3xl border border-white/10 p-10 rounded-[3rem] shadow-[0_100px_200px_rgba(0,0,0,0.9)] ring-1 ring-white/5"
+      >
+        <div className="flex flex-col items-center text-center mb-10">
+          <div className="w-20 h-20 bg-indigo-600/20 rounded-[2rem] border border-indigo-400/20 flex items-center justify-center text-indigo-400 mb-6 shadow-inner">
+            <User size={40} />
+          </div>
+          <h2 className="text-xl font-black text-white uppercase tracking-widest">Corp_Portal_Access</h2>
+          <p className="text-slate-500 text-[10px] font-mono mt-2 uppercase tracking-tighter">Введите пароль администратора</p>
         </div>
 
-        {/* The Outside Environment (Behind the Player) */}
-        <div className="w-[80vw] h-full flex items-center justify-start p-16 bg-[#0a0a0c] relative overflow-hidden">
-            
-            {/* Environment Details */}
-            <div className="absolute inset-y-0 left-0 w-px bg-white/5" />
-            <div className="absolute top-20 left-20 text-[150px] font-black text-white/5 pointer-events-none select-none italic tracking-tighter uppercase transform rotate-12">CAFE_NODE</div>
+        <div className="space-y-6">
+          <div className="space-y-2">
+            <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Secure_Password</label>
+            <div className="relative group">
+              <input 
+                type="password" 
+                value="••••••••••••" 
+                readOnly
+                className="w-full bg-black/40 border border-white/5 text-indigo-400/60 px-5 py-4 rounded-2xl focus:outline-none font-mono text-lg tracking-[0.6em]"
+              />
+              <Lock size={16} className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-700" />
+            </div>
+          </div>
 
-            <motion.div 
-               animate={isLookingRight ? { opacity: 1, scale: 1, x: 0 } : { opacity: 0, scale: 0.9, x: 100 }}
-               className="relative z-10 flex items-center gap-12"
+          {/* Кнопки действий */}
+          <div className="pt-4 flex flex-col gap-3">
+            {/* Кнопка ПРОВАЛА - Ввести пароль */}
+            <button 
+              onClick={() => onChoice(failChoice?.id)}
+              className="group w-full bg-indigo-600 hover:bg-indigo-500 text-white font-black py-4 rounded-2xl transition-all shadow-xl shadow-indigo-900/40 text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 active:scale-95"
             >
-                {/* The Silhouette */}
-                <div className="relative group">
-                   <div className="absolute -inset-8 bg-rose-600/10 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity" />
-                   <div className="w-48 h-100 relative">
-                        <User size={180} className="text-white/10 blur-[1px] transform -translate-x-4" />
-                        <motion.div 
-                           animate={{ 
-                             opacity: [0.2, 0.6, 0.2],
-                             scale: [1, 1.1, 1] 
-                           }}
-                           transition={{ repeat: Infinity, duration: 1.5 }}
-                           className="absolute top-1/4 left-1/2 -translate-x-1/2 w-3 h-3 bg-rose-600 rounded-full shadow-[0_0_30px_rgba(225,29,72,0.8)]" 
-                        />
-                   </div>
-                </div>
+              <span>Авторизоваться</span>
+              <ChevronRight size={14} className="group-hover:translate-x-1 transition-transform" />
+            </button>
 
-                {/* Threat Response (Win Condition) */}
-                <div className="flex flex-col gap-6 max-w-xs">
-                   <div className="p-6 bg-rose-600 text-white rounded-[2rem] shadow-2xl border-2 border-rose-400">
-                      <h4 className="text-[12px] font-black uppercase tracking-widest mb-2 flex items-center gap-2">
-                         <ShieldAlert size={16} /> УГРОЗА ОБНАРУЖЕНА
-                      </h4>
-                      <p className="text-[10px] uppercase font-bold leading-relaxed opacity-90">
-                         Кто-то внимательно следит за вашими действиями и подглядывает пароль.
-                      </p>
-                   </div>
-
-                   <motion.button 
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => handleAction(true)}
-                      className="w-full py-6 bg-emerald-600 hover:bg-emerald-500 rounded-[2.5rem] flex items-center justify-center gap-4 text-white shadow-[0_20px_50px_rgba(16,185,129,0.3)] transition-all"
-                   >
-                      <Laptop size={24} />
-                      <div className="flex flex-col items-start leading-none uppercase">
-                         <span className="text-sm font-black tracking-widest">ЗАКРЫТЬ НОУТБУК</span>
-                         <span className="text-[9px] font-bold opacity-60 tracking-widest mt-1 italic">Безопасное завершение сессии</span>
-                      </div>
-                   </motion.button>
-                </div>
-            </motion.div>
-
-            {/* Visual Grain/Noise only on side view */}
-            <div className="absolute inset-0 noise-overlay opacity-5 pointer-events-none" />
+            {/* ДИНАМИЧЕСКАЯ КНОПКА ПОБЕДЫ ИЛИ ОСМОТРА */}
+            <AnimatePresence mode="wait">
+              {!hasLookedAround ? (
+                <motion.button 
+                  key="look"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setHasLookedAround(true)}
+                  className="w-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-black py-4 rounded-2xl transition-all text-[11px] uppercase tracking-widest flex items-center justify-center gap-3 active:scale-95"
+                >
+                  <Eye size={16} className="text-indigo-400" />
+                  <span>Оглянуться назад</span>
+                </motion.button>
+              ) : (
+                <motion.button 
+                  key="close"
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  onClick={() => onChoice(successChoice?.id)}
+                  className="w-full bg-rose-600 hover:bg-rose-500 border border-rose-400/40 text-white font-black py-4 rounded-2xl transition-all shadow-xl shadow-rose-900/40 text-[11px] uppercase tracking-widest flex items-center justify-center gap-3 active:scale-95"
+                >
+                  <ShieldCheck size={16} />
+                  <span>Закрыть ноутбук</span>
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+        
+        <div className="mt-8 pt-6 border-t border-white/5 text-center">
+            <span className="text-[8px] font-mono text-slate-700 uppercase tracking-[0.4em] italic leading-none">
+              Encryption_AES_256_Active
+            </span>
         </div>
       </motion.div>
 
-      {/* Cyber Decor */}
-      <div className="absolute bottom-8 right-8 text-[8px] font-mono text-slate-800 uppercase tracking-widest text-right leading-relaxed flex flex-col">
-         <span>SECTOR: COFFEE_HOUSE_3</span>
-         <span>PROTOCOL: VISUAL_SCAN_v4</span>
-         <span>OBJECTIVE: SECURE_AUTH</span>
-      </div>
     </div>
   );
 }

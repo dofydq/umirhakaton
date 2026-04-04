@@ -329,7 +329,8 @@ async def get_state(
             "choices": [
                 {
                     "id": choice.id,
-                    "text": choice.text
+                    "text": choice.text,
+                    "is_correct": choice.hp_delta >= 0 and choice.hacker_view_payload is None
                 }
                 for choice in shuffled_choices
             ]
