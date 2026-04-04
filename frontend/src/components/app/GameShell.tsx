@@ -10,6 +10,7 @@ import { useGameWebSocket } from "@/hooks/useGameWebSocket";
 import EmailClient from "@/components/game/EmailClient";
 import MessengerClient from "@/components/game/MessengerClient";
 import SystemSecClient from "@/components/game/SystemSecClient";
+import SystemAlert from "@/components/game/SystemAlert";
 import Desktop from "@/components/game/Desktop";
 import Dashboard from "@/components/game/Dashboard";
 import LevelSelector from "@/components/game/LevelSelector";
@@ -32,6 +33,9 @@ function GameEventRouter() {
     case "messenger":
       return <MessengerClient />;
     case "system_alert":
+      if (nextEvent.payload?.ui_type || nextEvent.payload?.is_configurator || nextEvent.payload?.config_options) {
+        return <SystemAlert />;
+      }
       return <SystemSecClient />;
     default:
       return <EmailClient />;

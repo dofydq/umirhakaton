@@ -3,6 +3,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '@/store/gameStore';
 import { Search, MoreVertical, Paperclip, Send, User, ShieldCheck, Mail, Phone, Clock } from 'lucide-react';
+import SmartDoorClient from '@/components/game/SmartDoorClient';
+import UrlInspectorClient from '@/components/game/UrlInspectorClient';
+import FileInspectorClient from '@/components/game/FileInspectorClient';
+import IncomingCallClient from '@/components/game/IncomingCallClient';
 
 // --- Types ---
 interface Contact {
@@ -239,22 +243,28 @@ export default function MessengerClient() {
         
         {/* Header */}
         <div className="h-16 px-6 border-b border-white/5 flex items-center justify-between bg-[#14161f] z-10">
-          <div className="flex items-center gap-4">
-             <button onClick={() => setActiveApp('desktop')} className="lg:hidden text-slate-300 hover:text-white mr-2">‹</button>
-             <div className="relative">
-                <div className={`w-10 h-10 rounded-full ${currentContact.avatarColor} flex items-center justify-center font-bold text-white shadow-md`}>
-                  {sender.charAt(0)}
-                </div>
-                <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-[#14161f]" />
-             </div>
-             <div>
-                <h3 className="font-bold text-sm leading-none flex items-center gap-2">
-                  {sender}
-                  {(currentContact as any).isIT && <ShieldCheck size={14} className="text-emerald-500" />}
-                </h3>
-                <span className="text-[11px] text-emerald-500/80 font-mono tracking-tighter uppercase mt-1 block">Активная сессия • зашифровано</span>
-             </div>
-          </div>
+           <div className="flex items-center gap-4">
+              <button 
+                onClick={() => setActiveApp('desktop')} 
+                className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-all mr-2"
+                title="Вернуться на рабочий стол"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <div className="relative">
+                 <div className={`w-10 h-10 rounded-full ${currentContact.avatarColor} flex items-center justify-center font-bold text-white shadow-md`}>
+                   {sender.charAt(0)}
+                 </div>
+                 <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-[#14161f]" />
+              </div>
+              <div>
+                 <h3 className="font-bold text-sm leading-none flex items-center gap-2 text-white">
+                   {sender}
+                   {(currentContact as any).isIT && <ShieldCheck size={14} className="text-emerald-500" />}
+                 </h3>
+                 <span className="text-[10px] text-emerald-500/80 font-mono tracking-tighter uppercase mt-1 block">Шифрование активно</span>
+              </div>
+           </div>
           <div className="flex items-center gap-3 text-slate-300">
              <button
                onClick={() => setActiveApp('desktop')}
@@ -313,22 +323,47 @@ export default function MessengerClient() {
               </motion.div>
             ) : (
               <>
-                {messengerHistory.map((h, i) => (
-                  <React.Fragment key={h.event_id}>
-                    <MessageHeader sender={h.payload.sender} avatarColor={MOCK_CONTACTS.find(c => c.name === h.payload.sender)?.avatarColor || 'bg-slate-700'} />
-                    <MessageBubble text={h.payload.body || h.payload.payload || ""} delay={0} />
-                    {!(h as any).is_background && h.choice_text && (
-                      <MessageBubble text={h.choice_text} isSystem delay={0.2} />
-                    )}
-                  </React.Fragment>
-                ))}
-
-                {nextEvent && nextEvent.event_type === 'messenger' && (
+                {payload?.ui_type === 'smart_door' ? (
+                  <div className="h-full min-h-[450px] border border-white/10 rounded-3xl overflow-hidden shadow-2xl bg-black/40">
+                    <SmartDoorClient 
+                      event={nextEvent} 
+                      onApply={(choiceId: string) => performAction(nextEvent!.id, choiceId)} 
+                    />
+                  </div>
+                ) : payload?.ui_type === 'url_inspector' ? (
+                  <div className="h-full min-h-[450px] border border-white/10 rounded-3xl overflow-hidden shadow-2xl bg-black/40">
+                    <UrlInspectorClient 
+                      event={nextEvent} 
+                      onApply={(choiceId: string) => performAction(nextEvent!.id, choiceId)} 
+                    />
+                  </div>
+                ) : payload?.ui_type === 'incoming_call' ? (
+                  <div className="h-full min-h-[450px] border border-white/10 rounded-3xl overflow-hidden shadow-2xl bg-black/80">
+                    <IncomingCallClient 
+                      event={nextEvent} 
+                      onApply={(choiceId: string) => performAction(nextEvent!.id, choiceId)} 
+                    />
+                  </div>
+                ) : (
                   <>
-                    {isTyping ? (
-                      <TypingIndicator key="typing" />
-                    ) : (
-                      <MessageBubble key="msg" text={body} delay={0} />
+                    {messengerHistory.map((h, i) => (
+                      <React.Fragment key={h.event_id}>
+                        <MessageHeader sender={h.payload.sender} avatarColor={MOCK_CONTACTS.find(c => c.name === h.payload.sender)?.avatarColor || 'bg-slate-700'} />
+                        <MessageBubble text={h.payload.body || h.payload.payload || ""} delay={0} />
+                        {!(h as any).is_background && h.choice_text && (
+                          <MessageBubble text={h.choice_text} isSystem delay={0.2} />
+                        )}
+                      </React.Fragment>
+                    ))}
+
+                    {nextEvent && nextEvent.event_type === 'messenger' && (
+                      <>
+                        {isTyping ? (
+                          <TypingIndicator key="typing" />
+                        ) : (
+                          <MessageBubble key="msg" text={body} delay={0} />
+                        )}
+                      </>
                     )}
                   </>
                 )}
@@ -342,7 +377,7 @@ export default function MessengerClient() {
         {/* Action / Input Area */}
         <div className="p-6 bg-[#14161f]">
            <AnimatePresence>
-             {showChoices && !showFeedback && (
+             {showChoices && !showFeedback && !payload?.ui_type && (
                <motion.div
                  initial={{ opacity: 0, y: 20 }}
                  animate={{ opacity: 1, y: 0 }}

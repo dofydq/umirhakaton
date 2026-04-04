@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '@/store/gameStore';
 import { Mail, Clock, Reply, AlertTriangle, ShieldCheck } from 'lucide-react';
+import FileInspectorClient from '@/components/game/FileInspectorClient';
+import UrlInspectorClient from '@/components/game/UrlInspectorClient';
+import EmailInspectorClient from '@/components/game/EmailInspectorClient';
 
 const Typewriter = ({ text, speed = 25, onComplete }: { text: string, speed?: number, onComplete?: () => void }) => {
   const [displayedText, setDisplayedText] = useState("");
@@ -47,9 +50,22 @@ const Typewriter = ({ text, speed = 25, onComplete }: { text: string, speed?: nu
 };
 
 export default function EmailClient() {
-  const { nextEvent, history, activeEventId, setActiveEventId, performAction, isLoading, setActiveApp, setHoveredUrl } = useGameStore();
+  const { 
+    nextEvent, 
+    history, 
+    activeEventId, 
+    setActiveEventId, 
+    performAction, 
+    isLoading, 
+    setActiveApp, 
+    setHoveredUrl,
+    showFeedback,
+    lastFeedback
+  } = useGameStore();
+
   const [isTypingDone, setIsTypingDone] = useState(false);
   const [showHeaders, setShowHeaders] = useState(false);
+  const [showCloseButton, setShowCloseButton] = useState(false);
   
   // Combine nextEvent and history for the inbox
   const emails: any[] = [];
@@ -71,10 +87,14 @@ export default function EmailClient() {
   });
 
   useEffect(() => {
-    if (emails.length > 0 && !activeEventId) {
+    // If there is a nextEvent that is an email, always prioritize it if not already selected
+    const currentEventEmail = emails.find(e => !e.is_history);
+    if (currentEventEmail && activeEventId !== currentEventEmail.id && !showFeedback) {
+      setActiveEventId(currentEventEmail.id);
+    } else if (emails.length > 0 && !activeEventId) {
       setActiveEventId(emails[0].id);
     }
-  }, [emails.length, activeEventId, setActiveEventId]);
+  }, [emails, activeEventId, setActiveEventId, showFeedback]);
 
   const activeEmail: any = emails.find(e => e.id === activeEventId) || null;
 
@@ -87,9 +107,6 @@ export default function EmailClient() {
   useEffect(() => {
     return () => setHoveredUrl(null);
   }, [setHoveredUrl]);
-
-  const { showFeedback, lastFeedback } = useGameStore();
-  const [showCloseButton, setShowCloseButton] = useState(false);
 
   useEffect(() => {
     if (showFeedback) {
@@ -295,6 +312,27 @@ export default function EmailClient() {
                       </motion.button>
                     )}
                   </motion.div>
+                ) : (activeEmail?.payload?.ui_type === 'file_inspector') ? (
+                  <div className="h-full min-h-[400px] border border-white/10 rounded-2xl overflow-hidden shadow-2xl bg-black/20">
+                    <FileInspectorClient 
+                      event={activeEmail} 
+                      onApply={(choiceId: string) => performAction(activeEmail.id, choiceId)} 
+                    />
+                  </div>
+                ) : (activeEmail?.payload?.ui_type === 'url_inspector') ? (
+                  <div className="h-full min-h-[400px] border border-white/10 rounded-2xl overflow-hidden shadow-2xl bg-black/20">
+                    <UrlInspectorClient 
+                      event={activeEmail} 
+                      onApply={(choiceId: string) => performAction(activeEmail.id, choiceId)} 
+                    />
+                  </div>
+                ) : activeEmail?.payload?.ui_type === 'email_inspector' ? (
+                  <div className="h-full min-h-[400px] border border-white/10 rounded-2xl overflow-hidden shadow-2xl bg-white">
+                    <EmailInspectorClient 
+                      event={activeEmail} 
+                      onApply={(choiceId: string) => performAction(activeEmail.id, choiceId)} 
+                    />
+                  </div>
                 ) : (
                   <div className="space-y-6">
                     <Typewriter 
@@ -343,7 +381,7 @@ export default function EmailClient() {
                      </motion.div>
                    )
                 ) : (
-                    isTypingDone && activeEmail.choices && (
+                    (isTypingDone || activeEmail.payload?.ui_type) && activeEmail.choices && !activeEmail.payload?.ui_type && (
                       <motion.div 
                         initial={{ y: 50, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}

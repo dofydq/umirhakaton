@@ -4,18 +4,52 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '@/store/gameStore';
 import FeedbackModal from '@/components/game/FeedbackModal';
 import SystemConfigClient from '@/components/game/SystemConfigClient';
+import UrlInspectorClient from '@/components/game/UrlInspectorClient';
+import FileInspectorClient from '@/components/game/FileInspectorClient';
+import SmartDoorClient from '@/components/game/SmartDoorClient';
+import NetworkMapClient from '@/components/game/NetworkMapClient';
+import CaptchaTrapClient from '@/components/game/CaptchaTrapClient';
+import PasswordBuilderClient from '@/components/game/PasswordBuilderClient';
+import AuthPushClient from '@/components/game/AuthPushClient';
+import WiFiScannerClient from '@/components/game/WiFiScannerClient';
+import QRInspectorClient from '@/components/game/QRInspectorClient';
+import CaptivePortalClient from '@/components/game/CaptivePortalClient';
+import PosTerminalClient from '@/components/game/PosTerminalClient';
+import ShoulderSurfingClient from '@/components/game/ShoulderSurfingClient';
+import LaptopTimerClient from '@/components/game/LaptopTimerClient';
+import JuiceJackingClient from '@/components/game/JuiceJackingClient';
+import ScarewareClient from '@/components/game/ScarewareClient';
 
 export default function SystemAlert() {
   const { nextEvent, performAction, isLoading, setActiveApp, showFeedback, lastFeedback } = useGameStore();
   const [visible, setVisible] = useState(false);
   const [showCloseButton, setShowCloseButton] = useState(false);
 
-  const payload = nextEvent?.payload ?? {};
+  let payload = nextEvent?.payload ?? {};
+  if (typeof payload === 'string') {
+    try { payload = JSON.parse(payload); } catch (e) { payload = {}; }
+  }
   const sender  = payload.sender  ?? 'Система';
   const subject = payload.subject ?? 'Системное уведомление';
   const body    = payload.body    ?? payload.payload ?? '';
   const choices = nextEvent?.choices ?? [];
-  const isConfigurator = payload.is_configurator === true;
+  const rawUiType = payload.ui_type || (payload.config_options ? 'toggles' : 'default');
+  const isConfigurator = payload.is_configurator === true || rawUiType === 'toggles';
+  
+  // Robust UI detection (fallback for generic os_alert)
+  const isUSB = rawUiType === 'juice_jacking' || (rawUiType === 'os_alert' && (subject.toLowerCase().includes('usb') || body.toLowerCase().includes('usb')));
+  const isQR = rawUiType === 'qr_inspector' || (rawUiType === 'os_alert' && (subject.toLowerCase().includes('qr') || body.toLowerCase().includes('qr')));
+  const isShoulder = rawUiType === 'shoulder_surfing' || (rawUiType === 'os_alert' && (subject.toLowerCase().includes('shoulder') || subject.toLowerCase().includes('глаз') || body.toLowerCase().includes('оглядеться')));
+  const isPos = rawUiType === 'pos_terminal' || (rawUiType === 'os_alert' && (subject.toLowerCase().includes('terminal') || subject.toLowerCase().includes('терминал') || body.toLowerCase().includes('скиммер')));
+  const isLaptop = rawUiType === 'laptop_timer' || (rawUiType === 'os_alert' && (subject.toLowerCase().includes('laptop') || subject.toLowerCase().includes('ноутбук') || body.toLowerCase().includes('заблокируйте')));
+  const isScare = rawUiType === 'scareware' || (rawUiType === 'os_alert' && (subject.toLowerCase().includes('penalty') || subject.toLowerCase().includes('штраф') || subject.toLowerCase().includes('мвд')));
+
+  const uiType = isUSB ? 'juice_jacking' : 
+                 isQR ? 'qr_inspector' :
+                 isShoulder ? 'shoulder_surfing' :
+                 isPos ? 'pos_terminal' :
+                 isLaptop ? 'laptop_timer' :
+                 isScare ? 'scareware' : rawUiType;
 
   // Entrance delay
   useEffect(() => {
@@ -75,47 +109,130 @@ export default function SystemAlert() {
               
               {/* Title bar (macOS Style) */}
               <div className="shrink-0 flex items-center gap-2 px-4 py-3 bg-[#252528] border-b border-white/10">
-                <div className="flex gap-1.5">
-                  <div className="w-3" /> {/* fake dot spacer */}
-                </div>
+                <button 
+                  onClick={() => setActiveApp('desktop')}
+                  className="w-6 h-6 rounded-md bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-all mr-2"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
                 <div className="flex-1 text-center">
                   <span className="text-slate-400 text-[11px] font-medium font-mono">
                     {isConfigurator ? 'Settings' : sender}
                   </span>
                 </div>
-                <div className="w-4" /> 
+                <button 
+                  onClick={() => setActiveApp('desktop')}
+                  className="w-4 h-4 text-slate-600 hover:text-rose-400 transition-colors"
+                >
+                  ✕
+                </button> 
               </div>
 
               {/* Main Window Content */}
               <div className="flex-1 overflow-hidden">
-                {isConfigurator && !showFeedback ? (
+                {(uiType === 'toggles' || isConfigurator || payload.config_options) && !showFeedback ? (
                   <SystemConfigClient 
                     event={nextEvent} 
                     onApply={(choiceId) => performAction(nextEvent.id, choiceId)} 
                   />
+                ) : uiType === 'url_inspector' && !showFeedback ? (
+                  <UrlInspectorClient 
+                    event={nextEvent} 
+                    onApply={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'file_inspector' && !showFeedback ? (
+                  <FileInspectorClient 
+                    event={nextEvent} 
+                    onApply={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'smart_door' && !showFeedback ? (
+                  <SmartDoorClient 
+                    event={nextEvent} 
+                    onApply={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'network_map' && !showFeedback ? (
+                  <NetworkMapClient 
+                    event={nextEvent} 
+                    onApply={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'captcha_trap' && !showFeedback ? (
+                  <CaptchaTrapClient 
+                    event={nextEvent} 
+                    onApply={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'password_builder' && !showFeedback ? (
+                  <PasswordBuilderClient 
+                    event={nextEvent} 
+                    onApply={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'auth_push' && !showFeedback ? (
+                  <AuthPushClient 
+                    event={nextEvent} 
+                    onApply={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'wifi_scanner' && !showFeedback ? (
+                  <WiFiScannerClient 
+                    event={nextEvent} 
+                    onChoice={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'qr_inspector' && !showFeedback ? (
+                  <QRInspectorClient 
+                    event={nextEvent} 
+                    onChoice={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'captive_portal' && !showFeedback ? (
+                  <CaptivePortalClient 
+                    event={nextEvent} 
+                    onChoice={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'juice_jacking' && !showFeedback ? (
+                  <JuiceJackingClient 
+                    event={nextEvent} 
+                    onChoice={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'pos_terminal' && !showFeedback ? (
+                  <PosTerminalClient 
+                    event={nextEvent} 
+                    onChoice={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'shoulder_surfing' && !showFeedback ? (
+                  <ShoulderSurfingClient 
+                    event={nextEvent} 
+                    onChoice={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'laptop_timer' && !showFeedback ? (
+                  <LaptopTimerClient 
+                    event={nextEvent} 
+                    onChoice={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'scareware' && !showFeedback ? (
+                  <ScarewareClient 
+                    event={nextEvent} 
+                    onChoice={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
                 ) : (
-                  <div className="flex flex-col h-full">
+                  <div className="flex flex-col h-full max-h-[60vh] overflow-y-auto custom-scrollbar">
                     {/* Alert icon + subject */}
-                    <div className="px-6 pt-8 pb-4 flex gap-4 items-start">
-                      <div className={`shrink-0 w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-lg ${
+                    <div className="px-5 pt-5 pb-3 flex gap-3 items-start">
+                      <div className={`shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-2xl shadow-lg ${
                         isSecurity ? 'bg-amber-500/15 border border-amber-500/30' : 'bg-blue-500/15 border border-blue-500/30'
                       }`}>
                         {isSecurity ? '⚠️' : '🔔'}
                       </div>
                       <div>
-                        <h3 className="text-white font-bold text-lg leading-tight">{subject}</h3>
-                        <p className="text-slate-400 text-[11px] font-mono mt-1 uppercase tracking-widest">
+                        <h3 className="text-white font-bold text-base leading-snug">{subject}</h3>
+                        <p className="text-slate-400 text-[9px] font-mono mt-0.5 uppercase tracking-widest">
                           {sender.toUpperCase()}
                         </p>
                       </div>
                     </div>
 
                     {/* Body */}
-                    <div className="px-6 pb-5 flex-1">
-                      <div className="bg-white/5 border border-white/8 rounded-2xl p-6 font-mono text-sm text-slate-300 leading-relaxed min-h-[140px] shadow-inner">
+                    <div className="px-5 pb-3 flex-1">
+                      <div className="bg-white/5 border border-white/8 rounded-xl p-4 font-mono text-[12px] text-slate-300 leading-normal min-h-[100px] shadow-inner">
                         {showFeedback ? (
                           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                             <span className="text-blue-400 block mb-2 uppercase text-[11px] tracking-widest font-bold">// АНАЛИЗ_СИМУЛЯЦИИ</span>
+                             <span className="text-blue-400 block mb-1 uppercase text-[10px] tracking-widest font-bold">// КИБЕР_АНАЛИЗ_ЗАВЕРШЕН</span>
                              <p className="text-slate-200">{lastFeedback}</p>
                           </motion.div>
                         ) : body}

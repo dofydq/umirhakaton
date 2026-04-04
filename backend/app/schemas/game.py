@@ -6,6 +6,8 @@ from pydantic import BaseModel, ConfigDict
 class EventChoiceResponse(BaseModel):
     id: uuid.UUID
     text: str
+    hp_delta: Optional[int] = None
+    rep_delta: Optional[int] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -52,6 +54,8 @@ class GameActionOut(BaseModel):
     hp_delta: int
     rep_delta: int
     feedback_text: str
+    attack_theory: Optional[str] = None
+    prevention_rule: Optional[str] = None
     hacker_view_payload: Optional[Dict[str, Any]]
     level_status: str
     is_correct: bool

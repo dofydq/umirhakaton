@@ -68,6 +68,8 @@ export interface GameState {
   isHackerMode: boolean;           // Terminal "Hacker View" overlay
   hackerPayload: HackerPayload | null;
   lastFeedback: string | null;
+  lastAttackTheory: string | null;
+  lastPreventionRule: string | null;
   isLastActionCorrect: boolean;
   showFeedback: boolean;
   isAuthRequired: boolean;
@@ -139,6 +141,8 @@ export const useGameStore = create<GameState>((set, get) => ({
   isShaking: false,
   isGlowing: false,
   hoveredUrl: null,
+  lastAttackTheory: null,
+  lastPreventionRule: null,
   levelStatus: null,
   levels: [],
   history: [],
@@ -291,7 +295,9 @@ export const useGameStore = create<GameState>((set, get) => ({
               isShaking: false,
               isHackerMode: true,
               hackerPayload: result.hacker_view_payload || { terminal: result.feedback_text || "SYSTEM COMPROMISED." },
-              lastFeedback: result.feedback_text ?? null, // Stored for terminal use
+              lastFeedback: result.feedback_text ?? null,
+              lastAttackTheory: result.attack_theory ?? null,
+              lastPreventionRule: result.prevention_rule ?? null,
             });
           }, 1000);
           return; // Skip standard flow
@@ -317,8 +323,12 @@ export const useGameStore = create<GameState>((set, get) => ({
             currentHackEffect: null,
             isShaking: false,
             lastFeedback: result.feedback_text ?? null,
+            lastAttackTheory: result.attack_theory ?? null,
+            lastPreventionRule: result.prevention_rule ?? null,
             showFeedback: true,
+            isHackerMode: false,
             isGameOver: newHp <= 0,
+            isLoading: false,
           });
           if (newHp > 0) await get().fetchCurrentLevel(true);
         }, 3500);
@@ -329,6 +339,8 @@ export const useGameStore = create<GameState>((set, get) => ({
           hp: newHp,
           reputation: newRep,
           lastFeedback: result.feedback_text ?? null,
+          lastAttackTheory: result.attack_theory ?? null,
+          lastPreventionRule: result.prevention_rule ?? null,
           isLastActionCorrect: true,
           showFeedback: true,
           isLoading: false,
@@ -347,25 +359,41 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   // ---- Restart level ----
   restartLevel: async () => {
-    clearAccessToken();
-    set({
-      hp: 100,
-      reputation: 0,
-      levelId: null,
-      backgroundKey: 'office',
-      levelSelected: false,
-      nextEvent: null,
-      isGameOver: false,
-      isHackerMode: false,
-      hackerPayload: null,
-      lastFeedback: null,
-      showFeedback: false,
-      hasFetched: false,
-      activeApp: 'desktop',
-      activeEventId: null,
-      history: [],
-      isLoading: false,
-    });
+    set({ isLoading: true });
+    const { levelId } = get();
+    
+    try {
+      if (levelId) {
+        // Backend reset for specific level
+        await apiClient(`/api/v1/game/${levelId}/restart`, { method: 'POST' });
+      }
+      
+      // Reset local state
+      set({
+        hp: 100,
+        reputation: 0,
+        levelId: null,
+        backgroundKey: 'office',
+        levelSelected: false,
+        nextEvent: null,
+        isGameOver: false,
+        isHackerMode: false,
+        hackerPayload: null,
+        lastFeedback: null,
+        showFeedback: false,
+        hasFetched: false,
+        activeApp: 'desktop',
+        activeEventId: null,
+        history: [],
+        isLoading: false,
+      });
+
+      // Refresh to get fresh state from server
+      await get().fetchCurrentLevel(true);
+    } catch (e) {
+      console.error('[gameStore] restartLevel error', e);
+      set({ isLoading: false });
+    }
   },
 
   setAuthRequired: (isAuthRequired) => set({ isAuthRequired }),

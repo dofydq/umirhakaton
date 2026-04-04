@@ -1,8 +1,9 @@
 import uuid
 import random
+from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, text
 from sqlalchemy.orm import selectinload, attributes
 from sqlalchemy.orm.attributes import flag_modified
 from typing import Optional
@@ -85,6 +86,12 @@ async def start_level(
     )
     progress = result.scalar_one_or_none()
 
+    # 0. Ensure no other levels are "in_progress" for this user
+    await db.execute(
+        text("UPDATE user_progress SET status = 'failed' WHERE user_id = :u_id AND status = 'in_progress' AND level_id != :l_id"),
+        {"u_id": user_id, "l_id": level_id}
+    )
+
     if not progress:
         progress = UserProgress(
             user_id=user_id,
@@ -110,10 +117,6 @@ async def start_level(
     
     if not session_events:
         raise HTTPException(status_code=400, detail="This level has no events")
-
-    if not progress:
-        progress = UserProgress(user_id=user_id, level_id=level_id)
-        db.add(progress)
 
     progress.current_hp = level.base_hp
     progress.current_rep = level.base_rep
@@ -191,11 +194,11 @@ async def get_state(
         result = await db.execute(
             select(UserProgress)
             .where(UserProgress.user_id == user_id)
-            .order_by(UserProgress.id.desc()) # Fallback sorting
+            .order_by(UserProgress.id.desc())
         )
         progress = result.scalars().first()
     
-    # 2. If no progress, start Level 1
+    # 3. If no progress, start Level 1
     if not progress:
         level_res = await db.execute(select(Level).where(Level.order_index == 1))
         level = level_res.scalars().first()
@@ -213,13 +216,9 @@ async def get_state(
         db.add(progress)
         await db.commit()
     
-    # 3. Handle completed/failed levels: if latest is completed, we don't start a new one automatically
-    # but we still return its info so the frontend can celebrate.
-    
     # 4. Find next event in session sequence (only if in_progress)
     next_event_obj = None
     if progress.status == "in_progress":
-        # Force fresh read of session_events if needed
         s_events = progress.session_events or []
         c_events = progress.completed_events or []
         
@@ -292,7 +291,6 @@ async def get_state(
         ]
 
     # 5. Fetch history (UserAnalytics Joined with Event and Choice)
-    # Filter by user and level_id via event join
     analytics_res = await db.execute(
         select(UserAnalytics)
         .options(selectinload(UserAnalytics.event), selectinload(UserAnalytics.choice))
@@ -354,13 +352,16 @@ async def perform_action(
     if not choice:
         raise HTTPException(status_code=404, detail="Invalid choice or event")
 
-    if action_data.event_id in progress.completed_events:
+    # Use the UUID version for all state checks
+    ev_uuid = uuid.UUID(action_data.event_id) if isinstance(action_data.event_id, str) else action_data.event_id
+
+    if ev_uuid in progress.completed_events:
         raise HTTPException(status_code=400, detail="Event already completed")
 
-    # Mark event as completed (ensuring it's in the list once)
+    # Mark event as completed (ensuring it's as UUID)
     current_list = list(progress.completed_events or [])
-    if action_data.event_id not in current_list:
-        current_list.append(action_data.event_id)
+    if ev_uuid not in current_list:
+        current_list.append(ev_uuid)
     
     progress.completed_events = current_list
     flag_modified(progress, "completed_events")
@@ -403,6 +404,8 @@ async def perform_action(
         "hp_delta": choice.hp_delta,
         "rep_delta": choice.rep_delta,
         "feedback_text": choice.feedback_text,
+        "attack_theory": choice.attack_theory,
+        "prevention_rule": choice.prevention_rule,
         "hacker_view_payload": choice.hacker_view_payload,
         "level_status": progress.status,
         "is_correct": choice.hp_delta >= 0 and choice.hacker_view_payload is None

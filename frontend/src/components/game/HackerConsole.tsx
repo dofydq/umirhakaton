@@ -46,22 +46,24 @@ const LogLine = ({ line, delay }: { line: string; delay: number }) => {
 const L1_ID = '11111111-1111-1111-1111-111111111111';
 
 export default function HackerConsole() {
-  const { hackerPayload, isHackerMode, setHackerMode, closeFeedback, levelId, fetchCurrentLevel, hp } = useGameStore();
+  const { hackerPayload, isHackerMode, setHackerMode, closeFeedback, levelId, fetchCurrentLevel, hp, lastAttackTheory, lastPreventionRule } = useGameStore();
   const containerRef = useRef<HTMLDivElement>(null);
   const [showFixButton, setShowFixButton] = React.useState(false);
 
   const rawLines: string[] = hackerPayload?.terminal
     ? hackerPayload.terminal.split('\n').filter(Boolean)
-    : ['[INFO] Accessing target system...', '[SUCCESS] Payload injected.'];
+    : ['[ERR] СИСТЕМА СКОМПРОМЕТИРОВАНА.'];
 
   // Pad with atmosphere lines
   const lines = [
     '[ИНФО] Установка зашифрованного туннеля...',
     '[ИНФО] Обход правил брандмауэра...',
     ...rawLines,
+    lastAttackTheory ? `[ИНФО] АНАЛИЗ УГРОЗЫ: ${lastAttackTheory}` : null,
+    lastPreventionRule ? `[УСПЕХ] ПРАВИЛО ЗАЩИТЫ: ${lastPreventionRule}` : null,
     '[ИНФО] Эксфильтрация данных...',
     '[ВНИМАНИЕ] Сработала IDS — подавление...',
-  ];
+  ].filter(Boolean) as string[];
 
   useEffect(() => {
     const el = containerRef.current;

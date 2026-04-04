@@ -87,6 +87,25 @@
     100% { transform: translate(5%,0) }
   }
 
+  /* Fade and Zoom animations for Game Popups */
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes zoom-in {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.3s ease-out forwards;
+  }
+
+  .animate-zoom-in {
+    animation: zoom-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
   .noise-overlay {
     background-image: url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_Static_Noise_Grains.png');
     background-repeat: repeat;

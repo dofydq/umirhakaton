@@ -64,6 +64,8 @@ class EventChoice(Base):
     hp_delta: Mapped[int] = mapped_column(Integer)
     rep_delta: Mapped[int] = mapped_column(Integer)
     feedback_text: Mapped[str] = mapped_column(String)
+    attack_theory: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    prevention_rule: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     hacker_view_payload: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
 
     # Relationships

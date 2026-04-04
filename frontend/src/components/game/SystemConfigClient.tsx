@@ -48,10 +48,28 @@ const OPTION_META: Record<string, { label: string; desc: string; defaultOn: bool
     correctOn: false,
   },
   'AutoUpdate': {
-    label: 'Автообновление прошивки (ночью)',
+    label: 'Автообновление прошивки',
     desc: 'Установка патчей безопасности',
     defaultOn: false,
     correctOn: true,
+  },
+  'Camera': {
+    label: 'Доступ к камере/вспышке',
+    desc: 'Требуется фонарику для работы вспышки',
+    defaultOn: false,
+    correctOn: true,
+  },
+  'GPS': {
+    label: 'Геолокация (GPS)',
+    desc: 'Якобы для автонастройки часового пояса',
+    defaultOn: false,
+    correctOn: false,
+  },
+  'SMS': {
+    label: 'Доступ к СМС-сообщениям',
+    desc: 'Для получения "персональных скидок"',
+    defaultOn: false,
+    correctOn: false,
   },
 };
 
@@ -87,40 +105,40 @@ export default function SystemConfigClient({ event, onApply }: SystemConfigClien
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="px-4 py-3 flex items-center gap-3 border-b border-white/5">
-        <div className="w-9 h-9 rounded-xl bg-teal-500/20 flex items-center justify-center text-teal-400 shrink-0">
-          <SmartphoneNfc size={18} />
-        </div>
-        <div>
-          <h2 className="text-white font-semibold text-sm leading-tight">Настройка SmartClean</h2>
-          <p className="text-slate-400 text-[10px] uppercase tracking-wider font-mono">Настройка нового Робота-пылесоса</p>
-        </div>
+      <div className="px-3 py-2 flex items-center gap-2 border-b border-white/5">
+         <div className="w-8 h-8 rounded-lg bg-teal-500/20 flex items-center justify-center text-teal-400 shrink-0">
+           <SmartphoneNfc size={16} />
+         </div>
+         <div>
+           <h2 className="text-white font-semibold text-xs leading-none">Настройка SmartClean</h2>
+           <p className="text-slate-400 text-[8px] uppercase tracking-wider font-mono mt-1">Настройка нового устройства</p>
+         </div>
       </div>
 
       {/* Description */}
-      <div className="px-4 py-2 bg-amber-500/10 border-b border-amber-500/20">
-        <p className="text-[11px] text-amber-300 leading-snug">
-          Приложение запрашивает следующие права доступа. Включите нужные и отключите лишние.
+      <div className="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/20">
+        <p className="text-[10px] text-amber-300 leading-tight">
+          Приложение запрашивает права. Выберите безопасную конфигурацию.
         </p>
       </div>
 
       {/* Scrollable toggles */}
-      <div className="flex-1 overflow-y-auto max-h-[38vh] scrollbar-thin scrollbar-thumb-slate-600 scrollbar-track-transparent p-3 space-y-1">
-        <div className="bg-[#1c1c1e]/60 border border-white/5 rounded-2xl overflow-hidden">
+      <div className="flex-1 overflow-y-auto max-h-[40vh] scrollbar-thin scrollbar-thumb-slate-600 scrollbar-track-transparent p-2 space-y-1">
+        <div className="bg-[#1c1c1e]/60 border border-white/5 rounded-xl overflow-hidden">
           {options.map((opt: string, index: number) => {
             const meta = OPTION_META[opt];
             return (
               <div
                 key={opt}
-                className={`flex items-center justify-between px-4 py-3 gap-4 ${
+                className={`flex items-center justify-between px-3 py-2.5 gap-3 ${
                   index !== options.length - 1 ? 'border-b border-white/5' : ''
                 }`}
               >
                 <div className="flex flex-col flex-1 min-w-0">
-                  <span className="text-slate-200 text-sm font-medium leading-tight truncate">
+                  <span className="text-slate-200 text-xs font-medium leading-tight truncate">
                     {meta?.label ?? opt}
                   </span>
-                  <span className="text-[10px] text-slate-500 font-mono mt-0.5 truncate">
+                  <span className="text-[9px] text-slate-500 font-mono mt-0.5 truncate">
                     {meta?.desc ?? (toggles[opt] ? 'ACTIVE' : 'INACTIVE')}
                   </span>
                 </div>
@@ -132,11 +150,11 @@ export default function SystemConfigClient({ event, onApply }: SystemConfigClien
       </div>
 
       {/* Hint */}
-      <div className="px-3 py-2">
-        <div className="flex gap-2 p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl">
-          <ShieldCheck size={14} className="text-blue-400 shrink-0 mt-0.5" />
-          <p className="text-[10px] text-slate-300 leading-relaxed">
-            Умные устройства часто запрашивают лишние права. Проверьте каждый пункт.
+      <div className="px-2 py-1.5">
+        <div className="flex gap-2 p-2 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+          <ShieldCheck size={12} className="text-blue-400 shrink-0 mt-0.5" />
+          <p className="text-[9px] text-slate-400 leading-tight">
+            Устройства часто запрашивают лишнее. Будьте внимательны.
           </p>
         </div>
       </div>

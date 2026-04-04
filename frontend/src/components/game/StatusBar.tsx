@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useGameStore } from '@/store/gameStore';
-import { Shield, Star, MapPin, Clock, LogOut, Lock, TriangleAlert, Wifi } from 'lucide-react';
+import { Shield, Star, MapPin, Clock, LogOut, Lock, TriangleAlert, Wifi, Home, Monitor } from 'lucide-react';
 
 export default function StatusBar() {
-  const { hp, reputation, logout, backgroundKey } = useGameStore();
+  const { hp, reputation, logout, backgroundKey, setActiveApp } = useGameStore();
   const [localTime, setLocalTime] = useState('');
 
   useEffect(() => {
@@ -94,6 +94,17 @@ export default function StatusBar() {
             <Star className="w-3 h-3 text-emerald-400" />
           </div>
         </div>
+
+        <div className="h-4 w-px bg-white/10 mx-1" />
+        
+        {/* DESKTOP BUTTON */}
+        <button 
+          onClick={() => setActiveApp('desktop')}
+          className="flex items-center gap-2 px-3 py-1.5 hover:bg-blue-500/10 rounded-lg text-slate-300 hover:text-blue-400 transition-all group border border-transparent hover:border-blue-500/20"
+        >
+          <Monitor size={14} className="group-hover:scale-110 transition-transform" />
+          <span className="text-[11px] font-bold uppercase tracking-widest">Рабочий стол</span>
+        </button>
 
         <div className="h-4 w-px bg-white/10 mx-1" />
 

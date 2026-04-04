@@ -1,4 +1,5 @@
-import React from 'react';
+'use client';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Mail, 
@@ -29,6 +30,17 @@ const MAIN_APPS = [
 
 export default function Desktop() {
   const { setActiveApp, nextEvent } = useGameStore();
+  const [time, setTime] = useState<string>('');
+
+  useEffect(() => {
+    // Set time only on client mount to avoid hydration mismatch
+    const updateTime = () => {
+      setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleLaunch = (appId: string) => {
     playSfx('notification');
@@ -101,7 +113,7 @@ export default function Desktop() {
           <div className="flex items-center gap-3 pl-4 border-l border-white/20">
              <Clock size={16} className="text-slate-400" />
              <span className="text-sm font-mono font-bold text-slate-200">
-               {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+               {time || '--:--'}
              </span>
           </div>
         </div>
