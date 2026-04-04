@@ -49,11 +49,14 @@ class LevelStateResponse(BaseModel):
 class GameActionIn(BaseModel):
     event_id: uuid.UUID
     choice_id: uuid.UUID
+    selected_options: Optional[List[str]] = None
+    disconnected_devices: Optional[List[str]] = None
 
 class GameActionOut(BaseModel):
     hp_delta: int
     rep_delta: int
     feedback_text: str
+    attack_label: Optional[str] = None
     attack_theory: Optional[str] = None
     prevention_rule: Optional[str] = None
     hacker_view_payload: Optional[Dict[str, Any]]

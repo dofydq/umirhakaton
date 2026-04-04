@@ -133,7 +133,7 @@ export default function SystemAlert() {
                 {(uiType === 'toggles' || isConfigurator || payload.config_options) && !showFeedback ? (
                   <SystemConfigClient 
                     event={nextEvent} 
-                    onApply={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                    onApply={(choiceId, extra) => performAction(nextEvent.id, choiceId, extra)} 
                   />
                 ) : uiType === 'url_inspector' && !showFeedback ? (
                   <UrlInspectorClient 
@@ -153,7 +153,7 @@ export default function SystemAlert() {
                 ) : uiType === 'network_map' && !showFeedback ? (
                   <NetworkMapClient 
                     event={nextEvent} 
-                    onApply={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                    onApply={(choiceId, extra) => performAction(nextEvent.id, choiceId, extra)} 
                   />
                 ) : uiType === 'captcha_trap' && !showFeedback ? (
                   <CaptchaTrapClient 

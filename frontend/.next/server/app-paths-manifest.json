@@ -1,4 +1,3 @@
 {
-  "/_not-found/page": "app/_not-found/page.js",
-  "/(app)/app/desktop/page": "app/(app)/app/desktop/page.js"
+  "/app/desktop/page": "app/app/desktop/page.js"
 }

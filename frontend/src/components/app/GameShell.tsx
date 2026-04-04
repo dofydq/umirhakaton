@@ -18,6 +18,7 @@ import LevelComplete from "@/components/game/LevelComplete";
 import BrowserClient from "@/components/game/BrowserClient";
 import NotepadClient from "@/components/game/NotepadClient";
 import CalculatorClient from "@/components/game/CalculatorClient";
+import RecycleBinClient from "@/components/game/RecycleBinClient";
 import { clearAccessToken, getAccessToken } from "@/lib/auth";
 
 function GameEventRouter() {
@@ -191,10 +192,22 @@ export default function GameShell() {
     if (activeApp === "browser" || activeApp === "knowledge") return <BrowserClient />;
     if (activeApp === "notepad") return <NotepadClient />;
     if (activeApp === "calculator") return <CalculatorClient />;
+    if (activeApp === "recycle") return <RecycleBinClient />;
     if (activeApp === "levels") return <LevelSelector />;
     if (activeApp === "mail") return <EmailClient />;
     if (activeApp === "messenger") return <MessengerClient />;
-    if (activeApp === "system") return <SystemSecClient />;
+    if (activeApp === "system") {
+      if (
+        nextEvent?.event_type === "system_alert" &&
+        (nextEvent.payload?.ui_type ||
+          nextEvent.payload?.is_configurator ||
+          nextEvent.payload?.config_options)
+      ) {
+        return <SystemAlert />;
+      }
+
+      return <SystemSecClient />;
+    }
 
     if (activeApp === "game") {
       if (!levelSelected) return <Desktop />;

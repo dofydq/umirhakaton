@@ -1,10 +1,11 @@
 'use client';
+
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Mail, 
-  Trash2, 
-  ShieldAlert, 
+import {
+  Mail,
+  Trash2,
+  ShieldAlert,
   ExternalLink,
   ChevronDown,
   ChevronUp,
@@ -12,7 +13,6 @@ import {
   Clock,
   ArrowLeft,
   XCircle,
-  CheckCircle2
 } from 'lucide-react';
 
 interface Props {
@@ -23,171 +23,207 @@ interface Props {
 export default function EmailInspectorClient({ event, onApply }: Props) {
   const [showRealEmail, setShowRealEmail] = useState(false);
   const payload = event?.payload ?? {};
-  const choices = event?.choices ?? [];
+  const choices = Array.isArray(event?.choices) ? event.choices : [];
 
-  const displaySender = payload.sender ?? "Служба поддержки Стриминга";
-  const realEmail = payload.real_email ?? "no-reply@billing-kino-update.xyz";
-  const subject = payload.subject ?? "Важное уведомление об оплате";
-  const body = payload.body ?? "Ваша подписка истекает сегодня. Пожалуйста, обновите ваши платежные данные, чтобы не потерять доступ к сервису.";
+  const displaySender = payload.sender ?? 'Служба поддержки стриминга';
+  const realEmail = payload.real_email ?? 'no-reply@billing-kino-update.xyz';
+  const subject = payload.subject ?? 'Важное уведомление об оплате';
+  const body =
+    payload.body ??
+    'Ваша подписка истекает сегодня. Пожалуйста, обновите платежные данные, чтобы не потерять доступ к сервису.';
 
   const handleAction = (isSpam: boolean) => {
-    const correctChoice = choices.find((c: any) => c.hp_delta >= 0);
-    const wrongChoice = choices.find((c: any) => c.hp_delta < 0);
-    
-    // Win if "Spam" is pressed (assuming spam is the safe choice here)
-    onApply(isSpam ? correctChoice?.id : wrongChoice?.id);
+    const correctChoice =
+      choices.find((choice: any) =>
+        String(choice?.text ?? '').toLowerCase().includes('спам')
+      ) ?? choices[0];
+
+    const wrongChoice =
+      choices.find((choice: any) => {
+        const text = String(choice?.text ?? '').toLowerCase();
+        return text.includes('оплат') || text.includes('платеж');
+      }) ?? choices[1];
+
+    const choiceId = isSpam ? correctChoice?.id : wrongChoice?.id;
+    if (!choiceId) {
+      return;
+    }
+
+    onApply(choiceId);
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#f8fafc] text-slate-800 font-sans shadow-2xl rounded-3xl overflow-hidden border border-white">
-      {/* Gmail-style Header */}
-      <div className="bg-white px-1 py-1.5 border-b border-slate-100 flex items-center justify-between sticky top-0 z-20">
-         <div className="flex items-center gap-1">
-            <button className="p-2 hover:bg-slate-50 rounded-full text-slate-500 transition-all"><ArrowLeft size={18} /></button>
-            <div className="flex gap-0.5">
-               <button className="p-2 hover:bg-slate-50 rounded-full text-slate-500 transition-all hover:text-rose-500"><Trash2 size={18} /></button>
-               <button className="p-2 hover:bg-slate-50 rounded-full text-slate-500 transition-all hover:text-amber-600"><AlertOctagon size={18} /></button>
-               <button className="p-2 hover:bg-slate-50 rounded-full text-slate-500 transition-all"><Mail size={18} /></button>
-            </div>
-         </div>
-         <div className="text-[9px] text-slate-400 font-bold uppercase tracking-widest bg-slate-50 px-3 py-1 rounded-full border border-slate-100 mr-2">
-            Inbox / <span className="text-slate-800">Netflix_Billing</span>
-         </div>
+    <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-white bg-[#f8fafc] font-sans text-slate-800 shadow-2xl">
+      <div className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-100 bg-white px-1 py-1.5">
+        <div className="flex items-center gap-1">
+          <button className="rounded-full p-2 text-slate-500 transition-all hover:bg-slate-50">
+            <ArrowLeft size={18} />
+          </button>
+          <div className="flex gap-0.5">
+            <button className="rounded-full p-2 text-slate-500 transition-all hover:bg-slate-50 hover:text-rose-500">
+              <Trash2 size={18} />
+            </button>
+            <button className="rounded-full p-2 text-slate-500 transition-all hover:bg-slate-50 hover:text-amber-600">
+              <AlertOctagon size={18} />
+            </button>
+            <button className="rounded-full p-2 text-slate-500 transition-all hover:bg-slate-50">
+              <Mail size={18} />
+            </button>
+          </div>
+        </div>
+        <div className="mr-2 rounded-full border border-slate-100 bg-slate-50 px-3 py-1 text-[9px] font-bold uppercase tracking-widest text-slate-400">
+          Inbox / <span className="text-slate-800">Netflix_Billing</span>
+        </div>
       </div>
 
-      {/* Email Subject Line */}
-      <div className="px-4 pt-4 pb-2 bg-white">
-        <div className="flex items-start justify-between mb-2">
-          <h1 className="text-lg font-semibold text-slate-900 leading-tight">{subject}</h1>
-          <div className="flex gap-1 shrink-0">
-            <span className="px-2 py-0.5 bg-blue-50 text-blue-600 text-[8px] font-bold rounded uppercase tracking-wider">Inbox</span>
+      <div className="bg-white px-4 pb-2 pt-4">
+        <div className="mb-2 flex items-start justify-between">
+          <h1 className="text-lg font-semibold leading-tight text-slate-900">
+            {subject}
+          </h1>
+          <div className="flex shrink-0 gap-1">
+            <span className="rounded bg-blue-50 px-2 py-0.5 text-[8px] font-bold uppercase tracking-wider text-blue-600">
+              Inbox
+            </span>
           </div>
         </div>
 
-        {/* Sender Info - INTERACTIVE PART */}
-        <div className="flex items-center gap-3 py-2 group">
-          <div className="w-9 h-9 bg-rose-100 rounded-full flex items-center justify-center text-rose-600 font-black text-lg shrink-0">
-             {displaySender.charAt(0)}
+        <div className="group flex items-center gap-3 py-2">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-100 text-lg font-black text-rose-600">
+            {displaySender.charAt(0)}
           </div>
-          <div className="flex-1 min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <span className="font-bold text-slate-900">{displaySender}</span>
-              <span className="text-slate-400 text-xs tracking-tight">&lt;...click to reveal email...&gt;</span>
+              <span className="text-xs tracking-tight text-slate-400">
+                &lt;нажмите, чтобы раскрыть адрес&gt;
+              </span>
             </div>
-            
-            {/* Clickable Header expansion */}
-            <motion.button 
-              onClick={() => setShowRealEmail(!showRealEmail)}
-              className="flex items-center gap-1.5 text-blue-600 font-bold text-[11px] hover:text-blue-700 transition-all mt-1"
+
+            <motion.button
+              onClick={() => setShowRealEmail((prev) => !prev)}
+              className="mt-1 flex items-center gap-1.5 text-[11px] font-bold text-blue-600 transition-all hover:text-blue-700"
             >
-              Кому: мне {showRealEmail ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              Кому: мне{' '}
+              {showRealEmail ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </motion.button>
-            
+
             <AnimatePresence>
               {showRealEmail && (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                   className="overflow-hidden"
                 >
-                   <div className="mt-4 p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs space-y-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-slate-400 font-medium w-16">От:</span>
-                        <span className="font-bold text-slate-800 break-all">{displaySender}</span>
-                        <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${realEmail.includes('netflix.com') ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700 animate-pulse'}`}>
-                          {realEmail}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-slate-400 font-medium w-16">Дата:</span>
-                        <span className="text-slate-600 font-medium">4 апреля 2024 г., 04:02</span>
-                      </div>
-                   </div>
+                  <div className="mt-4 space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="w-16 font-medium text-slate-400">От:</span>
+                      <span className="break-all font-bold text-slate-800">
+                        {displaySender}
+                      </span>
+                      <span
+                        className={`rounded px-2 py-0.5 text-[9px] font-bold ${
+                          realEmail.includes('netflix.com')
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-rose-100 text-rose-700'
+                        }`}
+                      >
+                        {realEmail}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-16 font-medium text-slate-400">Дата:</span>
+                      <span className="font-medium text-slate-600">
+                        4 апреля 2024 г., 04:02
+                      </span>
+                    </div>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-          <div className="hidden sm:flex flex-col items-end gap-1">
-             <span className="text-[11px] font-bold text-slate-400">10:45 AM (3h ago)</span>
-             <Clock size={16} className="text-slate-300" />
+          <div className="hidden flex-col items-end gap-1 sm:flex">
+            <span className="text-[11px] font-bold text-slate-400">
+              10:45 AM (3h ago)
+            </span>
+            <Clock size={16} className="text-slate-300" />
           </div>
         </div>
       </div>
 
-      {/* Email Body */}
-      <div className="flex-1 px-4 py-4 bg-white overflow-y-auto custom-scrollbar">
-         <div className="max-w-2xl mx-auto space-y-4">
-            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-center space-y-4">
-                <div className="w-10 h-10 bg-white rounded-xl shadow-sm border border-slate-100 mx-auto flex items-center justify-center">
-                   <Mail size={20} className="text-rose-600" />
-                </div>
-                <h2 className="text-base font-bold text-slate-900 tracking-tight">Срок действия подписки истекает</h2>
-                <div className="h-px bg-slate-200 w-full" />
-                <p className="text-slate-600 leading-relaxed text-[12px]">
-                  {body}
+      <div className="custom-scrollbar flex-1 overflow-y-auto bg-white px-4 py-4">
+        <div className="mx-auto max-w-2xl space-y-4">
+          <div className="space-y-4 rounded-2xl border border-slate-100 bg-slate-50 p-4 text-center">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-slate-100 bg-white shadow-sm">
+              <Mail size={20} className="text-rose-600" />
+            </div>
+            <h2 className="text-base font-bold tracking-tight text-slate-900">
+              Срок действия подписки истекает
+            </h2>
+            <div className="h-px w-full bg-slate-200" />
+            <p className="text-[12px] leading-relaxed text-slate-600">{body}</p>
+            <div className="flex items-center justify-center gap-6 rounded-xl border border-slate-100 bg-white py-4 shadow-sm">
+              <div className="text-left">
+                <p className="mb-1 text-[8px] font-bold uppercase tracking-widest text-slate-400">
+                  Провайдер
                 </p>
-                <div className="py-4 bg-white rounded-xl border border-slate-100 shadow-sm flex items-center justify-center gap-6">
-                   <div className="text-left">
-                      <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-1">Провайдер</p>
-                      <p className="font-black text-slate-800 tracking-tight text-sm uppercase">StreamX_Pro</p>
-                   </div>
-                   <div className="w-px h-8 bg-slate-100" />
-                   <div className="text-left">
-                      <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-1">К оплате</p>
-                      <p className="font-black text-slate-800 tracking-tight text-sm uppercase">1,200 ₽</p>
-                   </div>
-                </div>
+                <p className="text-sm font-black uppercase tracking-tight text-slate-800">
+                  StreamX_Pro
+                </p>
+              </div>
+              <div className="h-8 w-px bg-slate-100" />
+              <div className="text-left">
+                <p className="mb-1 text-[8px] font-bold uppercase tracking-widest text-slate-400">
+                  К оплате
+                </p>
+                <p className="text-sm font-black uppercase tracking-tight text-slate-800">
+                  1,200 ₽
+                </p>
+              </div>
             </div>
+          </div>
 
-            <div className="flex flex-col gap-2 p-2 pt-0">
-               <button 
-                  onClick={() => handleAction(false)}
-                  className="w-full py-3 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-black text-[11px] uppercase tracking-widest transition-all shadow-lg active:scale-[0.98] flex items-center justify-center gap-2"
-               >
-                 Обновить платежную информацию <ExternalLink size={14} />
-               </button>
-               <button 
-                 onClick={() => handleAction(true)}
-                 className="w-full py-3 bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-xl font-black text-[11px] uppercase tracking-widest transition-all border border-slate-200 hover:border-rose-200 flex items-center justify-center gap-2"
-               >
-                 <XCircle size={14} /> Отметить как спам
-               </button>
-            </div>
+          <div className="flex flex-col gap-2 p-2 pt-0">
+            <button
+              onClick={() => handleAction(false)}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-600 py-3 text-[11px] font-black uppercase tracking-widest text-white shadow-lg transition-all hover:bg-rose-500 active:scale-[0.98]"
+            >
+              Обновить платежную информацию <ExternalLink size={14} />
+            </button>
+            <button
+              onClick={() => handleAction(true)}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 py-3 text-[11px] font-black uppercase tracking-widest text-slate-500 transition-all hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+            >
+              <XCircle size={14} /> Отметить как спам
+            </button>
+          </div>
 
-            <div className="pt-8 text-center">
-               <p className="text-[10px] font-medium text-slate-400 leading-relaxed px-10">
-                 Если вы не совершали данную операцию, обратитесь в нашу службу поддержки или перейдите по этой абсолютно безопасной ссылке.
-               </p>
-            </div>
-         </div>
+          <div className="pt-8 text-center">
+            <p className="px-10 text-[10px] font-medium leading-relaxed text-slate-400">
+              Если вы не совершали данную операцию, обратитесь в официальную
+              поддержку сервиса через проверенный канал.
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* Scancard overlay hint */}
       <AnimatePresence>
         {!showRealEmail && (
-          <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="absolute bottom-8 right-8 z-30 pointer-events-none"
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="pointer-events-none absolute right-6 top-24 z-30"
           >
-             <div className="flex items-center gap-4 bg-amber-500 px-6 py-3 rounded-2xl shadow-xl shadow-amber-500/20 text-white animate-bounce-horizontal">
-                <ShieldAlert size={20} />
-                <span className="text-xs font-black uppercase tracking-wider">Проверьте реальный адрес отправителя!</span>
-             </div>
+            <div className="flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50/95 px-3 py-1.5 text-amber-700 shadow-sm">
+              <ShieldAlert size={14} />
+              <span className="text-[10px] font-semibold tracking-tight">
+                Проверьте реальный адрес отправителя
+              </span>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-
-      <style jsx>{`
-        @keyframes bounce-horizontal {
-          0%, 100% { transform: translateX(0); }
-          50% { transform: translateX(10px); }
-        }
-        .animate-bounce-horizontal {
-          animation: bounce-horizontal 2s infinite ease-in-out;
-        }
-      `}</style>
     </div>
   );
 }

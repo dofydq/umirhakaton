@@ -1,20 +1,33 @@
 'use client';
+
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Camera, Lock, Unlock, Home, Eye, ShieldCheck } from 'lucide-react';
+import { Lock, Unlock, Home, Eye, ShieldCheck } from 'lucide-react';
 
 interface SmartDoorClientProps {
   event: any;
   onApply: (choiceId: string) => void;
 }
 
-export default function SmartDoorClient({ event, onApply }: SmartDoorClientProps) {
+export default function SmartDoorClient({
+  event,
+  onApply,
+}: SmartDoorClientProps) {
   const [cameraViewed, setCameraViewed] = useState(false);
   const [showCamera, setShowCamera] = useState(false);
-  const choices = event.choices ?? [];
+  const choices = Array.isArray(event?.choices) ? event.choices : [];
 
-  const wrongChoice = choices.find((c: any) => c.hp_delta < 0);
-  const safeChoice = choices.find((c: any) => c.hp_delta >= 0);
+  const safeChoice =
+    choices.find((choice: any) => {
+      const text = String(choice?.text ?? '').toLowerCase();
+      return text.includes('отказ') || text.includes('камер');
+    }) ?? choices[0];
+
+  const wrongChoice =
+    choices.find((choice: any) => {
+      const text = String(choice?.text ?? '').toLowerCase();
+      return text.includes('разблок') || text.includes('замок');
+    }) ?? choices[1];
 
   const handleCamera = () => {
     setCameraViewed(true);
@@ -23,89 +36,110 @@ export default function SmartDoorClient({ event, onApply }: SmartDoorClientProps
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#0d1117] overflow-hidden max-h-[500px]">
-      {/* App header */}
-      <div className="shrink-0 bg-[#161b22] border-b border-white/10 px-2.5 py-1.5 flex items-center gap-2">
-        <div className="w-5 h-5 rounded-lg bg-green-500/20 flex items-center justify-center">
+    <div className="flex h-full max-h-[500px] flex-col overflow-hidden bg-[#0d1117]">
+      <div className="flex shrink-0 items-center gap-2 border-b border-white/10 bg-[#161b22] px-2.5 py-1.5">
+        <div className="flex h-5 w-5 items-center justify-center rounded-lg bg-green-500/20">
           <Home size={12} className="text-green-400" />
         </div>
         <div>
-          <p className="text-white text-[10px] font-semibold leading-none">SmartHome Lock</p>
-          <p className="text-slate-500 text-[7px] font-mono mt-0.5 uppercase tracking-tighter">ONLINE • v3.9.2</p>
+          <p className="text-[10px] font-semibold leading-none text-white">
+            SmartHome Lock
+          </p>
+          <p className="mt-0.5 font-mono text-[7px] uppercase tracking-tighter text-slate-500">
+            ONLINE • v3.9.2
+          </p>
         </div>
-        <div className="ml-auto px-1 py-0.5 bg-green-500/10 border border-green-500/20 rounded-full">
-          <span className="text-[7px] text-green-400 font-bold tracking-widest animate-pulse">ACTIVE</span>
+        <div className="ml-auto rounded-full border border-green-500/20 bg-green-500/10 px-1 py-0.5">
+          <span className="animate-pulse text-[7px] font-bold tracking-widest text-green-400">
+            ACTIVE
+          </span>
         </div>
       </div>
 
-      {/* Context message */}
-      <div className="shrink-0 mx-2.5 mt-1.5 p-1.5 bg-amber-500/10 border border-amber-500/20 rounded-lg">
-        <p className="text-amber-300 text-[9px] leading-tight font-mono truncate text-center uppercase tracking-tighter">
-          💬 {event.payload.body || 'Сбой связи: проверьте камеру'}
+      <div className="mx-2.5 mt-1.5 shrink-0 rounded-lg border border-amber-500/20 bg-amber-500/10 p-1.5">
+        <p className="truncate text-center font-mono text-[9px] uppercase tracking-tighter text-amber-300">
+          {event.payload.body || 'Сбой связи: проверьте камеру'}
         </p>
       </div>
 
-      {/* Main content */}
-      <div className="flex-1 flex flex-col items-center justify-center p-4 gap-3 bg-slate-900/40">
-        {/* Camera preview area */}
-        <div className="w-full relative min-h-[140px] flex items-center justify-center">
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-slate-900/40 p-4">
+        <div className="relative flex min-h-[220px] w-full flex-1 items-center justify-center">
           <AnimatePresence mode="wait">
             {showCamera ? (
               <motion.div
-                key="cam" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                className="absolute inset-0 bg-[#050505] border border-white/10 rounded-xl overflow-hidden flex items-center justify-center shadow-inner"
+                key="cam"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="absolute inset-0 overflow-hidden rounded-xl border border-white/10 bg-cover bg-no-repeat shadow-inner"
+                style={{
+                  backgroundImage: "url('/backgrounds/cam_door_desk.png')",
+                  backgroundPosition: 'center 72%',
+                }}
               >
-                <div className="absolute top-1 left-1 flex items-center gap-1 bg-red-600 px-1.5 py-0.5 rounded text-[8px] font-bold text-white uppercase animate-pulse">
-                   REC
-                </div>
-                <div className="text-center opacity-30">
-                   <div className="text-3xl mb-1 truncate">🏚️</div>
-                   <div className="text-[8px] font-mono whitespace-nowrap">CAM_FRONT_ENTRANCE: EMPTY</div>
+                <div className="absolute left-1 top-1 rounded bg-red-600 px-1.5 py-0.5 text-[8px] font-bold uppercase text-white animate-pulse">
+                  REC
                 </div>
               </motion.div>
             ) : cameraViewed ? (
               <motion.div
-                key="alert" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                className="w-full p-6 bg-rose-500/20 border border-rose-500/30 rounded-2xl text-center shadow-lg"
+                key="alert"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="absolute top-0 w-full rounded-2xl border border-rose-500/30 bg-rose-500/20 p-6 text-center shadow-lg"
               >
-                <p className="text-rose-400 text-xs font-bold font-mono tracking-tighter">
-                  ⚠️ КУРЬЕРА НЕТ НА КАМЕРЕ
+                <p className="font-mono text-xs font-bold tracking-tighter text-rose-400">
+                  На камере нет курьера
                 </p>
-                <p className="text-[8px] text-rose-300/80 mt-1 uppercase tracking-widest font-mono">Possible Social Engineering</p>
+                <p className="mt-1 font-mono text-[8px] uppercase tracking-widest text-rose-300/80">
+                  Possible Social Engineering
+                </p>
               </motion.div>
             ) : (
               <motion.div key="idle" className="text-center opacity-50">
-                 <ShieldCheck size={40} className="text-slate-700 mx-auto mb-2" />
-                 <p className="text-[10px] text-slate-500 font-mono tracking-widest">CAM_STANDBY_MODE</p>
+                <ShieldCheck size={40} className="mx-auto mb-2 text-slate-700" />
+                <p className="font-mono text-[10px] tracking-widest text-slate-500">
+                  CAM_STANDBY_MODE
+                </p>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
-        {/* Buttons and controls */}
-        <div className="w-full grid grid-cols-2 gap-2 mt-auto">
+        <div className="mt-auto grid w-full grid-cols-2 gap-2">
           <button
             onClick={handleCamera}
-            className="py-2 bg-white/5 border border-white/10 rounded-lg flex items-center justify-center gap-2 hover:bg-white/10 transition-colors"
+            className="flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/5 py-2 transition-colors hover:bg-white/10"
           >
             <Eye size={14} className="text-cyan-400" />
-            <span className="text-[9px] font-bold text-slate-400 uppercase">Камера</span>
+            <span className="text-[9px] font-bold uppercase text-slate-400">
+              Камера
+            </span>
           </button>
           <button
-            onClick={() => onApply(safeChoice?.id)}
-            className="py-2 bg-rose-600/20 border border-rose-500/30 rounded-lg flex items-center justify-center gap-2 hover:bg-rose-600/30 transition-colors"
+            disabled={!safeChoice?.id}
+            onClick={() => safeChoice?.id && onApply(safeChoice.id)}
+            className="flex items-center justify-center gap-2 rounded-lg border border-rose-500/30 bg-rose-600/20 py-2 transition-colors hover:bg-rose-600/30 disabled:opacity-50"
           >
             <Lock size={14} className="text-rose-400" />
-            <span className="text-[9px] font-bold text-rose-400 uppercase">Отказ</span>
+            <span className="text-[9px] font-bold uppercase text-rose-400">
+              Отказ
+            </span>
           </button>
         </div>
 
         <button
-          onClick={() => onApply(wrongChoice?.id)}
-          className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 rounded-xl flex items-center justify-center gap-2 shadow-lg transition-all group"
+          disabled={!wrongChoice?.id}
+          onClick={() => wrongChoice?.id && onApply(wrongChoice.id)}
+          className="group flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 shadow-lg transition-all hover:bg-emerald-500 active:bg-emerald-700 disabled:opacity-50"
         >
-          <Unlock size={16} className="text-white group-hover:scale-110 transition-transform" />
-          <span className="text-white font-black text-[10px] uppercase tracking-widest">РАЗБЛОКИРОВАТЬ ДВЕРЬ</span>
+          <Unlock
+            size={16}
+            className="text-white transition-transform group-hover:scale-110"
+          />
+          <span className="text-[10px] font-black uppercase tracking-widest text-white">
+            Разблокировать дверь
+          </span>
         </button>
       </div>
     </div>

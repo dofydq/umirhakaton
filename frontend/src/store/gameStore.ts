@@ -6,7 +6,7 @@ import { clearAccessToken, setAccessToken } from '@/lib/auth';
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
-export type AppView = 'desktop' | 'mail' | 'dashboard' | 'levels' | 'game' | 'messenger' | 'system' | 'knowledge' | 'notepad' | 'calculator' | 'browser';
+export type AppView = 'desktop' | 'mail' | 'dashboard' | 'levels' | 'game' | 'messenger' | 'system' | 'knowledge' | 'notepad' | 'calculator' | 'browser' | 'recycle';
 
 export interface HackerPayload {
   terminal: string;
@@ -68,6 +68,7 @@ export interface GameState {
   isHackerMode: boolean;           // Terminal "Hacker View" overlay
   hackerPayload: HackerPayload | null;
   lastFeedback: string | null;
+  lastAttackLabel: string | null;
   lastAttackTheory: string | null;
   lastPreventionRule: string | null;
   isLastActionCorrect: boolean;
@@ -102,7 +103,7 @@ export interface GameState {
   // Actions — game
   fetchCurrentLevel: (force?: boolean) => Promise<void>;
   fetchLevels: () => Promise<void>;
-  performAction: (eventId: string, choiceId: string) => Promise<void>;
+  performAction: (eventId: string, choiceId: string, extra?: Record<string, any>) => Promise<void>;
   restartLevel: () => Promise<void>;
   login: (credentials: FormData) => Promise<void>;
   register: (details: any) => Promise<void>;
@@ -131,6 +132,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   isHackerMode: false,
   hackerPayload: null,
   lastFeedback: null,
+  lastAttackLabel: null,
   isLastActionCorrect: true,
   showFeedback: false,
   isAuthRequired: false,
@@ -168,7 +170,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   setHackerTyping: (v: boolean) => set({ isHackerTyping: v, isEnemyTyping: v }),
   setHackerMode: (isHackerMode: boolean) => set({ isHackerMode }),
   setHackEffect: (currentHackEffect) => set({ currentHackEffect }),
-  closeFeedback: () => set({ showFeedback: false, lastFeedback: null }),
+  closeFeedback: () => set({ showFeedback: false, lastFeedback: null, lastAttackLabel: null, lastAttackTheory: null, lastPreventionRule: null }),
 
   fetchLevels: async () => {
     try {
@@ -261,12 +263,12 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
 
   // ---- Perform action ----
-  performAction: async (eventId: string, choiceId: string) => {
+  performAction: async (eventId: string, choiceId: string, extra?: Record<string, any>) => {
     set({ isLoading: true });
     try {
       const result = await apiClient('/api/v1/game/action', {
         method: 'POST',
-        body: JSON.stringify({ event_id: eventId, choice_id: choiceId }),
+        body: JSON.stringify({ event_id: eventId, choice_id: choiceId, ...(extra || {}) }),
       });
 
       const newHp = Math.max(0, (get().hp) + (result.hp_delta ?? 0));
@@ -288,7 +290,7 @@ export const useGameStore = create<GameState>((set, get) => ({
             isLoading: false,
           });
 
-          // After 1 second of intense glitching, show the console
+          // Short shock for the office scenario, then show the console quickly
           setTimeout(() => {
             set({
               isSystemGlitch: false,
@@ -296,10 +298,11 @@ export const useGameStore = create<GameState>((set, get) => ({
               isHackerMode: true,
               hackerPayload: result.hacker_view_payload || { terminal: result.feedback_text || "SYSTEM COMPROMISED." },
               lastFeedback: result.feedback_text ?? null,
+              lastAttackLabel: result.attack_label ?? null,
               lastAttackTheory: result.attack_theory ?? null,
               lastPreventionRule: result.prevention_rule ?? null,
             });
-          }, 1000);
+          }, 350);
           return; // Skip standard flow
         }
 
@@ -323,6 +326,7 @@ export const useGameStore = create<GameState>((set, get) => ({
             currentHackEffect: null,
             isShaking: false,
             lastFeedback: result.feedback_text ?? null,
+            lastAttackLabel: result.attack_label ?? null,
             lastAttackTheory: result.attack_theory ?? null,
             lastPreventionRule: result.prevention_rule ?? null,
             showFeedback: true,
@@ -331,7 +335,7 @@ export const useGameStore = create<GameState>((set, get) => ({
             isLoading: false,
           });
           if (newHp > 0) await get().fetchCurrentLevel(true);
-        }, 3500);
+        }, 1800);
       } else {
         // --- No damage: show positive feedback and advance ---
         playSfx('success');
@@ -339,6 +343,7 @@ export const useGameStore = create<GameState>((set, get) => ({
           hp: newHp,
           reputation: newRep,
           lastFeedback: result.feedback_text ?? null,
+          lastAttackLabel: result.attack_label ?? null,
           lastAttackTheory: result.attack_theory ?? null,
           lastPreventionRule: result.prevention_rule ?? null,
           isLastActionCorrect: true,
@@ -380,6 +385,9 @@ export const useGameStore = create<GameState>((set, get) => ({
         isHackerMode: false,
         hackerPayload: null,
         lastFeedback: null,
+        lastAttackLabel: null,
+        lastAttackTheory: null,
+        lastPreventionRule: null,
         showFeedback: false,
         hasFetched: false,
         activeApp: 'desktop',
@@ -452,6 +460,9 @@ export const useGameStore = create<GameState>((set, get) => ({
       isHackerMode: false,
       hackerPayload: null,
       lastFeedback: null,
+      lastAttackLabel: null,
+      lastAttackTheory: null,
+      lastPreventionRule: null,
       showFeedback: false,
       isEnemyTyping: false,
       isHackerTyping: false,

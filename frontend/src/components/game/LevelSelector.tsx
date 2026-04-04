@@ -1,11 +1,10 @@
 'use client';
+
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '@/store/gameStore';
-import { apiClient } from '@/lib/api';
-import { Lock, Zap, Shield, AlertTriangle, ChevronRight, Home } from 'lucide-react';
+import { Lock, Shield, AlertTriangle, ChevronRight, Home } from 'lucide-react';
 
-// ─── Config ──────────────────────────────────────────────────
 interface LevelInfo {
   id: string;
   name: string;
@@ -16,31 +15,33 @@ interface LevelInfo {
   is_locked: boolean;
 }
 
-const BG_META: Record<string, { emoji: string; subtitle: string; color: string; threat: string; desc: string }> = {
+const BG_META: Record<
+  string,
+  { emoji: string; subtitle: string; color: string; threat: string; desc: string }
+> = {
   office: {
-    emoji: '🏢',
+    emoji: 'Офис',
     subtitle: 'CORPORATE_HQ',
-    color: 'from-blue-600/20 to-blue-900/40',
+    color: 'from-sky-300/35 via-cyan-200/20 to-blue-400/15',
     threat: 'Фишинг · Соц. инженерия',
-    desc: 'Обычный день в офисе превращается в битву за данные компании. Следите за подозрительными письмами.',
+    desc: 'Обычный день в офисе быстро превращается в проверку внимательности к письмам, чатам и рутине.',
   },
   home: {
-    emoji: '🏠',
+    emoji: 'Дом',
     subtitle: 'REMOTE_STATION',
-    color: 'from-teal-600/20 to-teal-900/40',
-    threat: 'Слабые пароли · Вредонос',
-    desc: 'Домашняя сеть уязвима. Хакеры пытаются проникнуть через незащищенные устройства и "умный дом".',
+    color: 'from-emerald-300/30 via-teal-200/20 to-cyan-200/10',
+    threat: 'Слабые пароли · Умный дом',
+    desc: 'Домашняя сеть кажется безопасной, но именно здесь часто остаются незаметные уязвимости.',
   },
   cafe: {
-    emoji: '☕',
+    emoji: 'Кафе',
     subtitle: 'PUBLIC_ZONE',
-    color: 'from-amber-600/20 to-amber-900/40',
+    color: 'from-amber-200/35 via-orange-200/20 to-yellow-200/15',
     threat: 'MITM · Evil Twin',
-    desc: 'Открытый Wi-Fi в кафе — идеальное место для перехвата трафика. Защитите свой тоннель.',
+    desc: 'Публичный Wi‑Fi и незнакомая среда требуют максимальной цифровой осторожности.',
   },
 };
 
-// ─── Component ────────────────────────────────────────────────
 export default function LevelSelector() {
   const { startLevel, setActiveApp, levels, fetchLevels } = useGameStore();
   const [starting, setStarting] = useState<string | null>(null);
@@ -49,65 +50,71 @@ export default function LevelSelector() {
 
   useEffect(() => {
     fetchLevels();
-  }, []);
+  }, [fetchLevels]);
 
   const handleStart = async (level: LevelInfo) => {
     if (level.is_locked) {
-      setErrorToast(`ACCESS_DENIED: Пройдите Уровень ${level.order_index - 1} для разблокировки.`);
-      setTimeout(() => setErrorToast(null), 3000);
+      setErrorToast(`Доступ закрыт: сначала завершите сценарий ${level.order_index - 1}.`);
+      setTimeout(() => setErrorToast(null), 2800);
       return;
     }
     setStarting(level.id);
     await startLevel(level.id);
-    setActiveApp('game'); 
+    setActiveApp('game');
     setStarting(null);
   };
 
   return (
-    <div className="w-full h-full flex flex-col items-center p-8 bg-[#050608] relative overflow-y-auto font-mono custom-scrollbar">
-      {/* ─── Cyber Background ─────────────────────────────────── */}
-      <div className="fixed inset-0 opacity-[0.03] pointer-events-none"
-           style={{ backgroundImage: 'radial-gradient(circle, #3b82f6 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
-      
-      {/* ─── Top Bar ─────────────────────────────────────────── */}
-      <div className="w-full max-w-7xl flex justify-between items-center mb-12 relative z-20">
+    <div className="relative flex h-full w-full flex-col items-center overflow-y-auto bg-transparent p-8 font-mono custom-scrollbar">
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.04]"
+        style={{
+          backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.35) 1px, transparent 1px)',
+          backgroundSize: '40px 40px',
+        }}
+      />
+
+      <div className="relative z-20 mb-12 flex w-full max-w-7xl items-center justify-between">
         <motion.button
           whileHover={{ x: -5 }}
           onClick={() => setActiveApp('desktop')}
-          className="flex items-center gap-3 px-5 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white/50 hover:text-white hover:bg-white/10 transition-all font-bold text-[10px] uppercase tracking-widest"
+          className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-5 py-2.5 text-[10px] font-bold uppercase tracking-widest text-slate-100 transition-all hover:bg-white/15"
         >
           <Home size={14} />
           Рабочий стол
         </motion.button>
-        
-        <div className="flex items-center gap-4 px-4 py-2 bg-blue-500/10 border border-blue-500/20 rounded-full">
-          <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-          <span className="text-[10px] text-blue-400 font-black uppercase tracking-[0.2em]">Система_Онлайн</span>
+
+        <div className="flex items-center gap-4 rounded-full border border-cyan-300/20 bg-cyan-200/10 px-4 py-2">
+          <div className="h-2 w-2 animate-pulse rounded-full bg-cyan-200" />
+          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-100">
+            Система_Онлайн
+          </span>
         </div>
       </div>
 
-      {/* ─── Header ─────────────────────────────────────────── */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-center mb-16 relative z-10"
+        className="relative z-10 mb-16 text-center"
       >
-        <p className="text-[10px] tracking-[0.5em] text-blue-500 font-black uppercase mb-4 flex items-center justify-center gap-4">
-          <span className="h-px w-8 bg-blue-500/30" />
+        <p className="mb-4 flex items-center justify-center gap-4 text-[10px] font-black uppercase tracking-[0.5em] text-cyan-100/80">
+          <span className="h-px w-8 bg-cyan-100/30" />
           ВЫБОР_МИССИИ_v4.2
-          <span className="h-px w-8 bg-blue-500/30" />
+          <span className="h-px w-8 bg-cyan-100/30" />
         </p>
-        <h1 className="text-6xl font-black text-white tracking-tighter uppercase mb-6 italic drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+        <h1 className="mb-6 text-6xl font-black uppercase italic tracking-tighter text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.08)]">
           Доступные Сценарии
         </h1>
-        <div className="h-1.5 w-32 bg-blue-600 mx-auto rounded-full shadow-[0_0_25px_rgba(37,99,235,0.8)]" />
+        <div className="mx-auto h-1.5 w-32 rounded-full bg-cyan-300 shadow-[0_0_25px_rgba(103,232,249,0.45)]" />
       </motion.div>
 
-      {/* ─── Cards Grid ─────────────────────────────────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 relative z-10 max-w-7xl w-full pb-16">
+      <div className="relative z-10 grid w-full max-w-7xl grid-cols-1 gap-10 pb-16 md:grid-cols-2 lg:grid-cols-3">
         {loading ? (
-          [0, 1, 2].map(i => (
-            <div key={i} className="w-full h-[520px] bg-white/5 rounded-[40px] animate-pulse border border-white/5" />
+          [0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className="h-[520px] w-full animate-pulse rounded-[40px] border border-white/10 bg-white/10"
+            />
           ))
         ) : (
           levels.map((level, idx) => {
@@ -122,105 +129,112 @@ export default function LevelSelector() {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ delay: idx * 0.1, type: 'spring', stiffness: 100 }}
                 onClick={() => !isStarting && handleStart(level)}
-                className="relative w-full h-[520px] cursor-pointer group select-none flex"
+                className="group relative flex h-[520px] w-full cursor-pointer select-none"
               >
-                {/* Main Card */}
-                <div className={`
-                  w-full h-full rounded-[40px] border-2 transition-all duration-700 overflow-hidden relative flex flex-col p-10
-                  ${isLocked 
-                    ? 'bg-black/80 border-white/5 grayscale saturate-50' 
-                    : 'bg-black/60 border-white/10 group-hover:border-blue-500/60 group-hover:shadow-[0_0_60px_rgba(37,99,235,0.2)] group-hover:-translate-y-2'
-                  }
-                `}>
-                  {/* Background Gradient */}
-                  <div className={`absolute inset-0 bg-gradient-to-br ${meta.color} opacity-40 z-0 transition-opacity group-hover:opacity-60`} />
-                  <div className="absolute inset-0 bg-black/40 z-0" />
+                <div
+                  className={`relative flex h-full w-full flex-col overflow-hidden rounded-[40px] border-2 p-10 transition-all duration-700 ${
+                    isLocked
+                      ? 'border-white/10 bg-slate-900/45 grayscale saturate-50'
+                      : 'border-white/15 bg-white/10 group-hover:-translate-y-2 group-hover:border-cyan-300/40 group-hover:shadow-[0_0_60px_rgba(103,232,249,0.14)]'
+                  }`}
+                >
+                  <div className={`absolute inset-0 z-0 bg-gradient-to-br ${meta.color} opacity-80 transition-opacity group-hover:opacity-100`} />
+                  <div className="absolute inset-0 z-0 bg-slate-950/25" />
 
-                  {/* Header: Order & Title */}
-                  <div className="relative z-10 flex justify-between items-start mb-10">
-                     <div className="flex flex-col">
-                        <span className="text-[10px] font-black tracking-widest text-white/30 uppercase mb-1">Сценарий</span>
-                        <span className="text-xl font-black text-white/40">#0{level.order_index}</span>
-                     </div>
-                     {!isLocked ? (
-                       <div className="p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-500">
+                  <div className="relative z-10 mb-10 flex items-start justify-between">
+                    <div className="flex flex-col">
+                      <span className="mb-1 text-[10px] font-black uppercase tracking-widest text-white/45">
+                        Сценарий
+                      </span>
+                      <span className="text-xl font-black text-white/60">#0{level.order_index}</span>
+                    </div>
+                    {!isLocked ? (
+                      <div className="rounded-2xl border border-cyan-200/20 bg-cyan-200/10 p-3 text-cyan-100">
                         <Shield size={20} />
-                       </div>
-                     ) : (
-                       <Lock size={20} className="text-white/20" />
-                     )}
+                      </div>
+                    ) : (
+                      <Lock size={20} className="text-white/25" />
+                    )}
                   </div>
 
-                  {/* Content Body */}
-                  <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center">
-                    <motion.div 
-                      animate={!isLocked ? { 
-                        y: [0, -10, 0],
-                        filter: ["drop-shadow(0 0 20px rgba(59,130,246,0.3))", "drop-shadow(0 0 40px rgba(59,130,246,0.6))", "drop-shadow(0 0 20px rgba(59,130,246,0.3))"]
-                      } : {}}
-                      transition={{ repeat: Infinity, duration: 4 }}
-                      className="text-8xl mb-8"
-                    >
-                      {isLocked ? '🚫' : meta.emoji}
-                    </motion.div>
-                    
-                    <h2 className="text-3xl font-black text-white tracking-widest uppercase mb-2 group-hover:text-blue-400 transition-colors">
+                  <div className="relative z-10 flex flex-1 flex-col items-center justify-center text-center">
+                    <div className="mb-8 text-6xl font-black text-white/95 drop-shadow-[0_0_18px_rgba(255,255,255,0.12)]">
+                      {isLocked ? 'LOCK' : meta.emoji}
+                    </div>
+
+                    <h2 className="mb-2 text-3xl font-black uppercase tracking-widest text-white transition-colors group-hover:text-cyan-100">
                       {level.name}
                     </h2>
-                    <p className="text-emerald-400 font-bold text-[11px] tracking-[0.3em] mb-6 uppercase opacity-80">{meta.subtitle}</p>
-                    
+                    <p className="mb-6 text-[11px] font-bold uppercase tracking-[0.3em] text-white/70">
+                      {meta.subtitle}
+                    </p>
+
                     {!isLocked && (
-                      <p className="text-slate-400 text-sm leading-relaxed max-w-[240px] mb-8 font-medium">
+                      <p className="mb-8 max-w-[240px] text-sm font-medium leading-relaxed text-slate-100/85">
                         {meta.desc}
                       </p>
                     )}
 
-                    {/* Threat Tags */}
-                    <div className="flex flex-wrap gap-2 justify-center opacity-80 group-hover:opacity-100 transition-opacity">
-                       {meta.threat.split('·').map((t, i) => (
-                         <span key={i} className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-[9px] text-slate-300 font-bold uppercase tracking-wider">
-                           {t.trim()}
-                         </span>
-                       ))}
+                    <div className="flex flex-wrap justify-center gap-2 opacity-90 transition-opacity group-hover:opacity-100">
+                      {meta.threat.split('·').map((t, i) => (
+                        <span
+                          key={i}
+                          className="rounded-lg border border-white/15 bg-white/10 px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-slate-100"
+                        >
+                          {t.trim()}
+                        </span>
+                      ))}
                     </div>
                   </div>
 
-                  {/* Footer Button / Info */}
-                  <div className="relative z-10 mt-10 pt-8 border-t border-white/5 flex items-center justify-between">
-                     <div className="flex flex-col">
-                        <span className="text-[9px] text-slate-600 uppercase font-black mb-2 tracking-widest">Уровень_Сложности</span>
-                        <div className="flex gap-1.5">
-                            {[...Array(3)].map((_, i) => (
-                              <motion.div 
-                                key={i} 
-                                animate={i < level.order_index ? { opacity: [0.4, 1, 0.4] } : {}}
-                                transition={{ repeat: Infinity, duration: 2, delay: i * 0.3 }}
-                                className={`w-6 h-1.5 rounded-full ${i < level.order_index ? 'bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.5)]' : 'bg-white/10'}`} 
-                              />
-                            ))}
-                        </div>
-                     </div>
-                     
-                     <motion.div 
-                        whileHover={{ x: 5, backgroundColor: '#3b82f6' }}
-                        className={`p-4 rounded-3xl transition-all ${isLocked ? 'bg-white/5 text-slate-700' : 'bg-white/5 text-white group-hover:bg-blue-600 shadow-xl group-hover:shadow-blue-500/30'}`}
-                     >
-                        {isStarting ? (
-                          <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        ) : (
-                          <ChevronRight size={24} />
-                        )}
-                     </motion.div>
+                  <div className="relative z-10 mt-10 flex items-center justify-between border-t border-white/10 pt-8">
+                    <div className="flex flex-col">
+                      <span className="mb-2 text-[9px] font-black uppercase tracking-widest text-slate-200/55">
+                        Уровень_сложности
+                      </span>
+                      <div className="flex gap-1.5">
+                        {[...Array(3)].map((_, i) => (
+                          <motion.div
+                            key={i}
+                            animate={i < level.order_index ? { opacity: [0.5, 1, 0.5] } : {}}
+                            transition={{ repeat: Infinity, duration: 2, delay: i * 0.3 }}
+                            className={`h-1.5 w-6 rounded-full ${
+                              i < level.order_index
+                                ? 'bg-amber-200 shadow-[0_0_10px_rgba(253,230,138,0.45)]'
+                                : 'bg-white/15'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    <motion.div
+                      whileHover={{ x: 5, backgroundColor: '#a5f3fc', color: '#082f49' }}
+                      className={`rounded-3xl p-4 transition-all ${
+                        isLocked
+                          ? 'bg-white/8 text-slate-500'
+                          : 'bg-white/10 text-white shadow-xl group-hover:shadow-cyan-200/20'
+                      }`}
+                    >
+                      {isStarting ? (
+                        <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                      ) : (
+                        <ChevronRight size={24} />
+                      )}
+                    </motion.div>
                   </div>
 
-                  {/* Locked Overlay Text */}
                   {isLocked && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 backdrop-blur-[2px] z-20">
-                       <div className="p-6 rounded-full bg-rose-500/20 border border-rose-500/30 mb-4">
-                        <Lock size={32} className="text-rose-500" />
-                       </div>
-                       <span className="text-[12px] font-black text-rose-500 uppercase tracking-[0.4em] animate-pulse">Доступ_Запрещен</span>
-                       <span className="text-[10px] text-rose-500/50 uppercase mt-2">Пройдите этап 0{level.order_index - 1}</span>
+                    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-950/45 backdrop-blur-[2px]">
+                      <div className="mb-4 rounded-full border border-rose-300/30 bg-rose-400/12 p-6">
+                        <Lock size={32} className="text-rose-200" />
+                      </div>
+                      <span className="text-[12px] font-black uppercase tracking-[0.4em] text-rose-100">
+                        Доступ_Закрыт
+                      </span>
+                      <span className="mt-2 text-[10px] uppercase text-rose-100/60">
+                        Пройдите этап 0{level.order_index - 1}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -230,14 +244,13 @@ export default function LevelSelector() {
         )}
       </div>
 
-      {/* ─── Interactive Overlay: Error Toast ────────────────── */}
       <AnimatePresence>
         {errorToast && (
           <motion.div
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-12 left-1/2 -translate-x-1/2 px-10 py-5 bg-rose-600 rounded-3xl text-white font-bold text-[10px] uppercase tracking-widest shadow-[0_20px_50px_rgba(225,29,72,0.4)] z-[100] flex items-center gap-4 border border-rose-400/50 backdrop-blur-md"
+            className="fixed bottom-12 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-4 rounded-3xl border border-rose-300/30 bg-rose-500/90 px-10 py-5 text-[10px] font-bold uppercase tracking-widest text-white shadow-[0_20px_50px_rgba(225,29,72,0.35)] backdrop-blur-md"
           >
             <AlertTriangle size={20} />
             {errorToast}
@@ -245,15 +258,14 @@ export default function LevelSelector() {
         )}
       </AnimatePresence>
 
-      {/* ─── Bottom Hint ──────────────────────────────────── */}
-      <motion.div 
+      <motion.div
         animate={{ opacity: [0.3, 0.6, 0.3] }}
         transition={{ repeat: Infinity, duration: 4 }}
-        className="my-12 flex items-center gap-6 text-slate-700 text-[10px] uppercase font-bold tracking-[1em]"
+        className="my-12 flex items-center gap-6 text-[10px] font-bold uppercase tracking-[1em] text-slate-200/35"
       >
-        <div className="h-px w-20 bg-white/5" />
+        <div className="h-px w-20 bg-white/10" />
         ПРОТОКОЛ_МИССИИ_v.4.0.1
-        <div className="h-px w-20 bg-white/5" />
+        <div className="h-px w-20 bg-white/10" />
       </motion.div>
     </div>
   );

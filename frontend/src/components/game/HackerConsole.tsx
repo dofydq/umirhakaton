@@ -170,7 +170,7 @@ export default function HackerConsole() {
             className="h-full bg-emerald-500 rounded-full"
             initial={{ width: '0%' }}
             animate={showFixButton ? { width: '100%' } : { width: '90%' }}
-            transition={{ duration: 4.2, ease: 'linear' }}
+            transition={{ duration: 1.8, ease: 'linear' }}
           />
         </div>
       </div>
