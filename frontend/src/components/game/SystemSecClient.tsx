@@ -103,7 +103,7 @@ export default function SystemSecClient() {
       </header>
 
       {/* Main Grid UI */}
-      <div className="flex-1 p-6 grid grid-cols-12 gap-6 overflow-hidden bg-[radial-gradient(circle_at_50%_0%,rgba(37,99,235,0.08)_0%,transparent_70%)]">
+      <div className="flex-1 p-4 grid grid-cols-12 gap-4 overflow-hidden bg-[radial-gradient(circle_at_50%_0%,rgba(37,99,235,0.08)_0%,transparent_70%)]">
         
         {/* Left Col: Status & Logs */}
         <div className="col-span-4 flex flex-col gap-6 overflow-hidden">
@@ -151,15 +151,15 @@ export default function SystemSecClient() {
                  animate={{ opacity: 1, x: 0 }}
                  className="h-full flex flex-col"
                >
-                 <div className="flex-1 p-8 bg-blue-900/10 border border-blue-500/20 rounded-3xl shadow-2xl relative overflow-hidden backdrop-blur-md flex flex-col">
+                 <div className="flex-1 p-6 bg-blue-900/10 border border-blue-500/20 rounded-3xl shadow-2xl relative overflow-hidden backdrop-blur-md flex flex-col">
                     {/* Header info */}
-                    <div className="flex items-start justify-between mb-8">
+                    <div className="flex items-start justify-between mb-5">
                        <div className="flex gap-4 items-center">
-                          <div className="w-14 h-14 bg-amber-500/20 border border-amber-500/30 rounded-2xl flex items-center justify-center text-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.1)]">
-                             <AlertTriangle size={32} />
+                          <div className="w-12 h-12 bg-amber-500/20 border border-amber-500/30 rounded-2xl flex items-center justify-center text-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.1)]">
+                             <AlertTriangle size={28} />
                           </div>
                           <div>
-                             <h2 className="text-xl font-bold text-white mb-1 uppercase tracking-tight">{subject === 'Security Alert' ? 'Сигнал тревоги' : subject}</h2>
+                             <h2 className="text-lg font-bold text-white mb-1 uppercase tracking-tight">{subject === 'Security Alert' ? 'Сигнал тревоги' : subject}</h2>
                              <div className="flex items-center gap-2 text-[11px] text-amber-400 font-bold uppercase tracking-widest">
                                <Zap size={10} /> Источник: {sender === 'System Security' ? 'Системная безопасность' : sender}
                              </div>
@@ -169,8 +169,8 @@ export default function SystemSecClient() {
                     </div>
 
                     {/* Report Content */}
-                    <div className="flex-1 space-y-6">
-                       <div className="bg-black/40 border border-white/10 rounded-2xl p-6 font-mono text-sm leading-relaxed text-blue-100 shadow-inner min-h-[140px]">
+                    <div className="space-y-4">
+                       <div className="bg-black/40 border border-white/10 rounded-2xl p-4 font-mono text-xs leading-relaxed text-blue-100 shadow-inner min-h-[96px]">
                           {showFeedback ? (
                             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
                                <div className="text-[11px] font-bold text-blue-400 uppercase tracking-widest border-b border-blue-500/20 pb-2 flex items-center gap-2">
@@ -181,12 +181,12 @@ export default function SystemSecClient() {
                           ) : body}
                        </div>
 
-                       <div className="grid grid-cols-2 gap-4">
-                          <div className="p-4 bg-white/5 border border-white/10 rounded-2xl">
+                       <div className="grid grid-cols-2 gap-3">
+                          <div className="p-3 bg-white/5 border border-white/10 rounded-2xl">
                              <span className="text-[9px] text-slate-300 uppercase block mb-1 font-bold">Уровень воздействия</span>
                              <span className="text-xs text-rose-400 font-bold">КРИТИЧЕСКИЙ_ДОСТУП</span>
                           </div>
-                          <div className="p-4 bg-white/5 border border-white/10 rounded-2xl">
+                          <div className="p-3 bg-white/5 border border-white/10 rounded-2xl">
                              <span className="text-[9px] text-slate-300 uppercase block mb-1 font-bold">Рекомендуемое действие</span>
                              <span className="text-xs text-blue-400 font-bold">ИЗОЛЯЦИЯ_СЕССИИ</span>
                           </div>
@@ -244,7 +244,7 @@ export default function SystemSecClient() {
                         </button>
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 gap-3">
+                      <div className="mt-4 grid grid-cols-1 gap-2.5">
                          {choices.map((choice: any, i: number) => (
                            <motion.button
                              key={choice.id}
@@ -253,9 +253,9 @@ export default function SystemSecClient() {
                              transition={{ delay: i * 0.1 }}
                              disabled={isLoading}
                              onClick={() => performAction(nextEvent!.id, choice.id)}
-                             className={`w-full py-3.5 px-6 rounded-2xl text-xs font-bold transition-all border flex items-center justify-between group disabled:opacity-50 ${
-                               i === 0 
-                               ? 'bg-blue-600/15 hover:bg-blue-600/30 border-blue-500/40 text-blue-300 hover:text-white' 
+                             className={`w-full py-3 px-5 rounded-2xl text-xs font-bold transition-all border flex items-center justify-between group disabled:opacity-50 ${
+                               choice.text.toLowerCase().includes('антивирус')
+                               ? 'bg-emerald-600/15 hover:bg-emerald-600/30 border-emerald-500/40 text-emerald-300 hover:text-white'
                                : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-400 hover:text-white'
                              }`}
                            >

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '@/store/gameStore';
-import { Mail, Clock, Reply, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { Mail, Clock, Reply, AlertTriangle, ShieldCheck, FileText, Info } from 'lucide-react';
 import FileInspectorClient from '@/components/game/FileInspectorClient';
 import UrlInspectorClient from '@/components/game/UrlInspectorClient';
 import EmailInspectorClient from '@/components/game/EmailInspectorClient';
@@ -103,6 +103,7 @@ export default function EmailClient() {
   const [isTypingDone, setIsTypingDone] = useState(false);
   const [showHeaders, setShowHeaders] = useState(false);
   const [showCloseButton, setShowCloseButton] = useState(false);
+  const [showAttachmentName, setShowAttachmentName] = useState(false);
   
   // Combine nextEvent and history for the inbox
   const emails: any[] = [];
@@ -139,6 +140,7 @@ export default function EmailClient() {
   useEffect(() => {
     setIsTypingDone(false);
     setShowHeaders(false);
+    setShowAttachmentName(false);
   }, [activeEventId]);
 
   useEffect(() => {
@@ -182,6 +184,9 @@ export default function EmailClient() {
   }
 
   const primaryLink = activeEmail?.payload?.link ?? null;
+  const attachmentDisplayName = activeEmail?.payload?.attachment_display_name ?? null;
+  const attachmentFullName = activeEmail?.payload?.file_name ?? activeEmail?.payload?.attachment ?? null;
+  const isAttachmentExecutable = typeof attachmentFullName === 'string' && /\.(?:pdf|docx|zip)\.exe$/i.test(attachmentFullName);
 
   return (
     <motion.div
@@ -358,6 +363,40 @@ export default function EmailClient() {
                       speed={20} 
                       onComplete={() => setIsTypingDone(true)}
                     />
+
+                    {attachmentFullName && (
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.99 }}
+                        onClick={() => setShowAttachmentName((prev) => !prev)}
+                        className="w-full rounded-2xl border border-white/10 bg-white/5 p-4 text-left transition-all hover:border-blue-500/30 hover:bg-blue-500/5"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-black/20 text-blue-400">
+                            <FileText size={18} />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-slate-400">
+                              Вложение
+                            </div>
+                            <div className={`truncate font-mono text-sm ${showAttachmentName && isAttachmentExecutable ? 'text-rose-400' : 'text-slate-200'}`}>
+                              {showAttachmentName ? attachmentFullName : (attachmentDisplayName ?? attachmentFullName)}
+                            </div>
+                          </div>
+                          <Info size={14} className="shrink-0 text-slate-500" />
+                        </div>
+
+                        {showAttachmentName && isAttachmentExecutable && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="mt-3 inline-flex items-center rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-rose-400"
+                          >
+                            Обнаружено скрытое расширение .exe
+                          </motion.div>
+                        )}
+                      </motion.button>
+                    )}
 
                     {primaryLink && (
                       <div className="rounded-2xl border border-blue-500/20 bg-blue-500/5 p-4">
