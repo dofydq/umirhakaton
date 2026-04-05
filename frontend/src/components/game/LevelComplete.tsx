@@ -51,12 +51,20 @@ export default function LevelComplete() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => {
-              useGameStore.getState().exitLevel();
+              console.log('[DEBUG] Exit button clicked. Resetting state...');
+              const store = useGameStore.getState();
+              store.exitLevel();
+              // Force hard routing if SPA navigation is stuck
+              setTimeout(() => {
+                if (window.location.pathname !== '/app/desktop') {
+                   window.location.href = '/app/desktop';
+                }
+              }, 100);
             }}
             className="flex items-center gap-3 px-12 py-4 bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/30 rounded-2xl text-white font-bold uppercase tracking-widest transition-all shadow-[0_0_40px_rgba(16,185,129,0.2)]"
           >
-            <Zap size={18} fill="currentColor" />
-            К выбору сценария
+            <Home size={18} />
+            Вернуться на рабочий экран
           </motion.button>
         </div>
       </motion.div>

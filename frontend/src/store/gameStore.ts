@@ -86,6 +86,7 @@ export interface GameState {
   isGlowing: boolean;
   hoveredUrl: string | null;
   levelStatus: 'in_progress' | 'completed' | 'failed' | null;
+  showLevelComplete: boolean;
   levels: any[];
 
   // Actions — UI
@@ -147,6 +148,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   lastAttackTheory: null,
   lastPreventionRule: null,
   levelStatus: null,
+  showLevelComplete: false,
   levels: [],
   history: [],
 
@@ -156,7 +158,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     set({ isLoading: true });
     try {
       await apiClient(`/api/v1/game/${levelId}/start`, { method: 'POST' });
-      set({ levelId, levelSelected: true, hasFetched: false });
+      set({ levelId, levelSelected: true, hasFetched: false, showLevelComplete: false });
       await get().fetchCurrentLevel(true);
     } catch (e) {
       console.error('[gameStore] startLevel error', e);
@@ -249,13 +251,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
       // Merge background_history with actual session history
       const serverHistory = data.history || [];
-      const bgHistory = (data.background_history || []).map((bg: any) => ({
-        ...bg,
-        event_id: 'bg-' + Math.random(),
-        choice_text: '',
-        is_correct: true,
-        is_background: true,
-      }));
+      const status = data.status || 'in_progress';
 
       set({
         hp: data.current_hp ?? 100,
@@ -264,12 +260,14 @@ export const useGameStore = create<GameState>((set, get) => ({
         backgroundKey: data.background_key ?? 'office',
         levelSelected: hasLevel,
         nextEvent: data.next_event ?? null,
-        levelStatus: data.status || 'in_progress',
-        isGameOver: (data.current_hp ?? 100) <= 0 || data.status === 'failed',
+        levelStatus: status,
+        history: data.history ?? [],
+        backgroundHistory: data.background_history ?? [],
+        hasFetched: true,
         isLoading: false,
-        activeApp: nextApp,
-        history: [...bgHistory, ...serverHistory],
+        activeApp: nextApp, // ПРИМЕНЯЕМ РАССЧИТАННОЕ ПРИЛОЖЕНИЕ (НАПР. DESKTOP ПРИ ЗАВЕРШЕНИИ)
       });
+
     } catch (e) {
       console.error('[gameStore] fetchCurrentLevel error', e);
       set({ hasError: true, isLoading: false });
@@ -368,6 +366,8 @@ export const useGameStore = create<GameState>((set, get) => ({
           set({
             activeApp: 'desktop',
             nextEvent: null,
+            showFeedback: false,
+            showLevelComplete: true, // ПОКАЗЫВАЕМ ЭКРАН ТРИУМФА ОДИН РАЗ
           });
         }
         // Refresh levels list so unlocked levels appear immediately
@@ -468,6 +468,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       activeApp: 'levels',
       isHackerMode: false,
       showFeedback: false,
+      showLevelComplete: false,
       hackerPayload: null,
     });
     get().fetchLevels();

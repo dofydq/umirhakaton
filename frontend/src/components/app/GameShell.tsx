@@ -210,7 +210,6 @@ export default function GameShell() {
 
     if (activeApp === "game") {
       if (!levelSelected) return <Desktop />;
-      if (levelStatus === "completed") return <LevelComplete />;
       return <GameEventRouter />;
     }
 

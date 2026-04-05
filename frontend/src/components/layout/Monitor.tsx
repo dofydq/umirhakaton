@@ -31,7 +31,8 @@ const LinkStatusBar = memo(function LinkStatusBar() {
 const MonitorContent = memo(function MonitorContent({ children }: { children: React.ReactNode }) {
   const isHackerMode = useGameStore((s) => s.isHackerMode);
   const isGameOver = useGameStore((s) => s.isGameOver);
-  const isLevelCompleted = useGameStore((s) => s.levelStatus === 'completed');
+  const activeApp = useGameStore((s) => s.activeApp);
+  const isLevelCompleted = useGameStore((s) => s.showLevelComplete && (activeApp === 'game' || activeApp === 'desktop'));
 
   return (
     <>
@@ -67,6 +68,7 @@ export default function Monitor({ children }: { children: React.ReactNode }) {
   const isGlowing = useGameStore((s) => s.isGlowing);
   const currentHackEffect = useGameStore((s) => s.currentHackEffect);
   const isSystemGlitch = useGameStore((s) => s.isSystemGlitch);
+  const showLevelComplete = useGameStore((s) => s.showLevelComplete);
 
   return (
     <motion.div
@@ -97,7 +99,8 @@ export default function Monitor({ children }: { children: React.ReactNode }) {
 
         <MonitorContent children={children} />
 
-        <FeedbackModal />
+        {/* Только если экран триумфа НЕ активен, показываем обычный фидбек */}
+        {!showLevelComplete && <FeedbackModal />}
         <HackerGlitchOverlay isActive={!!currentHackEffect} hackType={currentHackEffect} />
         <LinkStatusBar />
       </div>
