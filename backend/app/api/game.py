@@ -105,10 +105,14 @@ async def list_levels(
     levels = result.scalars().all()
 
     # 2. Determine if each level is locked using user's max_unlocked_level
+    import os
+    is_jury = os.getenv("JURY_MODE", "true").lower() == "true"
+    max_unlocked = current_user.max_unlocked_level or 1
+
     response = []
     for l in levels:
-        # Для жюри открываем все уровни сразу
-        is_locked = False
+        # В режиме жюри открыто всё, иначе — по прогрессу
+        is_locked = not is_jury and l.order_index > max_unlocked
         
         response.append({
             "id": str(l.id),
@@ -167,8 +171,17 @@ async def start_level(
         progress = UserProgress(
             user_id=user_id,
             level_id=level_id,
+            status="in_progress",
+            current_hp=level.base_hp,
+            current_rep=level.base_rep
         )
         db.add(progress)
+    else:
+        # Existing found - reset it
+        progress.status = "in_progress"
+        progress.current_hp = level.base_hp
+        progress.current_rep = level.base_rep
+        progress.completed_events = []
 
     # 1. Clear session history for this level
     await db.execute(delete(UserAnalytics).where(
@@ -268,7 +281,7 @@ async def get_state(
             select(UserProgress)
             .options(joinedload(UserProgress.level))
             .where(UserProgress.user_id == user_id)
-            .order_by(UserProgress.id.desc())
+            .order_by(UserProgress.updated_at.desc())
         )
         progress = result.scalars().first()
     

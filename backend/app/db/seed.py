@@ -13,7 +13,8 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../.
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import async_session_factory
-from app.models.models import Level
+from app.models.models import Level, User
+from app.core.security import get_password_hash
 
 # Импортируем загрузчики уровней
 from app.db.levels import seed_level1, seed_level2, seed_level3
@@ -25,6 +26,17 @@ async def seed_database(db: AsyncSession) -> None:
     await db.execute(text("TRUNCATE TABLE event_choices CASCADE"))
     await db.execute(text("TRUNCATE TABLE events CASCADE"))
     await db.execute(text("TRUNCATE TABLE levels CASCADE"))
+    await db.execute(text("TRUNCATE TABLE users CASCADE"))
+    await db.flush()
+
+    print("👤 Создание тестового пользователя...")
+    test_user = User(
+        username="testuser",
+        email="testuser@test.ru",
+        hashed_password=get_password_hash("testuser"),
+        max_unlocked_level=10
+    )
+    db.add(test_user)
     await db.flush()
 
     L1_ID = uuid.UUID("11111111-1111-1111-1111-111111111111")
@@ -34,17 +46,17 @@ async def seed_database(db: AsyncSession) -> None:
     print("🛠️  Загрузка уровней...")
 
     # Уровень 1
-    level1 = Level(id=L1_ID, name="Офисная рутина", order_index=1, base_hp=100, base_rep=100, background_key="office", is_active=True)
+    level1 = Level(id=L1_ID, name="Безопасное общение", order_index=1, base_hp=100, base_rep=100, background_key="office", is_active=True)
     db.add(level1); await db.flush()
     await seed_level1(db, L1_ID)
 
     # Уровень 2
-    level2 = Level(id=L2_ID, name="Удаленка из дома", order_index=2, base_hp=100, base_rep=100, background_key="home", is_active=True)
+    level2 = Level(id=L2_ID, name="Защита устройств", order_index=2, base_hp=100, base_rep=100, background_key="home", is_active=True)
     db.add(level2); await db.flush()
     await seed_level2(db, L2_ID)
 
     # Уровень 3
-    level3 = Level(id=L3_ID, name="Общественный Wi-Fi", order_index=3, base_hp=100, base_rep=100, background_key="cafe", is_active=True)
+    level3 = Level(id=L3_ID, name="Безопасность в городе", order_index=3, base_hp=100, base_rep=100, background_key="cafe", is_active=True)
     db.add(level3); await db.flush()
     await seed_level3(db, L3_ID)
 

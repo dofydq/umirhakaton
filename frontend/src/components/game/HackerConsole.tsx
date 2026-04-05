@@ -40,12 +40,12 @@ export default function HackerConsole() {
     ? hackerPayload.terminal.split('\n').filter(Boolean)
     : ['[ERR] СИСТЕМА СКОМПРОМЕТИРОВАНА.'];
 
-  // Выводим ВСЕ строки из бэкенда и уменьшаем задержку
+  // Лимитируем количество строк для производительности (последние 50)
   const lines = [
     ...rawLines,
     lastAttackTheory ? `[АНАЛИЗ] ${lastAttackTheory}` : null,
     lastPreventionRule ? `[ЗАЩИТА] ${lastPreventionRule}` : null,
-  ].filter(Boolean) as string[];
+  ].filter(Boolean).slice(-50) as string[];
 
   useEffect(() => {
     const el = containerRef.current;

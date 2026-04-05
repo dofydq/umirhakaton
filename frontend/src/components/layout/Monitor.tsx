@@ -8,6 +8,7 @@ import HackerConsole from '@/components/game/HackerConsole';
 import GameOverScreen from '@/components/game/GameOverScreen';
 import FeedbackModal from '@/components/game/FeedbackModal';
 import HackerGlitchOverlay from '@/components/game/HackerGlitchOverlay';
+import LevelComplete from '@/components/game/LevelComplete';
 
 const LinkStatusBar = memo(function LinkStatusBar() {
   const hoveredUrl = useGameStore((s) => s.hoveredUrl);
@@ -30,13 +31,16 @@ const LinkStatusBar = memo(function LinkStatusBar() {
 const MonitorContent = memo(function MonitorContent({ children }: { children: React.ReactNode }) {
   const isHackerMode = useGameStore((s) => s.isHackerMode);
   const isGameOver = useGameStore((s) => s.isGameOver);
+  const isLevelCompleted = useGameStore((s) => s.levelStatus === 'completed');
 
   return (
     <>
-      {!isHackerMode && !isGameOver && <StatusBar />}
+      {!isHackerMode && !isGameOver && !isLevelCompleted && <StatusBar />}
       <div className="h-full w-full pt-12">
         <AnimatePresence mode="wait">
-          {isGameOver ? (
+          {isLevelCompleted ? (
+            <LevelComplete key="complete" />
+          ) : isGameOver ? (
             <GameOverScreen key="gameover" />
           ) : isHackerMode ? (
             <HackerConsole key="hacker" />

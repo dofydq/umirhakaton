@@ -31,17 +31,27 @@ export default function FeedbackModal() {
         >
           <motion.div
             key="feedback-card"
-            initial={{ opacity: 0, scale: 0.95, y: 15 }}
+            layoutId="feedback-card"
+            initial={{ opacity: 0, scale: 0.9, y: 30 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: -10 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 600 }} // Более жесткая пружина (snappy)
+            exit={{ opacity: 0, scale: 0.95, y: -20 }}
+            transition={{ 
+              type: 'spring', 
+              damping: 22, 
+              stiffness: 180,
+              mass: 0.8
+            }}
             onClick={(e) => e.stopPropagation()}
             className={`relative w-full max-w-lg overflow-hidden rounded-[2.5rem] border shadow-2xl gpu-accelerated ${
               isPositive
-                ? 'border-emerald-500/30 bg-emerald-950/60 shadow-emerald-500/10'
-                : 'border-rose-500/30 bg-rose-950/60 shadow-rose-500/10'
+                ? 'border-emerald-500/30 bg-emerald-950/80 shadow-emerald-500/20'
+                : 'border-rose-500/30 bg-rose-950/80 shadow-rose-500/20'
             }`}
-            style={{ willChange: 'transform, opacity' }}
+            style={{ 
+              willChange: 'transform, opacity',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)'
+            }}
           >
             <div className={`flex items-center gap-4 p-5 ${isPositive ? 'bg-emerald-500/10' : 'bg-rose-500/10'}`}>
               <div
@@ -92,11 +102,11 @@ export default function FeedbackModal() {
                 <motion.div
                   initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.04 }} // Быстрее (было 0.08)
-                  className="space-y-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 transition-colors hover:bg-emerald-500/10 gpu-accelerated"
+                  transition={{ delay: 0.1 }}
+                  className="space-y-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 transition-all hover:bg-emerald-500/10 gpu-accelerated"
                 >
                   <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
-                    <Shield size={12} /> // КАК_ЗАЩИТИТЬСЯ
+                    <Shield size={12} /> <span className="opacity-60">КАК_ЗАЩИТИТЬСЯ?</span>
                   </div>
                   <p className="font-mono text-[10px] leading-relaxed text-emerald-100/70">
                     {lastPreventionRule}

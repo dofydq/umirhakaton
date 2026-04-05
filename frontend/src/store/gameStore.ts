@@ -109,6 +109,7 @@ export interface GameState {
   register: (details: any) => Promise<void>;
   logout: () => void;
   setAuthRequired: (v: boolean) => void;
+  exitLevel: () => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -170,7 +171,19 @@ export const useGameStore = create<GameState>((set, get) => ({
   setHackerTyping: (v: boolean) => set({ isHackerTyping: v, isEnemyTyping: v }),
   setHackerMode: (isHackerMode: boolean) => set({ isHackerMode }),
   setHackEffect: (currentHackEffect) => set({ currentHackEffect }),
-  closeFeedback: () => set({ showFeedback: false, lastFeedback: null, lastAttackLabel: null, lastAttackTheory: null, lastPreventionRule: null }),
+  closeFeedback: () => {
+    const isLevel1Fail = get().levelId === L1_ID && !get().isLastActionCorrect;
+    set({ 
+      showFeedback: false, 
+      lastFeedback: null, 
+      lastAttackLabel: null, 
+      lastAttackTheory: null, 
+      lastPreventionRule: null 
+    });
+    if (isLevel1Fail) {
+      set({ isHackerMode: true });
+    }
+  },
 
   fetchLevels: async () => {
     try {
@@ -280,7 +293,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         playSfx('error');
         const currentLevelId = get().levelId;
 
-        // --- LEVEL 1 SPECIAL LOGIC: 1s Shock + Terminal ---
+        // --- LEVEL 1 SPECIAL LOGIC: 1s Shock + Feedback Modal ---
         if (currentLevelId === L1_ID) {
           set({ 
             isSystemGlitch: true,
@@ -291,17 +304,16 @@ export const useGameStore = create<GameState>((set, get) => ({
             isLoading: false,
           });
 
-          // Short shock for the office scenario, then show the console quickly
           setTimeout(() => {
             set({
               isSystemGlitch: false,
               isShaking: false,
-              isHackerMode: true,
-              hackerPayload: result.hacker_view_payload || { terminal: result.feedback_text || "SYSTEM COMPROMISED." },
               lastFeedback: result.feedback_text ?? null,
               lastAttackLabel: result.attack_label ?? null,
               lastAttackTheory: result.attack_theory ?? null,
               lastPreventionRule: result.prevention_rule ?? null,
+              showFeedback: true,
+              hackerPayload: result.hacker_view_payload || { terminal: result.feedback_text || "SYSTEM COMPROMISED." },
             });
           }, 350);
           return; // Skip standard flow
@@ -446,6 +458,19 @@ export const useGameStore = create<GameState>((set, get) => ({
       set({ isLoading: false });
       throw e;
     }
+  },
+
+  exitLevel: () => {
+    set({
+      levelStatus: null,
+      levelSelected: false,
+      nextEvent: null,
+      activeApp: 'levels',
+      isHackerMode: false,
+      showFeedback: false,
+      hackerPayload: null,
+    });
+    get().fetchLevels();
   },
 
   logout: () => {

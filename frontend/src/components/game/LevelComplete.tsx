@@ -28,7 +28,7 @@ export default function LevelComplete() {
         </motion.div>
 
         <h1 className="text-6xl font-black text-white tracking-tighter uppercase mb-2 italic">
-          Уровень Пройден!
+          Сценарий Пройден!
         </h1>
         <p className="text-blue-400 font-bold tracking-[0.3em] mb-12 uppercase text-sm">
           МИССИЯ_ВЫПОЛНЕНА // РЕЗУЛЬТАТЫ_ПОДТВЕРЖДЕНЫ
@@ -46,33 +46,17 @@ export default function LevelComplete() {
           </div>
         </div>
 
-        <div className="flex gap-6 justify-center">
+        <div className="flex justify-center">
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => {
-              useGameStore.setState({ levelStatus: null, levelSelected: false, nextEvent: null });
-              fetchLevels();
-              setActiveApp('levels');
+              useGameStore.getState().exitLevel();
             }}
-            className="flex items-center gap-3 px-8 py-4 bg-white/5 border border-white/10 rounded-2xl text-white font-bold uppercase tracking-widest hover:bg-white/10 transition-colors"
+            className="flex items-center gap-3 px-12 py-4 bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/30 rounded-2xl text-white font-bold uppercase tracking-widest transition-all shadow-[0_0_40px_rgba(16,185,129,0.2)]"
           >
-            <Home size={18} />
-            К уровням
-          </motion.button>
-          
-          <motion.button
-            whileHover={{ scale: 1.05, x: 5 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => {
-              useGameStore.setState({ levelStatus: null, levelSelected: false, nextEvent: null });
-              fetchLevels();
-              setActiveApp('levels');
-            }}
-            className="flex items-center gap-3 px-8 py-4 bg-blue-600 rounded-2xl text-white font-bold uppercase tracking-widest shadow-[0_0_30px_rgba(37,99,235,0.4)] hover:bg-blue-500 transition-colors"
-          >
-            Следующая миссия
-            <ArrowRight size={18} />
+            <Zap size={18} fill="currentColor" />
+            К выбору сценария
           </motion.button>
         </div>
       </motion.div>

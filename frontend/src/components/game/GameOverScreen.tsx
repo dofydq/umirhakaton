@@ -21,7 +21,7 @@ const GlitchText = ({ text }: { text: string }) => (
 );
 
 export default function GameOverScreen() {
-  const { reputation, restartLevel } = useGameStore();
+  const { reputation, hp, restartLevel } = useGameStore();
 
   return (
     <motion.div
@@ -83,7 +83,7 @@ export default function GameOverScreen() {
         <div className="grid grid-cols-2 gap-6 w-full font-mono text-sm">
           <div className="bg-white/5 border border-white/10 rounded-xl p-4 text-center">
             <div className="text-slate-300 text-xs uppercase tracking-widest mb-1">HP осталось</div>
-            <div className="text-3xl font-black text-rose-500">0</div>
+            <div className="text-3xl font-black text-rose-500">{hp}</div>
           </div>
           <div className="bg-white/5 border border-white/10 rounded-xl p-4 text-center">
             <div className="text-slate-300 text-xs uppercase tracking-widest mb-1">Репутация</div>

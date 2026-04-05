@@ -20,25 +20,25 @@ const BG_META: Record<
   { emoji: string; subtitle: string; color: string; threat: string; desc: string }
 > = {
   office: {
-    emoji: 'Офис',
-    subtitle: 'CORPORATE_HQ',
-    color: 'from-sky-300/35 via-cyan-200/20 to-blue-400/15',
-    threat: 'Фишинг · Соц. инженерия',
-    desc: 'Обычный день в офисе быстро превращается в проверку внимательности к письмам, чатам и рутине.',
+    emoji: '📧',
+    subtitle: 'MAIL_CHAT_SECURITY',
+    color: 'from-sky-500/20 via-cyan-400/10 to-blue-600/5',
+    threat: 'Фишинг · Ссылки · Пароли',
+    desc: 'Первый этап: учимся отличать настоящие письма от подделок и защищать свои аккаунты.',
   },
   home: {
-    emoji: 'Дом',
-    subtitle: 'REMOTE_STATION',
-    color: 'from-emerald-300/30 via-teal-200/20 to-cyan-200/10',
-    threat: 'Слабые пароли · Умный дом',
-    desc: 'Домашняя сеть кажется безопасной, но именно здесь часто остаются незаметные уязвимости.',
+    emoji: '⚙️',
+    subtitle: 'SMART_HOME_SETUP',
+    color: 'from-emerald-500/20 via-teal-400/10 to-cyan-500/5',
+    threat: 'Роутеры · Умный дом · Обновления',
+    desc: 'Настраиваем защиту домашнего интернета и гаджетов, чтобы они не стали лазейкой для хакеров.',
   },
   cafe: {
-    emoji: 'Кафе',
-    subtitle: 'PUBLIC_ZONE',
-    color: 'from-amber-200/35 via-orange-200/20 to-yellow-200/15',
-    threat: 'MITM · Evil Twin',
-    desc: 'Публичный Wi‑Fi и незнакомая среда требуют максимальной цифровой осторожности.',
+    emoji: '📶',
+    subtitle: 'PUBLIC_NET_DEFENSE',
+    color: 'from-amber-500/20 via-orange-400/10 to-yellow-600/5',
+    threat: 'Wi-Fi · MITM · Трекинг',
+    desc: 'Финальный тест: как безопасно пользоваться интернетом в кафе, аэропортах и других людных местах.',
   },
 };
 
@@ -65,7 +65,7 @@ export default function LevelSelector() {
   };
 
   return (
-    <div className="relative flex h-full w-full flex-col items-center overflow-y-auto bg-transparent p-8 font-mono custom-scrollbar">
+    <div className="relative flex h-full w-full flex-col items-center justify-center bg-transparent p-6 font-mono overflow-hidden">
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.04]"
         style={{
@@ -95,25 +95,25 @@ export default function LevelSelector() {
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative z-10 mb-16 text-center"
+        className="relative z-10 mb-2 text-center"
       >
-        <p className="mb-4 flex items-center justify-center gap-4 text-[10px] font-black uppercase tracking-[0.5em] text-cyan-100/80">
+        <p className="mb-0.5 flex items-center justify-center gap-4 text-[8px] font-black uppercase tracking-[0.5em] text-cyan-100/60">
           <span className="h-px w-8 bg-cyan-100/30" />
           ВЫБОР_МИССИИ_v4.2
           <span className="h-px w-8 bg-cyan-100/30" />
         </p>
-        <h1 className="mb-6 text-6xl font-black uppercase italic tracking-tighter text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.08)]">
-          Доступные Сценарии
+        <h1 className="mb-1 text-2xl font-black uppercase italic tracking-widest text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.08)]">
+          Сценарии
         </h1>
-        <div className="mx-auto h-1.5 w-32 rounded-full bg-cyan-300 shadow-[0_0_25px_rgba(103,232,249,0.45)]" />
+        <div className="mx-auto h-1 w-20 rounded-full bg-cyan-300 shadow-[0_0_25px_rgba(103,232,249,0.45)]" />
       </motion.div>
 
-      <div className="relative z-10 grid w-full max-w-7xl grid-cols-1 gap-10 pb-16 md:grid-cols-2 lg:grid-cols-3">
+      <div className="relative z-10 grid w-full max-w-7xl grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
         {loading ? (
           [0, 1, 2].map((i) => (
             <div
               key={i}
-              className="h-[520px] w-full animate-pulse rounded-[40px] border border-white/10 bg-white/10"
+              className="h-[460px] w-full animate-pulse rounded-[40px] border border-white/10 bg-white/10"
             />
           ))
         ) : (
@@ -129,10 +129,10 @@ export default function LevelSelector() {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ delay: idx * 0.1, type: 'spring', stiffness: 100 }}
                 onClick={() => !isStarting && handleStart(level)}
-                className="group relative flex h-[520px] w-full cursor-pointer select-none"
+                className="group relative flex h-[460px] w-full cursor-pointer select-none"
               >
                 <div
-                  className={`relative flex h-full w-full flex-col overflow-hidden rounded-[40px] border-2 p-10 transition-all duration-700 ${
+                  className={`relative flex h-full w-full flex-col overflow-hidden rounded-[40px] border-2 p-8 transition-all duration-700 ${
                     isLocked
                       ? 'border-white/10 bg-slate-900/45 grayscale saturate-50'
                       : 'border-white/15 bg-white/10 group-hover:-translate-y-2 group-hover:border-cyan-300/40 group-hover:shadow-[0_0_60px_rgba(103,232,249,0.14)]'
@@ -162,29 +162,15 @@ export default function LevelSelector() {
                       {isLocked ? 'LOCK' : meta.emoji}
                     </div>
 
-                    <h2 className="mb-2 text-3xl font-black uppercase tracking-widest text-white transition-colors group-hover:text-cyan-100">
+                    <h2 className="mb-4 text-3xl font-black uppercase tracking-widest text-white transition-colors group-hover:text-cyan-100">
                       {level.name}
                     </h2>
-                    <p className="mb-6 text-[11px] font-bold uppercase tracking-[0.3em] text-white/70">
-                      {meta.subtitle}
-                    </p>
 
                     {!isLocked && (
-                      <p className="mb-8 max-w-[240px] text-sm font-medium leading-relaxed text-slate-100/85">
+                      <p className="mb-4 max-w-[240px] text-sm font-medium leading-relaxed text-slate-100/85">
                         {meta.desc}
                       </p>
                     )}
-
-                    <div className="flex flex-wrap justify-center gap-2 opacity-90 transition-opacity group-hover:opacity-100">
-                      {meta.threat.split('·').map((t, i) => (
-                        <span
-                          key={i}
-                          className="rounded-lg border border-white/15 bg-white/10 px-3 py-1 text-[9px] font-bold uppercase tracking-wider text-slate-100"
-                        >
-                          {t.trim()}
-                        </span>
-                      ))}
-                    </div>
                   </div>
 
                   <div className="relative z-10 mt-10 flex items-center justify-between border-t border-white/10 pt-8">
@@ -261,7 +247,7 @@ export default function LevelSelector() {
       <motion.div
         animate={{ opacity: [0.3, 0.6, 0.3] }}
         transition={{ repeat: Infinity, duration: 4 }}
-        className="my-12 flex items-center gap-6 text-[10px] font-bold uppercase tracking-[1em] text-slate-200/35"
+        className="mt-16 pb-12 flex items-center gap-6 text-[9px] font-bold uppercase tracking-[1em] text-slate-200/35"
       >
         <div className="h-px w-20 bg-white/10" />
         ПРОТОКОЛ_МИССИИ_v.4.0.1
