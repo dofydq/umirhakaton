@@ -43,14 +43,15 @@ const LEAGUES: Record<string, { color: string; gradient: string; icon: string; s
 // ──────────────────────────────────────────────────────────
 // CWE Badge
 // ──────────────────────────────────────────────────────────
-const CweBadge = ({ tag, count, index }: { tag: string; count: number; index: number }) => {
+const CweBadge = React.memo(({ tag, count, index }: { tag: string; count: number; index: number }) => {
   const isCWE = tag.toUpperCase().includes('CWE');
   return (
     <motion.div 
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay: 0.3 + index * 0.1 }}
-      className="group flex items-center gap-4 p-4 bg-white/[0.03] rounded-2xl border border-white/5 hover:border-white/10 hover:bg-white/[0.05] transition-all relative overflow-hidden"
+      className="group flex items-center gap-4 p-4 bg-white/[0.03] rounded-2xl border border-white/5 hover:border-white/10 hover:bg-white/[0.05] relative overflow-hidden gpu-accelerated"
+      style={{ willChange: 'transform, opacity', transition: 'border-color 0.2s ease, background-color 0.2s ease' }}
     >
       <div className="absolute inset-y-0 left-0 w-1 bg-rose-500/40 group-hover:bg-rose-500 transition-colors" />
       <span className={`shrink-0 px-3 py-1 rounded-lg text-[9px] font-black tracking-widest uppercase border ${
@@ -65,7 +66,8 @@ const CweBadge = ({ tag, count, index }: { tag: string; count: number; index: nu
       </div>
     </motion.div>
   );
-};
+});
+CweBadge.displayName = 'CweBadge';
 
 // ──────────────────────────────────────────────────────────
 // Certificate Modal
@@ -264,7 +266,8 @@ export default function Dashboard() {
         <motion.div 
            animate={{ y: [0, 400, 0] }}
            transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
-           className="absolute inset-x-0 h-1 bg-white/5 z-0" 
+           className="absolute inset-x-0 h-1 bg-white/5 z-0 gpu-accelerated" 
+           style={{ willChange: 'transform' }}
         />
 
         <div className="relative z-10 flex flex-col md:flex-row items-center gap-10">
@@ -321,7 +324,7 @@ export default function Dashboard() {
             </div>
           </div>
           
-          <div className="h-[300px]">
+          <div className="h-[300px] gpu-accelerated">
              <ResponsiveContainer width="100%" height="100%">
                <RadarChart data={radarData}>
                  <PolarGrid stroke="rgba(255,255,255,0.05)" />
@@ -357,7 +360,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="flex-1 flex items-center justify-center relative">
+          <div className="flex-1 flex items-center justify-center relative gpu-accelerated">
              <div className="absolute inset-x-0 inset-y-0 flex items-center justify-center flex-col opacity-50">
                 <span className="text-[10px] font-black text-slate-700 uppercase">Отношение</span>
                 <span className="text-2xl font-black text-white">{Math.round((rep/(rep+(errors*10)||1))*100)}%</span>

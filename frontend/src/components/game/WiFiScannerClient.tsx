@@ -1,12 +1,95 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Wifi, Lock, ShieldCheck, AlertTriangle, Radio, Activity, Globe, Zap, Settings, Info, ChevronRight, Signal, Cpu, Target, Network } from 'lucide-react';
+import { Wifi, AlertTriangle, Radio, Signal, Target, Network } from 'lucide-react';
 
 interface Props {
   event: any;
   onChoice: (choiceId: string) => void;
 }
+
+const NetworkCard = React.memo(({ 
+  choice, 
+  idx, 
+  isSelected, 
+  onClick, 
+  onDoubleClick, 
+  onConnect 
+}: { 
+  choice: any; 
+  idx: number; 
+  isSelected: boolean; 
+  onClick: () => void; 
+  onDoubleClick: () => void; 
+  onConnect: (id: string) => void;
+}) => {
+  const isUnsafe = choice.text.toLowerCase().includes('open') || choice.text.toLowerCase().includes('free');
+
+  return (
+    <motion.button
+      key={choice.id}
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ delay: idx * 0.05 }}
+      onClick={onClick}
+      onDoubleClick={onDoubleClick}
+      className={`group relative p-8 rounded-[2.5rem] border transition-all duration-300 text-left flex flex-col gap-6 gpu-accelerated ${
+        isSelected 
+        ? 'bg-cyan-500/10 border-cyan-500/30 shadow-2xl' 
+        : 'bg-white/[0.02] border-white/5 hover:bg-white/[0.05] hover:border-white/10'
+      }`}
+      style={{ willChange: 'transform, opacity' }}
+    >
+      <div className="flex justify-between items-start w-full">
+        <div className={`p-4 rounded-2xl transition-all ${isUnsafe ? 'bg-rose-500/10 text-rose-500' : 'bg-cyan-500/10 text-cyan-400'}`}>
+          <Wifi size={28} className={isSelected ? "animate-pulse" : ""}   />
+        </div>
+        <div className="text-right space-y-1.5">
+          <div className="flex gap-1 justify-end">
+            {[1,2,3,4].map(bar => (
+              <div key={bar} className={`w-1.5 rounded-full transition-all ${bar <= (isUnsafe ? 4 : 3) ? (isUnsafe ? 'h-4 bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.4)]' : 'h-4 bg-cyan-500 shadow-[0_0_8px_rgba(34,211,238,0.4)]') : 'h-2 bg-white/10'}`} />
+            ))}
+          </div>
+          <p className="text-[10px] font-black uppercase text-slate-600 tracking-widest">{isUnsafe ? "Strong" : "Secure"}</p>
+        </div>
+      </div>
+
+      <div className="space-y-4 flex-1 w-full">
+        <div>
+          <h4 className="font-bold text-base text-white tracking-tight uppercase">{choice.text}</h4>
+          <div className="mt-2 flex items-center gap-2">
+            {isUnsafe ? (
+              <span className="text-[9px] font-black text-rose-400 uppercase tracking-widest flex items-center gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-rose-500" /> Открытый канал
+              </span>
+            ) : (
+              <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest flex items-center gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Протокол WPA3
+              </span>
+            )}
+          </div>
+        </div>
+
+        <AnimatePresence>
+          {isSelected && (
+            <motion.div 
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              className="pt-4 border-t border-white/5"
+            >
+              <button 
+                onClick={(e) => { e.stopPropagation(); onConnect(choice.id); }}
+                className={`w-full py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${isUnsafe ? 'bg-rose-600 hover:bg-rose-500' : 'bg-cyan-600 hover:bg-cyan-500'} text-white shadow-xl`}
+              >
+                Установить Соединение
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.button>
+  );
+});
 
 export default function WiFiScannerClient({ event, onChoice }: Props) {
   const choices = (event?.choices as any[]) || [];
@@ -22,7 +105,7 @@ export default function WiFiScannerClient({ event, onChoice }: Props) {
     <div className="w-full h-full flex bg-[#0f1118]/80 text-white font-sans overflow-hidden">
       
       {/* Sidebar - App Navigation & Status */}
-      <div className="w-80 border-r border-white/5 flex flex-col bg-black/40 backdrop-blur-xl shrink-0">
+      <div className="w-80 border-r border-white/5 flex flex-col bg-black/60 shrink-0 gpu-accelerated">
         <div className="p-6 border-b border-white/5 bg-white/5">
            <div className="flex items-center gap-3 mb-1">
               <div className="p-2 bg-cyan-500/20 rounded-lg">
@@ -51,7 +134,11 @@ export default function WiFiScannerClient({ event, onChoice }: Props) {
                        <span className="text-cyan-400">92%</span>
                     </div>
                     <div className="h-1 bg-white/5 rounded-full overflow-hidden">
-                       <motion.div initial={{ width: 0 }} animate={{ width: '92%' }} className="h-full bg-cyan-500/40" />
+                        <motion.div 
+                           initial={{ scaleX: 0 }} 
+                           animate={{ scaleX: 0.92 }} 
+                           className="h-full bg-cyan-500/40 origin-left gpu-accelerated" 
+                        />
                     </div>
                  </div>
                  <div className="flex gap-2">
@@ -144,81 +231,24 @@ export default function WiFiScannerClient({ event, onChoice }: Props) {
                     </div>
                  </motion.div>
               ) : (
-                 <motion.div 
-                   key="list"
-                   initial={{ opacity: 0, y: 20 }}
-                   animate={{ opacity: 1, y: 0 }}
-                   className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-6"
-                 >
-                    {choices.map((choice, idx) => {
-                       const isUnsafe = choice.text.toLowerCase().includes('open') || choice.text.toLowerCase().includes('free');
-                       const isSelected = selectedId === choice.id;
-
-                       return (
-                          <motion.button
-                            key={choice.id}
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: idx * 0.05 }}
-                            onClick={() => setSelectedId(choice.id)}
-                            onDoubleClick={() => onChoice(choice.id)}
-                            className={`group relative p-8 rounded-[2.5rem] border transition-all duration-300 text-left flex flex-col gap-6 ${
-                               isSelected 
-                               ? 'bg-cyan-500/10 border-cyan-500/30 shadow-2xl' 
-                               : 'bg-white/[0.02] border-white/5 hover:bg-white/[0.05] hover:border-white/10'
-                            }`}
-                          >
-                             <div className="flex justify-between items-start w-full">
-                                <div className={`p-4 rounded-2xl transition-all ${isUnsafe ? 'bg-rose-500/10 text-rose-500' : 'bg-cyan-500/10 text-cyan-400'}`}>
-                                   <Wifi size={28} className={isSelected ? "animate-pulse" : ""}   />
-                                </div>
-                                <div className="text-right space-y-1.5">
-                                   <div className="flex gap-1 justify-end">
-                                      {[1,2,3,4].map(bar => (
-                                         <div key={bar} className={`w-1.5 rounded-full transition-all ${bar <= (isUnsafe ? 4 : 3) ? (isUnsafe ? 'h-4 bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.4)]' : 'h-4 bg-cyan-500 shadow-[0_0_8px_rgba(34,211,238,0.4)]') : 'h-2 bg-white/10'}`} />
-                                      ))}
-                                   </div>
-                                   <p className="text-[10px] font-black uppercase text-slate-600 tracking-widest">{isUnsafe ? "Strong" : "Secure"}</p>
-                                </div>
-                             </div>
-
-                             <div className="space-y-4 flex-1 w-full">
-                                <div>
-                                   <h4 className="font-bold text-base text-white tracking-tight uppercase">{choice.text}</h4>
-                                   <div className="mt-2 flex items-center gap-2">
-                                      {isUnsafe ? (
-                                         <span className="text-[9px] font-black text-rose-400 uppercase tracking-widest flex items-center gap-2">
-                                            <div className="w-1.5 h-1.5 rounded-full bg-rose-500" /> Открытый канал
-                                         </span>
-                                      ) : (
-                                         <span className="text-[9px] font-black text-emerald-500 uppercase tracking-widest flex items-center gap-2">
-                                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Протокол WPA3
-                                         </span>
-                                      )}
-                                   </div>
-                                </div>
-
-                                <AnimatePresence>
-                                   {isSelected && (
-                                      <motion.div 
-                                        initial={{ height: 0, opacity: 0 }}
-                                        animate={{ height: 'auto', opacity: 1 }}
-                                        className="pt-4 border-t border-white/5"
-                                      >
-                                         <button 
-                                           onClick={(e) => { e.stopPropagation(); onChoice(choice.id); }}
-                                           className={`w-full py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${isUnsafe ? 'bg-rose-600 hover:bg-rose-500' : 'bg-cyan-600 hover:bg-cyan-500'} text-white shadow-xl`}
-                                         >
-                                            Установить Соединение
-                                         </button>
-                                      </motion.div>
-                                   )}
-                                </AnimatePresence>
-                             </div>
-                          </motion.button>
-                       );
-                    })}
-                 </motion.div>
+                  <motion.div 
+                    key="list"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-6 gpu-accelerated"
+                  >
+                     {choices.map((choice, idx) => (
+                        <NetworkCard
+                           key={choice.id}
+                           choice={choice}
+                           idx={idx}
+                           isSelected={selectedId === choice.id}
+                           onClick={() => setSelectedId(choice.id)}
+                           onDoubleClick={() => onChoice(choice.id)}
+                           onConnect={onChoice}
+                        />
+                     ))}
+                  </motion.div>
               )}
            </AnimatePresence>
         </div>

@@ -6,6 +6,43 @@ import FileInspectorClient from '@/components/game/FileInspectorClient';
 import UrlInspectorClient from '@/components/game/UrlInspectorClient';
 import EmailInspectorClient from '@/components/game/EmailInspectorClient';
 
+const EmailListItem = React.memo(({ 
+  email, 
+  isActive, 
+  onClick 
+}: { 
+  email: any; 
+  isActive: boolean; 
+  onClick: () => void 
+}) => {
+  return (
+    <div 
+      onClick={onClick}
+      className={`p-5 border-b border-white/5 cursor-pointer transition-all duration-300 gpu-accelerated ${
+        isActive ? 'bg-blue-500/15 border-l-4 border-l-blue-500 shadow-[inset_10px_0_20px_rgba(59,130,246,0.1)]' : 'hover:bg-white/5'
+      }`}
+    >
+      <div className="flex justify-between items-start mb-2">
+        <span className={`font-bold text-xs truncate pr-2 ${isActive ? 'text-white' : 'text-slate-200'}`}>
+          {email.payload?.sender || "Неизвестный отправитель"}
+        </span>
+        <span className={`text-[11px] flex items-center shrink-0 ${isActive ? 'text-blue-300' : 'text-slate-400'}`}>
+          {email.is_history ? <Clock className="w-3 h-3 mr-1 text-slate-300"/> : <Clock className="w-3 h-3 mr-1 text-blue-400"/>}
+          {email.payload?.time || (email.is_history ? "Архив" : "Сейчас")}
+        </span>
+      </div>
+      <div className={`text-xs truncate w-full ${isActive ? 'text-blue-100' : 'text-slate-300'}`}>
+        {email.payload?.subject || "Без темы"}
+      </div>
+      {email.is_history && (
+        <div className={`mt-2 text-[9px] font-bold uppercase tracking-widest ${email.is_correct ? 'text-emerald-500' : 'text-rose-500'}`}>
+          // ЗАВЕРШЕНО
+        </div>
+      )}
+    </div>
+  );
+});
+
 const Typewriter = ({ text, speed = 25, onComplete }: { text: string, speed?: number, onComplete?: () => void }) => {
   const [displayedText, setDisplayedText] = useState("");
   const { setHoveredUrl } = useGameStore();
@@ -123,7 +160,7 @@ export default function EmailClient() {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.22, ease: 'easeOut' }}
-        className="w-full h-full bg-slate-900/40 backdrop-blur-md border border-white/10 rounded-2xl flex flex-col items-center justify-center text-white relative"
+        className="w-full h-full bg-slate-900/60 border border-white/10 rounded-2xl flex flex-col items-center justify-center text-white relative gpu-accelerated"
       >
         <button 
           onClick={() => setActiveApp('desktop')}
@@ -151,7 +188,7 @@ export default function EmailClient() {
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.22, ease: 'easeOut' }}
-      className="w-full h-full flex flex-col bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden text-slate-200 shadow-2xl"
+      className="w-full h-full flex flex-col bg-slate-900/85 backdrop-blur-md border border-white/10 rounded-2xl overflow-hidden text-slate-200 shadow-2xl gpu-accelerated"
     >
       {/* Universal Top Bar */}
       <div className="flex gap-2 p-3 px-6 shadow-md z-10 sticky top-0 items-center justify-between border-b border-white/5 bg-black/60">
@@ -188,33 +225,14 @@ export default function EmailClient() {
           </span>
         </div>
         
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto custom-scrollbar gpu-accelerated">
           {emails.map((email) => (
-            <div 
+            <EmailListItem
               key={email.id}
+              email={email}
+              isActive={activeEventId === email.id}
               onClick={() => setActiveEventId(email.id)}
-              className={`p-5 border-b border-white/5 cursor-pointer transition-all duration-300 ${
-                activeEventId === email.id ? 'bg-blue-500/15 border-l-4 border-l-blue-500 shadow-[inset_10px_0_20px_rgba(59,130,246,0.1)]' : 'hover:bg-white/5'
-              }`}
-            >
-              <div className="flex justify-between items-start mb-2">
-                <span className={`font-bold text-xs truncate pr-2 ${activeEventId === email.id ? 'text-white' : 'text-slate-200'}`}>
-                  {email.payload?.sender || "Неизвестный отправитель"}
-                </span>
-                <span className={`text-[11px] flex items-center shrink-0 ${activeEventId === email.id ? 'text-blue-300' : 'text-slate-400'}`}>
-                  {email.is_history ? <Clock className="w-3 h-3 mr-1 text-slate-300"/> : <Clock className="w-3 h-3 mr-1 text-blue-400"/>}
-                  {email.payload?.time || (email.is_history ? "Архив" : "Сейчас")}
-                </span>
-              </div>
-              <div className={`text-xs truncate w-full ${activeEventId === email.id ? 'text-blue-100' : 'text-slate-300'}`}>
-                {email.payload?.subject || "Без темы"}
-              </div>
-              {email.is_history && (
-                <div className={`mt-2 text-[9px] font-bold uppercase tracking-widest ${email.is_correct ? 'text-emerald-500' : 'text-rose-500'}`}>
-                  // ЗАВЕРШЕНО
-                </div>
-              )}
-            </div>
+            />
           ))}
         </div>
       </div>

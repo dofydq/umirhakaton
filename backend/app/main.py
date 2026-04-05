@@ -2,11 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from app.api import game, auth, users, ws, knowledge, admin
-from app.core.limiter import limiter
 from app.core.exceptions import setup_exception_handlers
 
 app = FastAPI(title="Cybersecurity Simulator API")
-app.state.limiter = limiter
 
 setup_exception_handlers(app)
 

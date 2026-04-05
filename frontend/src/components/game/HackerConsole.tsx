@@ -7,36 +7,22 @@ import { useGameStore } from '@/store/gameStore';
 // Single log line with typewriter
 // ---------------------------------------------------------------------------
 const LogLine = ({ line, delay }: { line: string; delay: number }) => {
-  const [text, setText] = React.useState('');
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      let i = 0;
-      const iv = setInterval(() => {
-        setText(line.slice(0, i + 1));
-        i++;
-        if (i >= line.length) clearInterval(iv);
-      }, 18);
-      return () => clearInterval(iv);
-    }, delay);
-    return () => clearTimeout(timer);
-  }, [line, delay]);
-
   const color =
-    line.startsWith('[SUCCESS]') ? 'text-emerald-400' :
-    line.startsWith('[INFO]')    ? 'text-cyan-400' :
-    line.startsWith('[WARN]')    ? 'text-amber-400' :
-    line.startsWith('[ERR]')     ? 'text-rose-400' :
+    line.startsWith('[УСПЕХ]') || line.startsWith('[ЗАЩИТА]') ? 'text-emerald-400' :
+    line.startsWith('[ИНФО]') || line.startsWith('[АНАЛИЗ]') ? 'text-cyan-400' :
+    line.startsWith('[ERR]')  ? 'text-rose-400' :
     'text-slate-300';
 
   return (
-    <p className={`font-mono text-sm leading-snug ${color}`}>
+    <motion.p 
+      initial={{ opacity: 0, x: -5 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: delay / 1000, duration: 0.05 }}
+      className={`font-mono text-xs leading-tight ${color}`}
+    >
       <span className="text-slate-600 mr-2 select-none">{'>'}</span>
-      {text}
-      {text.length < line.length && (
-        <span className="animate-pulse ml-0.5 text-emerald-400">█</span>
-      )}
-    </p>
+      {line}
+    </motion.p>
   );
 };
 
@@ -54,25 +40,21 @@ export default function HackerConsole() {
     ? hackerPayload.terminal.split('\n').filter(Boolean)
     : ['[ERR] СИСТЕМА СКОМПРОМЕТИРОВАНА.'];
 
-  // Pad with atmosphere lines
+  // Выводим ВСЕ строки из бэкенда и уменьшаем задержку
   const lines = [
-    '[ИНФО] Установка зашифрованного туннеля...',
-    '[ИНФО] Обход правил брандмауэра...',
     ...rawLines,
-    lastAttackTheory ? `[ИНФО] АНАЛИЗ УГРОЗЫ: ${lastAttackTheory}` : null,
-    lastPreventionRule ? `[УСПЕХ] ПРАВИЛО ЗАЩИТЫ: ${lastPreventionRule}` : null,
-    '[ИНФО] Эксфильтрация данных...',
-    '[ВНИМАНИЕ] Сработала IDS — подавление...',
+    lastAttackTheory ? `[АНАЛИЗ] ${lastAttackTheory}` : null,
+    lastPreventionRule ? `[ЗАЩИТА] ${lastPreventionRule}` : null,
   ].filter(Boolean) as string[];
 
   useEffect(() => {
     const el = containerRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [isHackerMode]);
+  }, [isHackerMode, lines]);
 
-  // Show button after all typewriter animations finish
   useEffect(() => {
-    const totalDuration = lines.length * 500 + 500;
+    // Почти мгновенное появление кнопки
+    const totalDuration = lines.length * 5 + 20; 
     const timer = setTimeout(() => setShowFixButton(true), totalDuration);
     return () => clearTimeout(timer);
   }, [lines.length]);
@@ -88,92 +70,74 @@ export default function HackerConsole() {
   return (
     <motion.div
       key="hacker-console"
-      initial={{ opacity: 0, scale: 1.03, filter: 'blur(8px)' }}
-      animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-      exit={{ opacity: 0, scale: 0.97, filter: 'blur(8px)' }}
-      transition={{ duration: 0.35 }}
-      className="absolute inset-0 z-30 bg-black flex flex-col overflow-hidden"
+      initial={{ opacity: 0, filter: 'blur(10px)' }}
+      animate={{ opacity: 1, filter: 'blur(0px)' }}
+      exit={{ opacity: 0, filter: 'blur(10px)' }}
+      transition={{ duration: 0.15 }}
+      className="absolute inset-0 z-30 flex items-center justify-center p-4 md:p-10 bg-slate-950/60 backdrop-blur-md"
     >
-      {/* scanlines */}
-      <div className="absolute inset-0 pointer-events-none z-10"
-        style={{
-          background: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,80,0.018) 2px, rgba(0,255,80,0.018) 4px)',
-        }}
-      />
-
-      {/* glitch overlay */}
-      <motion.div
-        className="absolute inset-0 pointer-events-none z-20"
-        animate={{ opacity: [0, 0.08, 0, 0.12, 0] }}
-        transition={{ repeat: Infinity, duration: 0.4, repeatDelay: 1.2 }}
-        style={{ background: 'rgba(0,255,80,0.06)' }}
-      />
-
-      {/* Header */}
-      <div className="shrink-0 p-4 border-b border-emerald-500/20 flex items-center gap-3">
-        <motion.div
-          animate={{ opacity: [1, 0.3, 1] }}
-          transition={{ repeat: Infinity, duration: 0.8 }}
-          className="w-2.5 h-2.5 rounded-full bg-emerald-500"
-        />
-        <span className="font-mono text-emerald-500 text-xs tracking-[0.2em] uppercase">
-          root@целевая-машина — bash — 80×24
-        </span>
-        <span className="ml-auto font-mono text-xs text-rose-400 tracking-widest animate-pulse uppercase">
-          ⚠ ВТОРЖЕНИЕ В ПРОЦЕССЕ
-        </span>
-      </div>
-
-      {/* Log area */}
-      <div
-        ref={containerRef}
-        className="flex-1 overflow-y-auto p-6 space-y-1 custom-scrollbar"
+      <motion.div 
+        initial={{ scale: 0.98, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        className="relative w-full max-w-3xl h-full max-h-[600px] bg-black rounded-2xl border border-emerald-500/40 flex flex-col overflow-hidden shadow-[0_0_80px_rgba(16,185,129,0.2)]"
       >
-        {lines.map((line, i) => (
-          <LogLine key={i} line={line} delay={i * 500} />
-        ))}
-        
-        {/* Fix Button (Level 1 only as primary feedback) */}
-        <AnimatePresence>
-          {showFixButton && levelId === L1_ID && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-8 pt-4 border-t border-emerald-500/20"
-            >
-              <button
-                onClick={handleFix}
-                className="w-full py-4 bg-emerald-950/40 border-2 border-emerald-500 text-emerald-400 font-mono font-bold text-lg hover:bg-emerald-500 hover:text-black transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] group"
-              >
-                <span className="group-hover:tracking-widest transition-all uppercase">
-                  [ ПОНЯТНО, ИСПРАВИТЬ ]
-                </span>
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* Progress bar */}
-      <div className="shrink-0 p-4 border-t border-emerald-500/10">
-        <div className="flex justify-between text-[10px] font-mono text-emerald-600 mb-1">
-          <span>{showFixButton ? "ВЗЛОМ ЗАВЕРШЕН" : "ПЕРЕДАЧА ПОЛЕЗНОЙ НАГРУЗКИ"}</span>
-          <motion.span
-            animate={showFixButton ? {} : { opacity: [0.5, 1, 0.5] }}
-            transition={{ repeat: Infinity, duration: 1 }}
-          >
-            {showFixButton ? "100%" : "ЗАГРУЗКА..."}
-          </motion.span>
-        </div>
-        <div className="h-1 bg-emerald-500/10 rounded-full overflow-hidden">
+        <div className="shrink-0 p-3 bg-emerald-500/5 border-b border-emerald-500/20 flex items-center gap-3">
           <motion.div
-            className="h-full bg-emerald-500 rounded-full"
-            initial={{ width: '0%' }}
-            animate={showFixButton ? { width: '100%' } : { width: '90%' }}
-            transition={{ duration: 1.8, ease: 'linear' }}
+            animate={{ opacity: [1, 0.4, 1] }}
+            transition={{ repeat: Infinity, duration: 0.5 }}
+            className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]"
           />
+          <span className="font-mono text-emerald-500 text-[10px] tracking-widest uppercase opacity-70">
+            terminal — intrusion_detected
+          </span>
+          <span className="ml-auto font-mono text-[10px] text-rose-500 tracking-tighter animate-pulse uppercase font-bold">
+            ⚠ payload_active
+          </span>
         </div>
-      </div>
+
+        <div
+          ref={containerRef}
+          className="flex-1 overflow-y-auto p-5 space-y-0.5 custom-scrollbar scroll-smooth"
+        >
+          {lines.map((line, i) => (
+            <LogLine key={i} line={line} delay={i * 5} />
+          ))}
+          
+          <AnimatePresence>
+            {showFixButton && (
+              <motion.div
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-6 pt-4 border-t border-emerald-500/10"
+              >
+                <button
+                  onClick={handleFix}
+                  className="w-full py-3 bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-mono font-bold text-sm hover:bg-emerald-500 hover:text-black transition-all rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.1)]"
+                >
+                  <span className="uppercase tracking-widest">
+                    [ Устранить угрозу ]
+                  </span>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="shrink-0 p-3 border-t border-emerald-500/10 bg-black/40">
+          <div className="flex justify-between text-[9px] font-mono text-emerald-700/80 mb-1">
+            <span>{showFixButton ? "CRITICAL_ERROR_LOGGED" : "EXECUTING_REMOTE_SHELL"}</span>
+            <span className="animate-pulse">{showFixButton ? "DONE" : "RUNNING..."}</span>
+          </div>
+          <div className="h-0.5 bg-emerald-500/5 rounded-full overflow-hidden">
+            <motion.div
+              className="h-full bg-emerald-500"
+              initial={{ width: '0%' }}
+              animate={showFixButton ? { width: '100%' } : { width: '100%' }}
+              transition={{ duration: 0.1 }}
+            />
+          </div>
+        </div>
+      </motion.div>
 
       <style>{`
         .custom-scrollbar::-webkit-scrollbar { width: 4px; }

@@ -14,7 +14,7 @@ const RansomwareEffect = () => (
     initial={{ opacity: 0 }}
     animate={{ opacity: 1 }}
     exit={{ opacity: 0 }}
-    className="absolute inset-0 bg-red-950/90 flex flex-col items-center justify-center z-[100] backdrop-blur-sm"
+    className="absolute inset-0 bg-red-950/80 flex flex-col items-center justify-center z-[100] backdrop-blur-sm gpu-accelerated"
   >
     <motion.div
       animate={{ 
@@ -48,8 +48,8 @@ const DataStealEffect = () => (
     initial={{ opacity: 0 }}
     animate={{ opacity: 1 }}
     exit={{ opacity: 0 }}
-    className="absolute inset-0 bg-black/40 z-[100] overflow-hidden"
-    style={{ backdropFilter: 'invert(1) grayscale(0.5)' }}
+    className="absolute inset-0 bg-white/20 mix-blend-difference z-[100] overflow-hidden gpu-accelerated"
+    style={{ willChange: 'transform, opacity' }}
   >
     {/* Falling folders representing theft */}
     {[...Array(12)].map((_, i) => (
@@ -88,7 +88,7 @@ const PrivacyLeakEffect = () => (
     initial={{ opacity: 0 }}
     animate={{ opacity: 1 }}
     exit={{ opacity: 0 }}
-    className="absolute inset-0 z-[100] pointer-events-none overflow-hidden"
+    className="absolute inset-0 z-[100] pointer-events-none overflow-hidden gpu-accelerated"
   >
     {/* Static noise from globals.css */}
     <div className="absolute inset-0 noise-overlay opacity-30" />

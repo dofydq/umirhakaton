@@ -28,8 +28,8 @@ const MOCK_CONTACTS: Contact[] = [
 
 // --- Sub-components ---
 
-const TypingIndicator = () => (
-  <div className="flex items-end gap-2 px-4 py-2">
+const TypingIndicator = React.memo(() => (
+  <div className="flex items-end gap-2 px-4 py-2 gpu-accelerated">
     <div className="w-8 h-8 rounded-full bg-slate-700 shrink-0 flex items-center justify-center text-slate-400">
       <User size={14} />
     </div>
@@ -44,23 +44,26 @@ const TypingIndicator = () => (
       ))}
     </div>
   </div>
-);
+));
+TypingIndicator.displayName = 'TypingIndicator';
 
-const MessageHeader = ({ sender, avatarColor }: { sender: string; avatarColor: string }) => (
-  <div className="flex items-center gap-2 mb-1 px-4 mt-4">
+const MessageHeader = React.memo(({ sender, avatarColor }: { sender: string; avatarColor: string }) => (
+  <div className="flex items-center gap-2 mb-1 px-4 mt-4 opacity-70">
     <div className={`w-6 h-6 rounded-full ${avatarColor} flex items-center justify-center text-[10px] font-bold text-white`}>
       {sender?.charAt(0)}
     </div>
     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-tighter">{sender}</span>
   </div>
-);
+));
+MessageHeader.displayName = 'MessageHeader';
 
-const MessageBubble = ({ text, isSystem, delay }: { text: string; isSystem?: boolean; delay: number }) => (
+const MessageBubble = React.memo(({ text, isSystem, delay }: { text: string; isSystem?: boolean; delay: number }) => (
   <motion.div
     initial={{ opacity: 0, y: 10, scale: 0.95 }}
     animate={{ opacity: 1, y: 0, scale: 1 }}
     transition={{ delay, type: 'spring', damping: 20, stiffness: 260 }}
-    className={`flex items-end gap-2 px-4 mb-4 ${isSystem ? 'justify-end' : ''}`}
+    className={`flex items-end gap-2 px-4 mb-4 gpu-accelerated ${isSystem ? 'justify-end' : ''}`}
+    style={{ willChange: 'transform, opacity' }}
   >
     {!isSystem && (
       <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-600 to-slate-800 shrink-0 flex items-center justify-center text-white border border-white/5">
@@ -75,7 +78,8 @@ const MessageBubble = ({ text, isSystem, delay }: { text: string; isSystem?: boo
       {text}
     </div>
   </motion.div>
-);
+));
+MessageBubble.displayName = 'MessageBubble';
 
 export default function MessengerClient() {
   const { nextEvent, history, performAction, isLoading, setActiveApp, showFeedback, lastFeedback } = useGameStore();
@@ -285,7 +289,7 @@ export default function MessengerClient() {
         </div>
 
         {/* Chat Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-2 custom-scrollbar bg-[#0f1118]/30">
+        <div className="flex-1 overflow-y-auto p-6 space-y-2 custom-scrollbar bg-[#0f1118]/30 gpu-accelerated">
           <div className="flex justify-center mb-6">
             <span className="px-3 py-1 bg-white/5 rounded-full text-[11px] text-slate-300 font-medium uppercase tracking-widest border border-white/5">Сегодня</span>
           </div>

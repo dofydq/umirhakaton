@@ -44,13 +44,16 @@ async def websocket_endpoint(websocket: WebSocket, token: str):
     user_id = get_user_id_from_token(token)
     
     if not user_id:
+        print(f"DEBUG: WebSocket rejected for token {token[:10]}...")
         await websocket.close(code=4001, reason="Invalid credentials")
         return
         
+    print(f"DEBUG: WebSocket connected for user {user_id}")
     await manager.connect(websocket, user_id)
     
     try:
         while True:
+            # Ждем данных от клиента
             data = await websocket.receive_text()
             try:
                 parsed_data = json.loads(data)
@@ -61,9 +64,13 @@ async def websocket_endpoint(websocket: WebSocket, token: str):
                 pass
                 
     except WebSocketDisconnect:
+        print(f"DEBUG: WebSocket disconnected for user {user_id}")
+        manager.disconnect(user_id)
+    except Exception as e:
+        print(f"DEBUG: WebSocket ERROR for user {user_id}: {str(e)}")
         manager.disconnect(user_id)
 
-@router.post("/api/v1/ws/trigger/{user_id}")
+@router.post("/trigger/{user_id}")
 async def trigger_hacker_action(user_id: str):
     """
     Эндпоинт для генерации сообщения hacker_action, чтобы инициировать 

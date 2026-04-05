@@ -1,24 +1,18 @@
-FROM python:3.11-slim
-
+# Build stage
+FROM python:3.11-slim AS builder
 WORKDIR /app
-
-# Системные зависимости (добавлен curl для healthchecks в будущем)
-RUN apt-get update && apt-get install -y \
-    gcc \
-    libpq-dev \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
-
-# Зависимости Python
+RUN apt-get update && apt-get install -y gcc libpq-dev && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --user --no-cache-dir -r requirements.txt
 
-# Исходники
+# Production stage
+FROM python:3.11-slim AS runner
+WORKDIR /app
+RUN apt-get update && apt-get install -y libpq-dev curl && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /root/.local /root/.local
 COPY . .
-
-# Убедимся что entrypoint исполняем
+ENV PATH=/root/.local/bin:$PATH
 RUN chmod +x start.sh
 
 EXPOSE 8000
-
 CMD ["bash", "start.sh"]

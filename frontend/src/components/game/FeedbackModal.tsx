@@ -31,82 +31,74 @@ export default function FeedbackModal() {
         >
           <motion.div
             key="feedback-card"
-            initial={{ opacity: 0, scale: 0.92, y: 20 }}
+            initial={{ opacity: 0, scale: 0.95, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: -10 }}
-            transition={{ type: 'spring', damping: 24, stiffness: 360 }}
+            exit={{ opacity: 0, scale: 0.98, y: -10 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 600 }} // Более жесткая пружина (snappy)
             onClick={(e) => e.stopPropagation()}
-            className={`relative w-full max-w-xl overflow-hidden rounded-3xl border shadow-2xl ${
+            className={`relative w-full max-w-lg overflow-hidden rounded-[2.5rem] border shadow-2xl gpu-accelerated ${
               isPositive
-                ? 'border-emerald-500/30 bg-emerald-950/40 shadow-emerald-500/10'
-                : 'border-rose-500/30 bg-rose-950/40 shadow-rose-500/10'
+                ? 'border-emerald-500/30 bg-emerald-950/60 shadow-emerald-500/10'
+                : 'border-rose-500/30 bg-rose-950/60 shadow-rose-500/10'
             }`}
+            style={{ willChange: 'transform, opacity' }}
           >
-            <div className={`flex items-center gap-4 p-6 ${isPositive ? 'bg-emerald-500/10' : 'bg-rose-500/10'}`}>
+            <div className={`flex items-center gap-4 p-5 ${isPositive ? 'bg-emerald-500/10' : 'bg-rose-500/10'}`}>
               <div
-                className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
+                className={`flex h-11 w-11 items-center justify-center rounded-2xl ${
                   isPositive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'
                 }`}
               >
-                {isPositive ? <CheckCircle size={24} /> : <AlertTriangle size={24} />}
+                {isPositive ? <CheckCircle size={22} /> : <AlertTriangle size={22} />}
               </div>
               <div>
-                <h3 className={`font-mono text-lg font-bold uppercase tracking-widest ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
+                <h3 className={`font-mono text-base font-bold uppercase tracking-widest ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
                   {isPositive ? 'УСПЕШНАЯ ЗАЩИТА' : 'КРИТИЧЕСКАЯ ОШИБКА'}
                 </h3>
-                <div className="flex items-center gap-2 font-mono text-xs text-slate-400">
-                  <span>ТЕКУЩЕЕ СОСТОЯНИЕ СИСТЕМЫ:</span>
-                  <span className={isPositive ? 'text-emerald-500' : 'text-rose-500'}>{hp}% HP</span>
-                </div>
               </div>
             </div>
 
-            <div className="space-y-6 p-8">
+            <div className="space-y-5 p-7">
               <div className="space-y-2">
-                <p className="font-mono text-sm italic leading-relaxed text-slate-200">
+                <p className="font-mono text-xs italic leading-relaxed text-slate-200">
                   "{lastFeedback}"
                 </p>
               </div>
 
               {(lastAttackLabel || lastAttackTheory) && (
                 <motion.div
-                  initial={{ opacity: 0, x: -10 }}
+                  initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.08 }}
-                  className="space-y-3 rounded-2xl border border-blue-500/20 bg-blue-500/5 p-4 transition-colors hover:bg-blue-500/10"
+                  transition={{ delay: 0.02 }} // Быстрее (было 0.04)
+                  className="space-y-3 rounded-2xl border border-blue-500/20 bg-blue-500/5 p-4 transition-colors hover:bg-blue-500/10 gpu-accelerated"
                 >
-                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-blue-400">
-                    <Radar size={14} /> // ТИП_АТАКИ
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-blue-400">
+                    <Radar size={12} /> // ТИП_АТАКИ
                   </div>
                   {lastAttackLabel && (
-                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-200">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-blue-200">
                       {lastAttackLabel}
                     </p>
                   )}
                   {lastAttackTheory && (
-                    <>
-                      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-blue-400">
-                        <BookOpen size={14} /> // ЧТО_ЭТО_ЗНАЧИТ
-                      </div>
-                      <p className="font-mono text-xs leading-relaxed text-blue-100/80">
-                        {lastAttackTheory}
-                      </p>
-                    </>
+                    <p className="font-mono text-[10px] leading-relaxed text-blue-100/70">
+                      {lastAttackTheory}
+                    </p>
                   )}
                 </motion.div>
               )}
 
               {lastPreventionRule && (
                 <motion.div
-                  initial={{ opacity: 0, x: -10 }}
+                  initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.16 }}
-                  className="space-y-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 transition-colors hover:bg-emerald-500/10"
+                  transition={{ delay: 0.04 }} // Быстрее (было 0.08)
+                  className="space-y-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 transition-colors hover:bg-emerald-500/10 gpu-accelerated"
                 >
-                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-emerald-400">
-                    <Shield size={14} /> // КАК_ЗАЩИТИТЬСЯ
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
+                    <Shield size={12} /> // КАК_ЗАЩИТИТЬСЯ
                   </div>
-                  <p className="font-mono text-xs leading-relaxed text-emerald-100/80">
+                  <p className="font-mono text-[10px] leading-relaxed text-emerald-100/70">
                     {lastPreventionRule}
                   </p>
                 </motion.div>

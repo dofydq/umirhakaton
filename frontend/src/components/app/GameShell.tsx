@@ -77,17 +77,16 @@ function useGodMode() {
 export default function GameShell() {
   const lastToastEventId = useRef<string | null>(null);
   const router = useRouter();
-  const {
-    isLoading,
-    hasError,
-    fetchCurrentLevel,
-    activeApp,
-    levelSelected,
-    hasFetched,
-    nextEvent,
-    isAuthRequired,
-    levelStatus,
-  } = useGameStore();
+  const isLoading = useGameStore((s) => s.isLoading);
+  const hasError = useGameStore((s) => s.hasError);
+  const fetchCurrentLevel = useGameStore((s) => s.fetchCurrentLevel);
+  const activeApp = useGameStore((s) => s.activeApp);
+  const levelSelected = useGameStore((s) => s.levelSelected);
+  const hasFetched = useGameStore((s) => s.hasFetched);
+  const nextEvent = useGameStore((s) => s.nextEvent);
+  const isAuthRequired = useGameStore((s) => s.isAuthRequired);
+  const levelStatus = useGameStore((s) => s.levelStatus);
+  const setActiveApp = useGameStore((s) => s.setActiveApp);
 
   useGameWebSocket();
   useGodMode();

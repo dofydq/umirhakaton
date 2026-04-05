@@ -36,7 +36,7 @@ export default function UrlInspectorClient({
     !realUrl.startsWith('https://accounts.google.com');
 
   return (
-    <div className="flex h-full min-h-[520px] flex-col overflow-hidden bg-[#1a1a2e]">
+    <div className="flex h-full min-h-[520px] flex-col overflow-hidden bg-[#1a1a2e] gpu-accelerated">
       <div className="flex shrink-0 items-center gap-2 border-b border-white/10 bg-[#2d2d3a] px-2 py-1.5">
         <div className="flex gap-1">
           <div className="h-2 w-2 rounded-full bg-red-500/60" />
@@ -46,8 +46,9 @@ export default function UrlInspectorClient({
 
         <motion.div
           onClick={() => setUrlExpanded((prev) => !prev)}
-          className="flex flex-1 cursor-pointer items-center gap-2 rounded-md border border-white/10 bg-[#1c1c28] px-2 py-1 transition-colors hover:bg-[#252535]"
+          className="flex flex-1 cursor-pointer items-center gap-2 rounded-md border border-white/10 bg-[#1c1c28] px-2 py-1 transition-colors hover:bg-[#252535] gpu-accelerated"
           whileTap={{ scale: 0.98 }}
+          style={{ willChange: 'transform' }}
         >
           {urlExpanded ? (
             <ShieldAlert size={10} className="shrink-0 text-red-400" />
@@ -64,6 +65,7 @@ export default function UrlInspectorClient({
                 className={`block truncate font-mono text-[9px] ${
                   urlExpanded ? 'text-red-300' : 'text-slate-400'
                 }`}
+                style={{ willChange: 'opacity' }}
               >
                 {urlExpanded ? realUrl : displayText}
               </motion.span>

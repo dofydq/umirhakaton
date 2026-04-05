@@ -13,16 +13,21 @@ export function useGameWebSocket() {
       const token = localStorage.getItem('access_token');
       if (!token) return;
 
-      // Получаем базу для API и заменяем протокол на ws/wss
-      const apiBase = (process.env.NEXT_PUBLIC_API_URL || window.location.origin).replace('http', 'ws');
-      const wsUrl = `${apiBase}/api/v1/ws/${token}`;
+      // Формируем базовый URL для сокета. По умолчанию используем текущий origin.
+      let apiBase = process.env.NEXT_PUBLIC_API_URL;
       
-      console.log('[WS] Connecting to:', wsUrl);
+      if (!apiBase && typeof window !== 'undefined') {
+        apiBase = window.location.origin;
+      }
+      
+      // Заменяем протокол на ws/wss в зависимости от текущего (http/https)
+      const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsHost = apiBase ? apiBase.replace(/^https?:\/\//, '') : window.location.host;
+      
+      const wsUrl = `${wsProtocol}//${wsHost}/api/v1/ws/${token}`;
       ws.current = new WebSocket(wsUrl);
 
       ws.current.onopen = () => {
-        console.log('[WS] Connected');
-
         // Heartbeat — also triggers HACKER_TYPING event from server for demo
         pingRef.current = setInterval(() => {
           if (ws.current?.readyState === WebSocket.OPEN) {
@@ -48,7 +53,6 @@ export function useGameWebSocket() {
       };
 
       ws.current.onclose = () => {
-        console.log('[WS] Closed. Reconnecting in 6s...');
         if (pingRef.current) clearInterval(pingRef.current);
         reconnectTimer = setTimeout(connect, 6_000);
       };

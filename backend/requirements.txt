@@ -12,5 +12,5 @@ python-jose[cryptography]
 python-multipart
 redis
 websockets
-slowapi
-limits
+redis
+websockets

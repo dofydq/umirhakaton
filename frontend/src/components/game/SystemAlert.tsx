@@ -60,13 +60,13 @@ export default function SystemAlert() {
   // Entrance delay
   useEffect(() => {
     setVisible(false);
-    const t = setTimeout(() => setVisible(true), 300);
+    const t = setTimeout(() => setVisible(true), 100); // Быстрое появление (было 300)
     return () => clearTimeout(t);
   }, [nextEvent?.id]);
 
   useEffect(() => {
     if (showFeedback) {
-      const t = setTimeout(() => setShowCloseButton(true), 2000);
+      const t = setTimeout(() => setShowCloseButton(true), 200); // Почти мгновенный фидбек (было 600)
       return () => clearTimeout(t);
     } else {
       setShowCloseButton(false);
@@ -106,11 +106,11 @@ export default function SystemAlert() {
         {visible && (
           <motion.div
             key="alert-window"
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            initial={{ opacity: 0, scale: 0.95, y: 15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className={`relative w-full z-10 transition-all duration-700 ease-in-out ${isWide ? 'h-full' : 'max-w-[480px]'}`}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ type: 'spring', damping: 35, stiffness: 400 }}
+            className={`relative w-full z-10 gpu-accelerated transition-all duration-700 ease-in-out ${isWide ? 'h-full' : 'max-w-[480px]'}`}
           >
             {/* Window chrome (Premium OS Style) */}
             <div className={`bg-slate-900/60 backdrop-blur-xl border border-white/10 ${isWide ? 'rounded-none border-none' : 'rounded-[2rem] shadow-[0_40px_100px_rgba(0,0,0,0.8)]'} overflow-hidden flex flex-col h-full ring-1 ring-white/5 transition-all duration-500`}>

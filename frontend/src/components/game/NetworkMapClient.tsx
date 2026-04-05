@@ -34,6 +34,82 @@ const DEVICES: Device[] = [
     isUnknown: true,
   },
 ];
+const NetworkLine = React.memo(({ 
+  angle, 
+  isUnknown, 
+  isDisconnected 
+}: { 
+  angle: number; 
+  isUnknown?: boolean; 
+  isDisconnected: boolean 
+}) => {
+  if (isDisconnected) return null;
+
+  return (
+    <motion.line
+      x1="50%"
+      y1="50%"
+      x2={`${50 + 35 * Math.cos(angle)}%`}
+      y2={`${50 + 35 * Math.sin(angle)}%`}
+      stroke={isUnknown ? '#ef4444' : '#3b82f6'}
+      strokeWidth="1.5"
+      strokeDasharray="4 4"
+      animate={{ strokeDashoffset: [0, -20] }}
+      transition={{ repeat: Infinity, duration: 2, ease: 'linear' }}
+      className="gpu-accelerated"
+    />
+  );
+});
+
+const NetworkNode = React.memo(({ 
+  device, 
+  angle, 
+  isDisconnected, 
+  onClick 
+}: { 
+  device: Device; 
+  angle: number; 
+  isDisconnected: boolean; 
+  onClick: () => void 
+}) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0 }}
+      animate={{
+        opacity: isDisconnected ? 0.3 : 1,
+        scale: 1,
+        left: `${50 + 35 * Math.cos(angle)}%`,
+        top: `${50 + 35 * Math.sin(angle)}%`,
+      }}
+      onClick={onClick}
+      className={`absolute flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center rounded-2xl border transition-all duration-300 gpu-accelerated ${
+        isDisconnected
+          ? 'grayscale border-white/5 bg-slate-900'
+          : device.isUnknown
+            ? 'border-rose-500/40 bg-rose-600/10 shadow-lg shadow-rose-900/10 hover:scale-110 hover:bg-rose-600/20'
+            : 'border-white/10 bg-white/5 hover:scale-110 hover:border-blue-500/30 hover:bg-white/10'
+      }`}
+      style={{ willChange: 'transform, opacity' }}
+    >
+      {isDisconnected ? (
+        <WifiOff size={24} className="text-slate-600" />
+      ) : (
+        <device.icon
+          size={24}
+          className={device.isUnknown ? 'text-rose-500' : 'text-slate-300'}
+        />
+      )}
+      <span className="mt-2 w-full truncate px-2 text-center text-[8px] font-bold uppercase tracking-tight">
+        {device.name}
+      </span>
+      {!isDisconnected && device.isUnknown && (
+        <div className="absolute -right-1.5 -top-1.5 flex h-4 w-4 animate-bounce items-center justify-center rounded-full bg-rose-600">
+          <ShieldAlert size={10} className="text-white" />
+        </div>
+      )}
+    </motion.div>
+  );
+});
 
 interface Props {
   event: any;
@@ -94,11 +170,12 @@ export default function NetworkMapClient({ event, onApply }: Props) {
 
       <div className="relative flex min-h-[280px] flex-1 items-center justify-center overflow-hidden p-4">
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.03]"
+          className="pointer-events-none absolute inset-0 opacity-[0.03] gpu-accelerated"
           style={{
             backgroundImage:
               'radial-gradient(circle, #3b82f6 1px, transparent 1px)',
             backgroundSize: '30px 30px',
+            willChange: 'opacity'
           }}
         />
 
@@ -129,54 +206,25 @@ export default function NetworkMapClient({ event, onApply }: Props) {
         <motion.div
           animate={{ scale: [1, 1.05, 1] }}
           transition={{ repeat: Infinity, duration: 4 }}
-          className="group relative z-10 flex h-24 w-24 cursor-default items-center justify-center rounded-3xl border border-blue-400 bg-blue-600 shadow-[0_0_50px_rgba(37,99,235,0.4)]"
+          className="group relative z-10 flex h-24 w-24 cursor-default items-center justify-center rounded-3xl border border-blue-400 bg-blue-600 shadow-[0_0_50px_rgba(37,99,235,0.4)] gpu-accelerated"
+          style={{ willChange: 'transform' }}
         >
           <Router size={40} className="text-white" />
           <div className="absolute -bottom-8 whitespace-nowrap text-[10px] font-black uppercase tracking-widest text-blue-400">
             Gate_Master_X
           </div>
         </motion.div>
-
+ 
         {DEVICES.map((device, index) => {
           const angle = (index * (360 / DEVICES.length)) * (Math.PI / 180);
-          const isDisconnected = disconnected.includes(device.id);
-
           return (
-            <motion.div
+            <NetworkNode
               key={device.id}
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{
-                opacity: isDisconnected ? 0.3 : 1,
-                scale: 1,
-                left: `${50 + 35 * Math.cos(angle)}%`,
-                top: `${50 + 35 * Math.sin(angle)}%`,
-              }}
-              onClick={() => !isDisconnected && setSelectedDevice(device)}
-              className={`absolute flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center rounded-2xl border transition-all duration-300 ${
-                isDisconnected
-                  ? 'grayscale border-white/5 bg-slate-900'
-                  : device.isUnknown
-                    ? 'border-rose-500/40 bg-rose-600/10 shadow-lg shadow-rose-900/10 hover:scale-110 hover:bg-rose-600/20'
-                    : 'border-white/10 bg-white/5 hover:scale-110 hover:border-blue-500/30 hover:bg-white/10'
-              }`}
-            >
-              {isDisconnected ? (
-                <WifiOff size={24} className="text-slate-600" />
-              ) : (
-                <device.icon
-                  size={24}
-                  className={device.isUnknown ? 'text-rose-500' : 'text-slate-300'}
-                />
-              )}
-              <span className="mt-2 w-full truncate px-2 text-center text-[8px] font-bold uppercase tracking-tight">
-                {device.name}
-              </span>
-              {!isDisconnected && device.isUnknown && (
-                <div className="absolute -right-1.5 -top-1.5 flex h-4 w-4 animate-bounce items-center justify-center rounded-full bg-rose-600">
-                  <ShieldAlert size={10} className="text-white" />
-                </div>
-              )}
-            </motion.div>
+              device={device}
+              angle={angle}
+              isDisconnected={disconnected.includes(device.id)}
+              onClick={() => !disconnected.includes(device.id) && setSelectedDevice(device)}
+            />
           );
         })}
 

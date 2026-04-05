@@ -32,14 +32,14 @@ docker-compose up -d
 3. Заполнена база 3 игровыми сценариями (seed)
 4. Запущен API-сервер и фронтенд
 
-**Доступные порты:**
+**Доступные адреса:**
 
 | Сервис | URL |
 |---|---|
-| 🎮 Игра (фронтенд) | http://localhost:3000 |
-| 📖 API Swagger UI | http://localhost:8000/docs |
-| 🔌 WebSocket | ws://localhost:8000/api/v1/ws/{token} |
-| 🗄️ PostgreSQL | localhost:5432 |
+| 🎮 **Игра (Frontend)** | [http://localhost](http://localhost) |
+| 📖 **API Swagger UI** | [http://localhost/api/v1/docs](http://localhost/api/v1/docs) |
+| 🔌 **WebSocket** | `ws://localhost/api/v1/ws/{token}` |
+| 🛡️ **Nginx Proxy** | Порты 80 (HTTP) и 443 (HTTPS) |
 
 ---
 
@@ -147,7 +147,7 @@ docker exec hakaton-api-1 python -m app.db.seed
 ## 🔒 Безопасность
 
 - Guest auth через JWT (Postman-friendly)
-- CORS настроен под `localhost:3000`
+- **Nginx Reverse Proxy**: вся маршрутизация через единый шлюз
 - Все игровые действия авторизованы через `Bearer` токен
 
 ---

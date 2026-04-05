@@ -11,7 +11,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const token = getAccessToken();
-    console.log('[AppLayout] Checking token:', token ? 'Exists' : 'Missing');
     
     // Если токена нет в localStorage, но middleware нас пустил, 
     // значит токен есть в куках. Мы можем либо доверять этому, 

@@ -255,7 +255,6 @@ export const useGameStore = create<GameState>((set, get) => ({
         activeApp: nextApp,
         history: [...bgHistory, ...serverHistory],
       });
-      console.log("[gameStore] fetchCurrentLevel success:", { hasLevel, levelId: data.level_id });
     } catch (e) {
       console.error('[gameStore] fetchCurrentLevel error', e);
       set({ hasError: true, isLoading: false });

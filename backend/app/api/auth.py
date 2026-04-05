@@ -13,7 +13,6 @@ from app.db.session import async_session_factory
 from app.models.models import User
 from app.schemas.user import UserCreate, UserResponse
 from app.core.security import get_password_hash, verify_password, create_access_token, create_refresh_token, SECRET_KEY, ALGORITHM
-from app.core.limiter import limiter
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -32,8 +31,7 @@ async def guest_login(request: Request, db: AsyncSession = Depends(get_db)):
         # but let's stick to the uuid as password.
         try:
             hashed_pwd = get_password_hash(guest_uuid)
-        except Exception as bcrypt_err:
-            print(f"BCRYPT ERROR: {bcrypt_err}")
+        except Exception:
             # Fallback if bcrypt is broken in the environment
             hashed_pwd = f"fallback_hash_{guest_uuid}"
             
@@ -49,13 +47,9 @@ async def guest_login(request: Request, db: AsyncSession = Depends(get_db)):
         access_token = create_access_token(data={"sub": str(user.id)})
         return {"access_token": access_token, "token_type": "bearer"}
     except Exception as e:
-        print(f"DEBUG AUTH ERROR: {e}")
-        import traceback
-        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/register", response_model=UserResponse)
-@limiter.limit("5/minute")
 async def register(request: Request, user_in: UserCreate, db: AsyncSession = Depends(get_db)):
     result = await db.execute(
         select(User).where(
@@ -80,7 +74,6 @@ async def register(request: Request, user_in: UserCreate, db: AsyncSession = Dep
     return user
 
 @router.post("/login")
-@limiter.limit("5/minute")
 async def login(
     request: Request,
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],

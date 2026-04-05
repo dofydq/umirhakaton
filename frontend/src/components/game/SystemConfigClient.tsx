@@ -51,7 +51,7 @@ const OPTION_META: Record<string, { label: string; desc: string; defaultOn: bool
   },
 };
 
-function IOSSwitch({ isOn, onToggle }: { isOn: boolean; onToggle: () => void }) {
+const IOSSwitch = React.memo(({ isOn, onToggle }: { isOn: boolean; onToggle: () => void }) => {
   return (
     <button
       type="button"
@@ -62,13 +62,45 @@ function IOSSwitch({ isOn, onToggle }: { isOn: boolean; onToggle: () => void }) 
       }`}
     >
       <motion.div
-        className="h-[22px] w-[22px] rounded-full bg-white shadow-md"
+        className="h-[22px] w-[22px] rounded-full bg-white shadow-md gpu-accelerated"
         animate={{ x: isOn ? 20 : 0 }}
-        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+        transition={{ type: 'spring', stiffness: 600, damping: 35 }}
       />
     </button>
   );
-}
+});
+
+const ConfigRow = React.memo(({ 
+  option, 
+  meta, 
+  isOn, 
+  isLast, 
+  onToggle 
+}: { 
+  option: string; 
+  meta: any; 
+  isOn: boolean; 
+  isLast: boolean; 
+  onToggle: (opt: string) => void 
+}) => {
+  return (
+    <div
+      className={`flex items-center justify-between gap-3 px-3 py-2.5 ${
+        !isLast ? 'border-b border-white/5' : ''
+      }`}
+    >
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-xs font-medium leading-tight text-slate-200">
+          {meta?.label ?? option}
+        </span>
+        <span className="mt-0.5 truncate font-mono text-[9px] text-slate-500">
+          {meta?.desc ?? (isOn ? 'ACTIVE' : 'INACTIVE')}
+        </span>
+      </div>
+      <IOSSwitch isOn={isOn} onToggle={() => onToggle(option)} />
+    </div>
+  );
+});
 
 function buildInitialState(options: string[]) {
   const initial: Record<string, boolean> = {};
@@ -148,27 +180,18 @@ export default function SystemConfigClient({ event, onApply }: SystemConfigClien
       </div>
 
       <div className="flex-1 overflow-y-auto p-2 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-slate-600">
-        <div className="overflow-hidden rounded-xl border border-white/5 bg-[#1c1c1e]/60">
+        <div className="overflow-hidden rounded-xl border border-white/5 bg-[#1c1c1e]/60 gpu-accelerated">
           {options.map((option: string, index: number) => {
             const meta = OPTION_META[option];
-
             return (
-              <div
+              <ConfigRow
                 key={option}
-                className={`flex items-center justify-between gap-3 px-3 py-2.5 ${
-                  index !== options.length - 1 ? 'border-b border-white/5' : ''
-                }`}
-              >
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-xs font-medium leading-tight text-slate-200">
-                    {meta?.label ?? option}
-                  </span>
-                  <span className="mt-0.5 truncate font-mono text-[9px] text-slate-500">
-                    {meta?.desc ?? (toggles[option] ? 'ACTIVE' : 'INACTIVE')}
-                  </span>
-                </div>
-                <IOSSwitch isOn={toggles[option]} onToggle={() => handleToggle(option)} />
-              </div>
+                option={option}
+                meta={meta}
+                isOn={toggles[option]}
+                isLast={index === options.length - 1}
+                onToggle={handleToggle}
+              />
             );
           })}
         </div>

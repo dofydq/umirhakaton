@@ -4,7 +4,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete, text
-from sqlalchemy.orm import selectinload, attributes
+from sqlalchemy.orm import selectinload, attributes, joinedload
 from sqlalchemy.orm.attributes import flag_modified
 from typing import Optional
 
@@ -24,39 +24,39 @@ router = APIRouter(prefix="/game", tags=["Game"])
 def _fallback_attack_details(event_type: str, cwe_tag: Optional[str]) -> dict[str, str]:
     by_cwe = {
         "CWE-287": {
-            "label": "Фишинг и кража учетных данных",
-            "theory": "Злоумышленник маскируется под доверенный сервис и вынуждает срочно подтвердить пароль, код или доступ.",
-            "prevention": "Проверяйте домен, заголовки и источник запроса. Никогда не вводите пароль или одноразовый код по ссылке из подозрительного письма или чата.",
+            "label": "Фишинг и кража данных",
+            "theory": "Злоумышленник имитирует доверенный сервис, чтобы выманить пароль или код.",
+            "prevention": "Проверяйте домен и никогда не вводите пароли по ссылкам из писем.",
         },
         "Credential Theft": {
-            "label": "Кража секретов и ключей доступа",
-            "theory": "Атакующий пытается получить API-ключ, пароль, токен или другой секрет под видом срочной рабочей задачи.",
-            "prevention": "Секреты нельзя пересылать в чатах и письмах. Используйте защищенные хранилища, созвоны и официальные процессы верификации.",
+            "label": "Кража секретов",
+            "theory": "Атакующий выманивает API-ключи или токены под видом рабочих задач.",
+            "prevention": "Не пересылайте ключи в чатах. Используйте защищенные хранилища.",
         },
         "Session Hijacking": {
-            "label": "Перехват сессии и MFA-кодов",
-            "theory": "Мошенник просит код подтверждения или токен, чтобы обойти защиту учетной записи и зайти под вашим именем.",
-            "prevention": "Никому не сообщайте коды из SMS, push или почты. Любой запрос на передачу MFA-кода почти всегда означает атаку.",
+            "label": "Перехват сессии",
+            "theory": "Мошенник просит код из SMS или push, чтобы зайти в ваш аккаунт.",
+            "prevention": "Никогда не сообщайте коды подтверждения посторонним.",
         },
         "Malware Distribution": {
             "label": "Вредоносное вложение",
-            "theory": "Под видом архива, документа или обновления распространяется файл, который запускает вирус или шифровальщик.",
-            "prevention": "Проверяйте расширение файла, источник и репутацию отправителя. Сканируйте вложения защитным ПО до открытия.",
+            "theory": "Вирус замаскирован под архив или документ.",
+            "prevention": "Проверяйте расширение файла и не открывайте подозрительные вложения.",
         },
         "Scareware": {
-            "label": "Scareware и ложная тревога",
-            "theory": "Пользователя пугают срочной системной угрозой, чтобы он сам скачал вредоносную программу или дал лишние права.",
-            "prevention": "Доверяйте только штатным средствам защиты и официальным каналам компании. Не запускайте неизвестные 'лечащие' утилиты.",
+            "label": "Ложная тревога",
+            "theory": "Вас пугают угрозой, чтобы вы сами установили вирус или дали права.",
+            "prevention": "Доверяйте только штатному антивирусу, а не окнам в браузере.",
         },
         "Malware": {
             "label": "Вредоносный файл",
-            "theory": "Поддельный документ или вложение скрывает исполняемый файл и запускает вредоносный код после открытия.",
-            "prevention": "Проверяйте реальное расширение, свойства файла и отправителя. Если есть сомнения, не открывайте вложение и отправьте его на проверку.",
+            "theory": "Поддельный файл запускает опасный код после открытия.",
+            "prevention": "Всегда проверяйте расширение (.exe) в свойствах подозрительных файлов.",
         },
         "Privacy": {
-            "label": "Избыточные разрешения и утечка данных",
-            "theory": "Устройство или приложение получает доступ к данным, которые ему не нужны для работы, и это повышает риск слежки и утечек.",
-            "prevention": "Включайте только действительно необходимые разрешения и регулярно пересматривайте доступы устройств и приложений.",
+            "label": "Избыточные права",
+            "theory": "Приложение запрашивает доступ к данным (микрофон, контакты), которые ему не нужны.",
+            "prevention": "Отключайте не нужные для работы приложения разрешения.",
         },
     }
 
@@ -65,19 +65,19 @@ def _fallback_attack_details(event_type: str, cwe_tag: Optional[str]) -> dict[st
 
     by_event_type = {
         "email": {
-            "label": "Подозрительное письмо",
-            "theory": "Атака использует почту как основной канал давления: срочность, вложения, ссылки и поддельных отправителей.",
-            "prevention": "Проверяйте отправителя, домен, вложения и ссылки. При сомнениях не взаимодействуйте с письмом и эскалируйте его в ИБ.",
+            "label": "Опасное письмо",
+            "theory": "Атака через почту: срочность, опасные ссылки и вложения.",
+            "prevention": "Проверяйте отправителя и домен перед кликом.",
         },
         "messenger": {
-            "label": "Социальная инженерия в мессенджере",
-            "theory": "Атакующий пытается выманить действие через доверительный тон, срочность и имитацию коллеги или поддержки.",
-            "prevention": "Перепроверяйте запросы через другой канал связи и не передавайте коды, ключи, доступы и конфиденциальные данные в чатах.",
+            "label": "Социальная инженерия",
+            "theory": "Имитация коллеги или поддержки для выманивания данных.",
+            "prevention": "Перепроверяйте запросы через другой канал связи (звонок).",
         },
         "system_alert": {
-            "label": "Ложное системное предупреждение",
-            "theory": "Псевдосистемное окно заставляет действовать импульсивно: установить файл, подтвердить доступ или отключить защиту.",
-            "prevention": "Ориентируйтесь на штатные интерфейсы и политики компании. Если окно выглядит подозрительно, закройте его и проверьте систему штатными средствами.",
+            "label": "Ложное уведомление",
+            "theory": "Поддельное окно заставляет скачать файл или дать доступ.",
+            "prevention": "Игнорируйте всплывающие окна, требующие действий в обход системы.",
         },
     }
 
@@ -253,7 +253,9 @@ async def get_state(
         
     # 1. Try to find an active "in_progress" level first
     result = await db.execute(
-        select(UserProgress).where(
+        select(UserProgress)
+        .options(joinedload(UserProgress.level))
+        .where(
             UserProgress.user_id == user_id,
             UserProgress.status == "in_progress"
         )
@@ -264,6 +266,7 @@ async def get_state(
     if not progress:
         result = await db.execute(
             select(UserProgress)
+            .options(joinedload(UserProgress.level))
             .where(UserProgress.user_id == user_id)
             .order_by(UserProgress.id.desc())
         )
@@ -337,9 +340,8 @@ async def get_state(
             ]
         }
             
-    # Load level for background_key
-    level_res = await db.execute(select(Level).where(Level.id == progress.level_id))
-    level_obj = level_res.scalars().first()
+    # Use pre-loaded level object
+    level_obj = progress.level
 
     # Predefined background history for Level 1 (demo)
     bg_history = []
@@ -572,7 +574,6 @@ async def perform_action(
             user_res = await db.execute(select(User).where(User.id == current_user.id))
             db_user = user_res.scalar_one_or_none()
             if db_user and db_user.max_unlocked_level < next_unlocked:
-                print(f"DEBUG: Unlocking level {next_unlocked} for user {db_user.username}")
                 db_user.max_unlocked_level = next_unlocked
                 db.add(db_user)
 

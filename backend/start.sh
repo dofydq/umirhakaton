@@ -47,4 +47,4 @@ echo "Database seeded."
 echo ""
 echo "Starting Uvicorn server on 0.0.0.0:8000..."
 echo ""
-exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*' --log-level debug

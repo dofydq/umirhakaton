@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo, memo } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Mail,
   MessageSquare,
@@ -19,6 +19,89 @@ import {
 import { useGameStore } from '@/store/gameStore';
 import { playSfx } from '@/lib/sounds';
 
+// 1. Изолированный компонент часов для предотвращения перерисовки всего Desktop
+const DesktopClock = memo(function DesktopClock() {
+  const [time, setTime] = useState<string>('');
+
+  useEffect(() => {
+    const updateTime = () => {
+      setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    };
+    updateTime();
+    const interval = setInterval(updateTime, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="flex items-center gap-3 border-l border-white/20 pl-4">
+      <Clock size={16} className="text-slate-400" />
+      <span className="font-mono text-sm font-bold text-slate-200">{time || '--:--'}</span>
+    </div>
+  );
+});
+
+// 2. Мемоизированный компонент иконки для плавной анимации 60 FPS
+const DesktopIconComponent = memo(function DesktopIconComponent({ 
+  app, 
+  idx, 
+  hasNotification, 
+  onLaunch 
+}: { 
+  app: any; 
+  idx: number; 
+  hasNotification: boolean; 
+  onLaunch: (id: string) => void;
+}) {
+  return (
+    <motion.button
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.95 }}
+      transition={{ 
+        delay: idx * 0.03, 
+        type: 'spring', 
+        stiffness: 300, 
+        damping: 20 
+      }}
+      onClick={() => onLaunch(app.id)}
+      className="group relative flex flex-col items-center gap-4 outline-none will-change-transform"
+    >
+      <div
+        className={`flex h-20 w-20 items-center justify-center rounded-[2rem] ${app.bg} border border-white/5 shadow-lg relative overflow-hidden gpu-accelerated`}
+        style={{ 
+          backdropFilter: 'blur(12px)', 
+          WebkitBackdropFilter: 'blur(12px)',
+          willChange: 'transform',
+          transition: 'border-color 0.2s ease, background-color 0.2s ease'
+        }}
+      >
+        <app.icon
+          className={`h-10 w-10 ${app.color} transition-transform duration-300 group-hover:scale-110`}
+        />
+        <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-br from-white/10 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+        
+        <AnimatePresence>
+          {hasNotification && (
+            <motion.span 
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0 }}
+              className="absolute right-1 top-1 h-3.5 w-3.5 rounded-full border border-white/20 bg-rose-500 shadow-[0_0_12px_rgba(244,63,94,0.9)]" 
+            />
+          )}
+        </AnimatePresence>
+      </div>
+
+      <span className="w-32 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-slate-200 drop-shadow-sm transition-colors group-hover:text-blue-400">
+        {app.name}
+      </span>
+
+      <div className="mt-1 h-1 w-1 rounded-full bg-blue-500/40 opacity-0 transition-opacity group-hover:opacity-100" />
+    </motion.button>
+  );
+});
+
 const MAIN_APPS = [
   { id: 'mail', name: 'Почта', icon: Mail, color: 'text-blue-400', bg: 'bg-blue-400/10' },
   { id: 'messenger', name: 'Мессенджер', icon: MessageSquare, color: 'text-emerald-400', bg: 'bg-emerald-400/10' },
@@ -33,16 +116,9 @@ const MAIN_APPS = [
 export default function Desktop() {
   const router = useRouter();
   const { setActiveApp, nextEvent } = useGameStore();
-  const [time, setTime] = useState<string>('');
 
-  useEffect(() => {
-    const updateTime = () => {
-      setTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
+  // Стабильный ID узла для предотвращения Dom Churn
+  const nodeId = useMemo(() => Math.random().toString(16).slice(2, 6).toUpperCase(), []);
 
   const handleLaunch = (appId: string) => {
     playSfx('notification');
@@ -51,7 +127,11 @@ export default function Desktop() {
 
   return (
     <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-transparent p-12">
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.02]">
+      {/* Фоновый логотип - статичен и изолирован */}
+      <div 
+        className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.02] gpu-accelerated"
+        style={{ transform: 'translateZ(0)', willChange: 'opacity' }}
+      >
         <ShieldAlert size={600} />
       </div>
 
@@ -65,37 +145,19 @@ export default function Desktop() {
                 (app.id === 'system' && nextEvent.event_type === 'system_alert'));
 
             return (
-              <motion.button
+              <DesktopIconComponent 
                 key={app.id}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: idx * 0.05, type: 'spring', damping: 20 }}
-                onClick={() => handleLaunch(app.id)}
-                className="group relative flex flex-col items-center gap-4"
-              >
-                <div
-                  className={`flex h-20 w-20 items-center justify-center rounded-[2rem] ${app.bg} border border-white/5 backdrop-blur-md shadow-lg transition-all duration-300 group-hover:scale-110 group-hover:border-white/20 group-hover:bg-white/10 group-hover:shadow-blue-500/10 group-active:scale-95`}
-                >
-                  <app.icon
-                    className={`h-10 w-10 ${app.color} transition-all group-hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.4)]`}
-                  />
-                  <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-br from-white/5 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-                  {hasNotification ? (
-                    <span className="absolute right-1 top-1 h-3 w-3 rounded-full border border-white/10 bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.8)]" />
-                  ) : null}
-                </div>
-
-                <span className="w-32 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-slate-200 drop-shadow-sm transition-colors group-hover:text-blue-400">
-                  {app.name}
-                </span>
-
-                <div className="mt-1 h-1 w-1 rounded-full bg-blue-500/40 opacity-0 transition-opacity group-hover:opacity-100" />
-              </motion.button>
+                app={app}
+                idx={idx}
+                hasNotification={!!hasNotification}
+                onLaunch={handleLaunch}
+              />
             );
           })}
         </div>
       </div>
 
+      {/* Нижняя панель */}
       <div className="absolute bottom-12 left-1/2 flex -translate-x-1/2 items-center gap-8 rounded-[2.5rem] border border-white/20 bg-black/60 px-8 py-4 shadow-2xl backdrop-blur-2xl">
         <div className="flex items-center gap-5 text-slate-300">
           <button
@@ -118,15 +180,12 @@ export default function Desktop() {
             </span>
           </div>
 
-          <div className="flex items-center gap-3 border-l border-white/20 pl-4">
-            <Clock size={16} className="text-slate-400" />
-            <span className="font-mono text-sm font-bold text-slate-200">{time || '--:--'}</span>
-          </div>
+          <DesktopClock />
         </div>
       </div>
 
       <div className="absolute bottom-6 left-12 select-none font-mono text-[9px] uppercase tracking-widest text-slate-800 opacity-40">
-        Corporate_Shield_OS_v11.4 // Node_{Math.random().toString(16).slice(2, 6).toUpperCase()}
+        Corporate_Shield_OS_v11.4 // Node_{nodeId}
       </div>
     </div>
   );
