@@ -222,7 +222,9 @@ export const useGameStore = create<GameState>((set, get) => ({
       const nextEvent = data.next_event;
       let nextApp: AppView = get().activeApp;
       
-      if (!hasLevel) {
+      if (data.status === 'completed') {
+        nextApp = 'desktop';
+      } else if (!hasLevel) {
         nextApp = get().activeApp === 'desktop' ? 'desktop' : 'levels';
       } else if (get().activeApp === 'levels') {
         // Auto-route to the matching app for the current event
@@ -350,6 +352,12 @@ export const useGameStore = create<GameState>((set, get) => ({
           isLoading: false,
         });
         await get().fetchCurrentLevel(true);
+        if (get().levelStatus === 'completed') {
+          set({
+            activeApp: 'desktop',
+            nextEvent: null,
+          });
+        }
         // Refresh levels list so unlocked levels appear immediately
         if (get().levelStatus === 'completed') {
           await get().fetchLevels();
