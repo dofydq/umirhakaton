@@ -60,11 +60,7 @@ export default function HackerConsole() {
   }, [lines.length]);
 
   const handleFix = async () => {
-    setHackerMode(false);
-    closeFeedback();
-    if (hp > 0) {
-      await fetchCurrentLevel(true);
-    }
+    await useGameStore.getState().resolveThreat();
   };
 
   return (

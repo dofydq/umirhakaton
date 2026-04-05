@@ -100,6 +100,7 @@ export interface GameState {
   setHackerMode: (v: boolean) => void;
   setHackEffect: (effect: 'ransomware' | 'data_steal' | 'privacy_leak' | null) => void;
   closeFeedback: () => void;
+  resolveThreat: () => Promise<void>;
 
   // Actions — game
   fetchCurrentLevel: (force?: boolean) => Promise<void>;
@@ -175,6 +176,8 @@ export const useGameStore = create<GameState>((set, get) => ({
   setHackEffect: (currentHackEffect) => set({ currentHackEffect }),
   closeFeedback: () => {
     const isLevel1Fail = get().levelId === L1_ID && !get().isLastActionCorrect;
+    const wasAlreadyInHackerMode = get().isHackerMode;
+
     set({ 
       showFeedback: false, 
       lastFeedback: null, 
@@ -182,8 +185,25 @@ export const useGameStore = create<GameState>((set, get) => ({
       lastAttackTheory: null, 
       lastPreventionRule: null 
     });
-    if (isLevel1Fail) {
+
+    if (isLevel1Fail && !wasAlreadyInHackerMode) {
       set({ isHackerMode: true });
+    }
+  },
+
+  resolveThreat: async () => {
+    set({ 
+      isHackerMode: false, 
+      hackerPayload: null,
+      isLastActionCorrect: true, // Reset so loop doesn't re-trigger
+      isLoading: true 
+    });
+    try {
+      await get().fetchCurrentLevel(true);
+    } catch (e) {
+      console.error('[gameStore] resolveThreat error', e);
+    } finally {
+      set({ isLoading: false });
     }
   },
 
