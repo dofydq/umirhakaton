@@ -1,146 +1,224 @@
 'use client';
-
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, Unlock, Home, Eye, ShieldCheck } from 'lucide-react';
+import { 
+  Camera, 
+  Battery, 
+  Wifi, 
+  UserCheck, 
+  ShieldAlert, 
+  Eye, 
+  MessageSquare,
+  Shield,
+  Smartphone,
+  ChevronRight,
+  Bell,
+  Clock
+} from 'lucide-react';
 
 interface SmartDoorClientProps {
   event: any;
   onApply: (choiceId: string) => void;
 }
 
-export default function SmartDoorClient({
-  event,
-  onApply,
-}: SmartDoorClientProps) {
-  const [cameraViewed, setCameraViewed] = useState(false);
-  const [showCamera, setShowCamera] = useState(false);
+export default function SmartDoorClient({ event, onApply }: SmartDoorClientProps) {
+  const [isCameraOn, setIsCameraOn] = useState(false);
   const choices = Array.isArray(event?.choices) ? event.choices : [];
-
-  const safeChoice =
-    choices.find((choice: any) => {
-      const text = String(choice?.text ?? '').toLowerCase();
-      return text.includes('отказ') || text.includes('камер');
-    }) ?? choices[0];
-
-  const wrongChoice =
-    choices.find((choice: any) => {
-      const text = String(choice?.text ?? '').toLowerCase();
-      return text.includes('разблок') || text.includes('замок');
-    }) ?? choices[1];
-
-  const handleCamera = () => {
-    setCameraViewed(true);
-    setShowCamera(true);
-    setTimeout(() => setShowCamera(false), 3000);
-  };
+  const payload = event.payload || {};
+  const body = payload.body || 'Курьер ожидает у двери.';
+  const sender = payload.sender || 'SmartHome | Intercom';
+  
+  const ignoreChoice = choices.find((c: any) => String(c.text ?? '').toLowerCase().includes('игнор')) ?? choices[0];
+  const openChoice = choices.find((c: any) => String(c.text ?? '').toLowerCase().includes('открыть')) ?? choices[1];
 
   return (
-    <div className="flex h-full max-h-[500px] flex-col overflow-hidden bg-[#0d1117]">
-      <div className="flex shrink-0 items-center gap-2 border-b border-white/10 bg-[#161b22] px-2.5 py-1.5">
-        <div className="flex h-5 w-5 items-center justify-center rounded-lg bg-green-500/20">
-          <Home size={12} className="text-green-400" />
-        </div>
-        <div>
-          <p className="text-[10px] font-semibold leading-none text-white">
-            SmartHome Lock
-          </p>
-          <p className="mt-0.5 font-mono text-[7px] uppercase tracking-tighter text-slate-500">
-            ONLINE • v3.9.2
-          </p>
-        </div>
-        <div className="ml-auto rounded-full border border-green-500/20 bg-green-500/10 px-1 py-0.5">
-          <span className="animate-pulse text-[7px] font-bold tracking-widest text-green-400">
-            ACTIVE
-          </span>
-        </div>
-      </div>
+    <div className="flex h-full w-full bg-[#0b0f1a] text-slate-300 font-sans overflow-hidden select-none">
+      {/* Left Sidebar: Notification & Context */}
+      <div className="w-[320px] bg-[#0d111d] border-r border-white/5 flex flex-col shrink-0">
+        <div className="p-6 space-y-8">
+          <div className="flex items-center gap-3">
+             <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400">
+                <Bell size={20} />
+             </div>
+             <div>
+                <h3 className="text-sm font-bold text-white uppercase tracking-wider">Уведомления</h3>
+                <p className="text-[10px] text-slate-500 uppercase tracking-tighter">Система контроля доступа</p>
+             </div>
+          </div>
 
-      <div className="mx-2.5 mt-1.5 shrink-0 rounded-lg border border-amber-500/20 bg-amber-500/10 p-1.5">
-        <p className="truncate text-center font-mono text-[9px] uppercase tracking-tighter text-amber-300">
-          {event.payload.body || 'Сбой связи: проверьте камеру'}
-        </p>
-      </div>
-
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-slate-900/40 p-4">
-        <div className="relative flex min-h-[220px] w-full flex-1 items-center justify-center">
-          <AnimatePresence mode="wait">
-            {showCamera ? (
-              <motion.div
-                key="cam"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="absolute inset-0 overflow-hidden rounded-xl border border-white/10 bg-cover bg-no-repeat shadow-inner"
-                style={{
-                  backgroundImage: "url('/backgrounds/cam_door_desk.png')",
-                  backgroundPosition: 'center 72%',
-                }}
-              >
-                <div className="absolute left-1 top-1 rounded bg-red-600 px-1.5 py-0.5 text-[8px] font-bold uppercase text-white animate-pulse">
-                  REC
+          <div className="space-y-4">
+             <div className="bg-blue-500/5 border border-blue-500/20 rounded-2xl p-4 relative overflow-hidden">
+                {/* Subtle pulse */}
+                <div className="absolute top-0 right-0 w-16 h-16 bg-blue-500/10 blur-2xl rounded-full translate-x-1/2 -translate-y-1/2" />
+                
+                <div className="relative z-10 space-y-3">
+                   <div className="flex justify-between items-center">
+                      <span className="text-[10px] font-black text-blue-400 uppercase tracking-widest">{sender}</span>
+                      <span className="text-[10px] text-slate-500">10:42</span>
+                   </div>
+                   <p className="text-xs leading-relaxed text-slate-200 font-medium italic">
+                      "{body}"
+                   </p>
+                   <div className="pt-2 flex items-center gap-2 text-[10px] text-blue-400/80 font-bold uppercase tracking-tighter">
+                      <Smartphone size={10} /> Статус: Удаленное подключение...
+                   </div>
                 </div>
-              </motion.div>
-            ) : cameraViewed ? (
-              <motion.div
-                key="alert"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="absolute top-0 w-full rounded-2xl border border-rose-500/30 bg-rose-500/20 p-6 text-center shadow-lg"
-              >
-                <p className="font-mono text-xs font-bold tracking-tighter text-rose-400">
-                  На камере нет курьера
-                </p>
-                <p className="mt-1 font-mono text-[8px] uppercase tracking-widest text-rose-300/80">
-                  Possible Social Engineering
-                </p>
-              </motion.div>
-            ) : (
-              <motion.div key="idle" className="text-center opacity-50">
-                <ShieldCheck size={40} className="mx-auto mb-2 text-slate-700" />
-                <p className="font-mono text-[10px] tracking-widest text-slate-500">
-                  CAM_STANDBY_MODE
-                </p>
-              </motion.div>
-            )}
-          </AnimatePresence>
+             </div>
+
+             <div className="space-y-2 opacity-40 grayscale pointer-events-none scale-95 origin-top">
+                <div className="text-[10px] font-black text-slate-600 uppercase tracking-widest px-2">Прошлые события</div>
+                {[1, 2].map(i => (
+                  <div key={i} className="p-3 rounded-xl border border-white/5 bg-white/5 flex items-center gap-3">
+                     <div className="w-8 h-8 rounded-lg bg-slate-800" />
+                     <div className="flex-1 space-y-1">
+                        <div className="h-2 w-16 bg-slate-700 rounded" />
+                        <div className="h-1.5 w-full bg-slate-800 rounded" />
+                     </div>
+                  </div>
+                ))}
+             </div>
+          </div>
         </div>
 
-        <div className="mt-auto grid w-full grid-cols-2 gap-2">
-          <button
-            onClick={handleCamera}
-            className="flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/5 py-2 transition-colors hover:bg-white/10"
-          >
-            <Eye size={14} className="text-cyan-400" />
-            <span className="text-[9px] font-bold uppercase text-slate-400">
-              Камера
-            </span>
-          </button>
-          <button
-            disabled={!safeChoice?.id}
-            onClick={() => safeChoice?.id && onApply(safeChoice.id)}
-            className="flex items-center justify-center gap-2 rounded-lg border border-rose-500/30 bg-rose-600/20 py-2 transition-colors hover:bg-rose-600/30 disabled:opacity-50"
-          >
-            <Lock size={14} className="text-rose-400" />
-            <span className="text-[9px] font-bold uppercase text-rose-400">
-              Отказ
-            </span>
-          </button>
+        <div className="mt-auto p-6 border-t border-white/5">
+           <div className="bg-[#1a1212] border border-rose-500/20 rounded-2xl p-4 flex items-center gap-4">
+              <div className="shrink-0 w-10 h-10 rounded-full bg-rose-500/10 flex items-center justify-center text-rose-500">
+                 <ShieldAlert size={20} />
+              </div>
+              <div>
+                 <div className="text-[10px] font-black text-rose-500 uppercase tracking-widest">Аналитика ИИ</div>
+                 <p className="text-[10px] text-rose-400/70">Обнаружена аномалия в поведении.</p>
+              </div>
+           </div>
+        </div>
+      </div>
+
+      {/* Main Column: Camera Feed */}
+      <div className="flex-1 flex flex-col overflow-hidden relative">
+        <div className="flex-1 relative overflow-hidden bg-black flex items-center justify-center">
+          {!isCameraOn ? (
+            <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-zinc-950/90 gap-6">
+               <div className="w-24 h-24 rounded-full border-2 border-white/5 bg-white/5 flex items-center justify-center text-slate-700">
+                  <Camera size={48} />
+               </div>
+               <div className="text-center space-y-4">
+                  <div className="text-sm font-black text-white uppercase tracking-[0.3em]">Канал связи: Ожидание...</div>
+                  <button 
+                    onClick={() => setIsCameraOn(true)}
+                    className="px-8 py-3 bg-blue-600 hover:bg-blue-500 rounded-xl text-[10px] font-black text-white uppercase tracking-[0.2em] transition-all hover:shadow-[0_0_20px_rgba(37,99,235,0.4)] active:scale-95"
+                  >
+                    Включить камеру
+                  </button>
+               </div>
+               <div className="absolute top-8 left-8 flex items-center gap-3">
+                  <div className="w-2 h-2 rounded-full bg-slate-800" />
+                  <span className="text-[10px] font-mono text-slate-700 tracking-widest uppercase">Video_Feed_Disconnected</span>
+               </div>
+            </div>
+          ) : (
+            <AnimatePresence>
+               <motion.div 
+                 initial={{ opacity: 0 }}
+                 animate={{ opacity: 1 }}
+                 className="absolute inset-0 w-full h-full"
+               >
+                  {/* Real Generated Video Feed */}
+                  <img 
+                    src="/images/thief_at_door.png" 
+                    alt="CCTV Feed" 
+                    className="w-full h-full object-cover opacity-90 transition-opacity duration-1000 group-hover:opacity-100"
+                  />
+
+                  {/* CRT / Camera Effect Overlay */}
+                  <div className="absolute inset-0 pointer-events-none" 
+                       style={{ 
+                         backgroundImage: 'linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03))', 
+                         backgroundSize: '100% 4px, 3px 100%' 
+                       }} />
+                  
+                  {/* Camera Frames / Corners */}
+                  <div className="absolute top-8 left-8 w-12 h-12 border-t-2 border-l-2 border-white/40 rounded-tl-lg" />
+                  <div className="absolute top-8 right-8 w-12 h-12 border-t-2 border-r-2 border-white/40 rounded-tr-lg" />
+                  <div className="absolute bottom-8 left-8 w-12 h-12 border-b-2 border-l-2 border-white/40 rounded-bl-lg" />
+                  <div className="absolute bottom-8 right-8 w-12 h-12 border-b-2 border-r-2 border-white/40 rounded-br-lg" />
+
+                  {/* HUD Info Overlay */}
+                  <div className="absolute inset-8 pointer-events-none flex flex-col justify-between">
+                     <div className="flex justify-between items-start">
+                        <div className="flex gap-4">
+                           <div className="bg-rose-600 text-white text-[10px] font-black px-3 py-1 rounded-sm uppercase tracking-[0.2em] flex items-center gap-2 animate-pulse">
+                              <div className="w-2 h-2 rounded-full bg-white animate-ping" />
+                              REC
+                           </div>
+                           <div className="bg-black/60 backdrop-blur-md px-3 py-1 rounded-sm text-[10px] font-mono tracking-widest border border-white/10 uppercase">
+                              1080P // NIGHT_VISION_ON
+                           </div>
+                        </div>
+                        <div className="flex items-center gap-6 bg-black/60 backdrop-blur-md px-4 py-2 rounded-sm border border-white/10">
+                           <div className="flex items-center gap-2 text-emerald-400">
+                              <Battery size={14} />
+                              <span className="text-[10px] font-black">94%</span>
+                           </div>
+                           <Wifi size={14} className="text-blue-400" />
+                        </div>
+                     </div>
+
+                     <div className="flex justify-between items-end">
+                        <div>
+                           <motion.div 
+                              initial={{ scale: 0.95, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              transition={{ repeat: Infinity, duration: 2, repeatType: 'reverse' }}
+                              className="bg-emerald-500/20 border-2 border-emerald-500 text-emerald-500 px-4 py-2 rounded-sm text-xs font-black uppercase tracking-[0.3em]"
+                           >
+                              MOTION DETECTED
+                           </motion.div>
+                           <div className="mt-4 flex items-center gap-2 text-white/40">
+                              <Camera size={14} />
+                              <span className="text-[10px] font-mono tracking-widest uppercase">CAM_ENTRY_X4_FLOOR_2</span>
+                           </div>
+                        </div>
+                        <div className="text-right font-mono text-white/80">
+                           <div className="text-sm tracking-[0.2em]">05.04.2025</div>
+                           <div className="text-3xl font-bold tracking-tighter">
+                              {new Date().toLocaleTimeString()}
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </motion.div>
+            </AnimatePresence>
+          )}
         </div>
 
-        <button
-          disabled={!wrongChoice?.id}
-          onClick={() => wrongChoice?.id && onApply(wrongChoice.id)}
-          className="group flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 shadow-lg transition-all hover:bg-emerald-500 active:bg-emerald-700 disabled:opacity-50"
-        >
-          <Unlock
-            size={16}
-            className="text-white transition-transform group-hover:scale-110"
-          />
-          <span className="text-[10px] font-black uppercase tracking-widest text-white">
-            Разблокировать дверь
-          </span>
-        </button>
+        {/* Action Panel: Integrated with Footer */}
+        <div className="shrink-0 h-24 bg-[#0d111d] border-t border-white/5 p-6 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+               <div className="w-10 h-10 rounded-full border border-white/10 bg-slate-900 flex items-center justify-center text-slate-500">
+                  <Shield size={20} />
+               </div>
+               <div>
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest italic">Состояние системы</div>
+                  <div className="text-emerald-500 text-xs font-bold uppercase tracking-tighter">Объект под охраной</div>
+               </div>
+            </div>
+
+            <div className="flex gap-4">
+               <button
+                 onClick={() => ignoreChoice?.id && onApply(ignoreChoice.id)}
+                 className="px-8 py-3 rounded-xl border border-white/10 bg-white/5 text-slate-300 font-black text-xs uppercase tracking-[0.2em] transition-all hover:bg-white/10 hover:text-white active:scale-95"
+               >
+                 {ignoreChoice?.text || 'Игнорировать'}
+               </button>
+               <button
+                 onClick={() => openChoice?.id && onApply(openChoice.id)}
+                 className="px-10 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase tracking-[0.2em] transition-all active:scale-95 shadow-[0_10px_30px_rgba(37,99,235,0.3)] flex items-center justify-center gap-2"
+               >
+                 <UserCheck size={16} />
+                 {openChoice?.text || 'Открыть дверь'}
+               </button>
+            </div>
+        </div>
       </div>
     </div>
   );

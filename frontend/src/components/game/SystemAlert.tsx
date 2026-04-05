@@ -21,6 +21,7 @@ import JuiceJackingClient from '@/components/game/JuiceJackingClient';
 import ScarewareClient from '@/components/game/ScarewareClient';
 import PrintSpoofClient from '@/components/game/PrintSpoofClient';
 import CertificateSpoofClient from '@/components/game/CertificateSpoofClient';
+import SmartVacuumClient from '@/components/game/SmartVacuumClient';
 
 export default function SystemAlert() {
   const { nextEvent, performAction, isLoading, setActiveApp, showFeedback, lastFeedback } = useGameStore();
@@ -95,7 +96,7 @@ export default function SystemAlert() {
 
   const isSecurity = sender.toLowerCase().includes('wi-fi') || sender.toLowerCase().includes('system') || sender.toLowerCase().includes('система');
 
-  const isWide = ['shoulder_surfing', 'pos_terminal', 'qr_inspector', 'scareware', 'laptop_timer', 'wifi_scanner', 'captive_portal', 'juice_jacking', 'print_spooler', 'certificate_spoof'].includes(uiType);
+  const isWide = ['file_inspector', 'url_inspector', 'shoulder_surfing', 'pos_terminal', 'qr_inspector', 'scareware', 'laptop_timer', 'wifi_scanner', 'captive_portal', 'juice_jacking', 'print_spooler', 'certificate_spoof', 'email_inspector', 'network_map', 'smart_vacuum', 'smart_door', 'captcha_trap'].includes(uiType);
 
   return (
     <div className={`relative w-full h-full flex items-center justify-center bg-slate-950/60 transition-all duration-500 ${isWide ? 'p-0' : 'p-4 md:p-12'}`}>
@@ -116,22 +117,27 @@ export default function SystemAlert() {
             <div className={`bg-slate-900/60 backdrop-blur-xl border border-white/10 ${isWide ? 'rounded-none border-none' : 'rounded-[2rem] shadow-[0_40px_100px_rgba(0,0,0,0.8)]'} overflow-hidden flex flex-col h-full ring-1 ring-white/5 transition-all duration-500`}>
               
               {/* Premium Title Bar */}
-              <div className="shrink-0 flex items-center justify-between px-6 py-4 bg-white/5 border-b border-white/5 relative">
+              <div className={`shrink-0 flex items-center justify-between px-6 py-4 relative ${
+                uiType === 'email_inspector' ? 'bg-[#1a2333] border-b border-white/10' : 'bg-white/5 border-b border-white/5'
+              }`}>
                 {/* Traffic Lights (Visual Decor) */}
                 <div className="hidden sm:flex gap-2 w-24">
-                  <div className="w-3 h-3 rounded-full bg-rose-500/50 shadow-[0_0_8px_rgba(244,63,94,0.3)]" />
-                  <div className="w-3 h-3 rounded-full bg-amber-500/50 shadow-[0_0_8px_rgba(245,158,11,0.3)]" />
-                  <div className="w-3 h-3 rounded-full bg-emerald-500/50 shadow-[0_0_8px_rgba(16,185,129,0.3)]" />
+                  <div className="w-3" />
+                  <div className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
+                  <div className="w-3 h-3 rounded-full bg-[#ff5f56]" />
+                  <div className="w-3 h-3 rounded-full bg-[#27c93f]" />
                 </div>
 
                 <div className="flex-1 flex items-center justify-center gap-3">
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm shadow-inner ${
-                    isSecurity ? 'bg-amber-500/15 text-amber-500 border border-amber-500/20' : 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/20'
-                  }`}>
-                    {isUSB ? '🔌' : isQR ? '📷' : isShoulder ? '🔒' : isPos ? '💳' : isLaptop ? '💻' : isScare ? '🚨' : isSecurity ? '⚠️' : '🛡️'}
-                  </div>
-                  <span className="text-white text-[11px] font-black uppercase tracking-[0.4em] italic leading-none drop-shadow-sm">
-                    {isConfigurator ? 'OS_SETTINGS_MODULE' : sender.toUpperCase().replace(/\s/g, '_')}
+                  {uiType !== 'email_inspector' && (
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm shadow-inner ${
+                      isSecurity ? 'bg-amber-500/15 text-amber-500 border border-amber-500/20' : 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/20'
+                    }`}>
+                      {isUSB ? '🔌' : isQR ? '📷' : isShoulder ? '🔒' : isPos ? '💳' : isLaptop ? '💻' : isScare ? '🚨' : isSecurity ? '⚠️' : '🛡️'}
+                    </div>
+                  )}
+                  <span className={`text-white text-[11px] font-black uppercase tracking-[0.4em] italic leading-none drop-shadow-sm ${uiType === 'email_inspector' ? 'text-blue-400' : ''}`}>
+                    {uiType === 'email_inspector' ? '📪 ЗАЩИЩЕННАЯ ПОЧТА V2.4' : isConfigurator ? 'OS_SETTINGS_MODULE' : sender.toUpperCase().replace(/\s/g, '_')}
                   </span>
                 </div>
 
@@ -159,6 +165,11 @@ export default function SystemAlert() {
                   />
                 ) : uiType === 'file_inspector' && !showFeedback ? (
                   <FileInspectorClient 
+                    event={nextEvent} 
+                    onApply={(choiceId) => performAction(nextEvent.id, choiceId)} 
+                  />
+                ) : uiType === 'smart_vacuum' && !showFeedback ? (
+                  <SmartVacuumClient 
                     event={nextEvent} 
                     onApply={(choiceId) => performAction(nextEvent.id, choiceId)} 
                   />
